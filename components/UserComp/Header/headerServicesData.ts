@@ -24,9 +24,12 @@ export function getHeaderServicesData(locale = "en"): MegaMenuCategory[] {
       iconSrc: "/header/list.svg",
       iconAlt: hs.allServices,
       items: [
+        { title: hs.allServices, href: `/${locale}/services` },
+        { title: dict.services.items.hotelDeliveries.title, href: `/${locale}/hotel-deliveries` },
         { title: hs.touristServices, href: `/${locale}/services/tourist` },
         { title: hs.realEstate, href: `/${locale}/services/real-estate` },
         { title: hs.carRental, href: `/${locale}/services/car-rental` },
+        { title: dict.services.items.transferService.title, href: `/${locale}/services/transfer` },
         { title: hs.vipAirport, href: `/${locale}/services/vip-airport` },
       ],
     },

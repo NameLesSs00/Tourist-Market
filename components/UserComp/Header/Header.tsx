@@ -9,6 +9,7 @@ import { CurrencySelector } from "./CurrencySelector";
 import { LanguageSelector } from "./LanguageSelector";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
+import { HeaderCartButton } from "./HeaderCartButton";
 
 interface HeaderProps {
   currentLocale?: string;
@@ -92,10 +93,10 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
             <Image
               src="/shared/logoHeader.svg"
               alt="Egypt Tourist Market"
-              width={160}
+              width={200}
               height={50}
               priority
-              className="h-10 w-auto object-contain sm:h-12"
+              className="h-10 w-auto min-w-[150px] sm:min-w-[180px] object-contain sm:h-12"
             />
           </Link>
         </motion.div>
@@ -109,6 +110,7 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
           <CurrencySelector />
           <LanguageSelector currentLocale={activeLocale} />
+          <HeaderCartButton locale={activeLocale} />
 
           {/* Mobile & Tablet Hamburger Menu Button (< 1150px) */}
           <motion.button

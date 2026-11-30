@@ -7,6 +7,8 @@ import { Header } from "@/components/UserComp/Header";
 import { Footer } from "@/components/UserComp/Footer";
 import { JsonLd } from "@/components/UserComp/Shared/JsonLd";
 import { WhatsAppFloatingButton } from "@/components/UserComp/Shared/WhatsAppFloatingButton";
+import { BackToTopButton } from "@/components/UserComp/Shared/BackToTopButton";
+import { FloatingContactButton } from "@/components/UserComp/Shared/FloatingContactButton";
 import { QueryProvider, ScrollToTop } from "@/shared/providers";
 import { ClientDictionaryProvider } from "@/shared/providers/ClientDictionaryProvider";
 import { BODY_FONT_CLASSES, HTML_FONT_CLASSES } from "@/shared/utils/fonts";
@@ -77,6 +79,8 @@ export default async function SiteLayout({
             </Suspense>
             <main className="flex-1 pt-20 min-h-[calc(100vh-5rem)]">{children}</main>
             <Footer />
+            <BackToTopButton />
+            <FloatingContactButton />
             <WhatsAppFloatingButton />
             <Toaster
               richColors

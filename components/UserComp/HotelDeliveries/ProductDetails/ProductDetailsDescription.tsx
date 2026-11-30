@@ -7,12 +7,15 @@ import {
   useDestinationTitle,
 } from "@/shared/providers/ClientDictionaryContext";
 import { ContentHeading } from "@/components/UserComp/Shared/ContentHeading";
+import { CopyLinkButton } from "@/components/UserComp/Shared/CopyLinkButton";
 
 interface ProductDetailsDescriptionProps {
   title?: string;
   subtitle?: string;
   keys?: ProductKeyItem[];
   locale?: string;
+  copyLinkLabel: string;
+  linkCopiedMessage: string;
 }
 
 export function ProductDetailsDescription({
@@ -20,6 +23,8 @@ export function ProductDetailsDescription({
   subtitle,
   keys = [],
   locale = "en",
+  copyLinkLabel,
+  linkCopiedMessage,
 }: ProductDetailsDescriptionProps) {
   const t = useClientDictionary().hotelDeliveriesPage.details;
   // this is the product page's document heading, so it names the place the way the
@@ -38,16 +43,19 @@ export function ProductDetailsDescription({
       }}
     >
       {/* ─── Main Title & Subtitle ─── */}
-      <div className="mb-6 sm:mb-8 space-y-2.5">
-        <ContentHeading
-          as="h1"
-          className="text-[26px] sm:text-[30px] md:text-[34px] font-bold text-[#0E4A68] tracking-tight"
-        >
-          {withPlace(displayTitle)}
-        </ContentHeading>
+      <div className="mb-6 sm:mb-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <ContentHeading
+            as="h1"
+            className="text-[26px] sm:text-[30px] md:text-[34px] font-bold text-[#0E4A68] tracking-tight"
+          >
+            {withPlace(displayTitle)}
+          </ContentHeading>
+          <CopyLinkButton label={copyLinkLabel} copiedMessage={linkCopiedMessage} />
+        </div>
 
         {subtitle && subtitle !== title && (
-          <p className="text-[16px] sm:text-[17px] text-[#64748B] font-medium leading-relaxed">
+          <p className="mt-2.5 text-[16px] sm:text-[17px] text-[#64748B] font-medium leading-relaxed">
             {subtitle}
           </p>
         )}

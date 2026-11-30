@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { Time24Select } from "@/components/UserComp/Shared/Time24Select";
 import {
   ServiceBookingFormData,
   ServiceFieldErrors,
@@ -27,6 +28,19 @@ export function VipAirportFields({
 }: VipAirportFieldsProps) {
   const dict = useClientDictionary();
   const t = dict.serviceDetail;
+
+  const minDateStr = nowDateTimeStr ? nowDateTimeStr.slice(0, 10) : "";
+  const [depDate = "", depTimeRaw = ""] = formData.departureDateTime
+    ? formData.departureDateTime.split("T")
+    : [];
+  const depTime = depTimeRaw ? depTimeRaw.slice(0, 5) : "";
+
+  const emitDepartureDateTime = (nextDate: string, nextTime: string) => {
+    const value = nextDate && nextTime ? `${nextDate}T${nextTime}` : nextDate ? `${nextDate}T00:00` : "";
+    onChange({
+      target: { name: "departureDateTime", value },
+    } as React.ChangeEvent<HTMLInputElement>);
+  };
 
   return (
     <>
@@ -54,16 +68,29 @@ export function VipAirportFields({
         <label className="text-xs sm:text-sm font-semibold text-[#0E4A68]">
           {t.departureDateTimeLabel} <span className="text-red-500">*</span>
         </label>
-        <input
-          type="datetime-local"
-          name="departureDateTime"
-          min={nowDateTimeStr}
-          required
-          value={formData.departureDateTime}
-          onChange={onChange}
-          onClick={triggerPicker}
-          className={getPickerInputClass(Boolean(fieldErrors.departureDateTime))}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input
+            type="date"
+            min={minDateStr}
+            required
+            value={depDate}
+            onChange={(e) => emitDepartureDateTime(e.target.value, depTime || "00:00")}
+            onClick={triggerPicker}
+            className={getPickerInputClass(Boolean(fieldErrors.departureDateTime))}
+          />
+          <Time24Select
+            value={depTime}
+            hasError={Boolean(fieldErrors.departureDateTime)}
+            selectClassName={`appearance-none ${getPickerInputClass(Boolean(fieldErrors.departureDateTime))} pr-8`}
+            ariaLabel={t.departureDateTimeLabel}
+            onChange={(val) =>
+              emitDepartureDateTime(
+                depDate || minDateStr || new Date().toISOString().slice(0, 10),
+                val
+              )
+            }
+          />
+        </div>
         {fieldErrors.departureDateTime && (
           <span className="text-[11px] sm:text-xs text-rose-500 font-medium">
             {fieldErrors.departureDateTime}

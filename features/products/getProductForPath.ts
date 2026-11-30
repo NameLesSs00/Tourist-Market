@@ -14,13 +14,17 @@ import { getProductById } from "@/clientApi/productApi";
 import type { ProductDetail } from "@/models/product";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { buildMetadata, withDestinationTitle } from "@/shared/utils/localizedMetadata";
-import { hotelDeliveryHref, hotelDeliveryIdFromSlug } from "@/shared/utils/contentUrl";
+import {
+  hotelDeliveryHref,
+  hotelDeliveryIdFromSlug,
+  hotelDeliveryPath,
+} from "@/shared/utils/contentUrl";
 
 export interface ResolvedProduct {
   product: ProductDetail;
   id: number;
   locale: string;
-  /** false when the URL carried the legacy "{name}-{id}" form */
+  /** false when the URL differs from the canonical "{id}-{name}" form */
   isCanonical: boolean;
 }
 
@@ -47,7 +51,7 @@ export const getProductForPath = cache(
         product,
         id,
         locale,
-        isCanonical: slug.trim() === String(id),
+        isCanonical: slug.trim() === hotelDeliveryPath(id, product.title).split("/").pop(),
       };
     } catch {
       return null;
@@ -55,14 +59,16 @@ export const getProductForPath = cache(
   }
 );
 
-/** Page-wrapper half: 404 on a miss, redirect onto the numeric canonical URL. */
+/** Page-wrapper half: 404 on a miss, redirect onto the ID-first canonical URL. */
 export async function resolveProductDetail(
   locale: string,
   slug: string
 ): Promise<ResolvedProduct> {
   const resolved = await getProductForPath(slug, locale);
   if (!resolved) notFound();
-  if (!resolved.isCanonical) redirect(hotelDeliveryHref(locale, resolved.id));
+  if (!resolved.isCanonical) {
+    redirect(hotelDeliveryHref(locale, resolved.id, resolved.product.title));
+  }
   return resolved;
 }
 
@@ -90,7 +96,7 @@ export async function productDetailMetadata(
   const [firstImage] = productImages(resolved.product);
   return buildMetadata({
     locale,
-    path: `/hotel-deliveries/${resolved.id}`,
+    path: hotelDeliveryPath(resolved.id, resolved.product.title),
     section: "hotelDeliveriesPage.details",
     // a hotel delivery is ordered from a resort town, so the title names the town;
     // the visible <h1> runs the same pattern

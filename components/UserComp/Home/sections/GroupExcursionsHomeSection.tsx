@@ -2,8 +2,8 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { motion, type Variants } from "framer-motion";
-import { GroupExcursionCard } from "@/components/UserComp/GroupExcursions/components/GroupExcursionCard";
+import { motion } from "framer-motion";
+import { GroupExcursionsCarousel } from "@/components/UserComp/Home/components/GroupExcursionsCarousel";
 import { useClientGroupExcursionsQuery } from "@/features/groupExcursions/useClientGroupExcursions";
 import { mapBackendGroupExcursionToCard } from "@/components/UserComp/GroupExcursions/utils/groupExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
@@ -12,43 +12,15 @@ interface GroupExcursionsHomeSectionProps {
   locale?: string;
 }
 
-const GRID_CLASS =
-  "grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-7 xl:gap-8 items-stretch";
-
-const GRID_ITEM_CLASS = "w-full max-w-[390px] md:max-w-none mx-auto h-full";
-
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.14,
-      delayChildren: 0.08,
-    },
-  },
-};
-
-const cardItemVariants: Variants = {
-  hidden: { opacity: 0, y: 22 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  },
-};
-
 export function GroupExcursionsHomeSection({
   locale = "en",
 }: GroupExcursionsHomeSectionProps) {
   const dict = useClientDictionary();
   const t = dict.groupExcursions;
 
-  // Fetch live group excursions from backend (Top 3)
+  // Fetch nine active group excursions for the homepage carousel.
   const { data, isLoading, isError, refetch } = useClientGroupExcursionsQuery(
-    { page: 1, pageSize: 3 },
+    { page: 1, pageSize: 9, isActive: true },
     locale
   );
 
@@ -61,17 +33,17 @@ export function GroupExcursionsHomeSection({
   return (
     <section
       id="group-excursions"
-      className="w-full bg-[rgb(255,248,238)] py-14 sm:py-16 lg:py-20 relative overflow-hidden"
+      className="relative w-full overflow-hidden bg-[rgb(255,248,238)] py-20 sm:py-24 lg:py-28"
       aria-label="Group Excursions"
     >
-      <div className="max-w-[1420px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header with smooth scroll entrance */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="text-center mb-10 sm:mb-12"
+          className="mb-12 text-center sm:mb-14"
         >
           <h2
             className="font-poppins font-semibold text-[32px] sm:text-[36px] lg:text-[40px] text-center tracking-normal align-middle"
@@ -85,11 +57,14 @@ export function GroupExcursionsHomeSection({
           </p>
         </motion.div>
 
-        {/* 1. Loading State: 3 Grid Skeletons */}
+        {/* 1. Loading State: Carousel Skeletons */}
         {isLoading && (
-          <div className={GRID_CLASS}>
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className={GRID_ITEM_CLASS}>
+          <div className="flex gap-4 overflow-hidden sm:gap-5">
+            {[...Array(9)].map((_, i) => (
+              <div
+                key={i}
+                className="w-[86%] shrink-0 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+              >
                 <div className="bg-white rounded-[12px] border-[0.5px] border-[#888888] overflow-hidden flex flex-col justify-between h-full min-h-[440px] sm:min-h-[490px] md:min-h-[440px] lg:min-h-[540px] animate-pulse">
                   <div className="w-full aspect-[16/10] lg:aspect-[390/248] bg-slate-200" />
                   <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-4">
@@ -165,25 +140,20 @@ export function GroupExcursionsHomeSection({
           </motion.div>
         )}
 
-        {/* 4. Success State: Live Excursions Grid with Staggered Entrance */}
+        {/* 4. Success State: Swipeable, draggable group-excursion carousel */}
         {!isLoading && !isError && excursions.length > 0 && (
           <>
             <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.08 }}
-              className={GRID_CLASS}
+              transition={{ duration: 0.5, ease: "easeOut" }}
             >
-              {excursions.map((excursion) => (
-                <motion.div
-                  key={excursion.id}
-                  variants={cardItemVariants}
-                  className={GRID_ITEM_CLASS}
-                >
-                  <GroupExcursionCard excursion={excursion} locale={locale} dict={dict} />
-                </motion.div>
-              ))}
+              <GroupExcursionsCarousel
+                excursions={excursions}
+                locale={locale}
+                dict={dict}
+              />
             </motion.div>
 
             {/* Center CTA Button with Smooth Hover & Tap Animation */}

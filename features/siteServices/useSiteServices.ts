@@ -46,6 +46,18 @@ export function useSiteServicesQuery(params: SiteServiceQueryParams = {}) {
   });
 }
 
+/** Public service categories for the services landing page. */
+export function usePublicSiteServicesQuery(locale: string = "en") {
+  return useQuery({
+    queryKey: ["client", "site-services", locale],
+    queryFn: async () => {
+      const res = await getSiteServices({ lang: locale, pageNumber: 1, pageSize: 50 });
+      return (res.data?.items ?? []).filter((service) => service.isActive);
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 /**
  * Query hook to fetch multi-language site service details for editing.
  */

@@ -16,14 +16,19 @@ export function blogHref(locale: string, id: string): string {
   return `/${locale}${blogPath(id)}`;
 }
 
-/** `/hotel-deliveries/{numericId}` */
-export function hotelDeliveryPath(id: number | string): string {
-  return `/hotel-deliveries/${id}`;
+/** `/hotel-deliveries/{numericId}-{readable-product-name}`. */
+export function hotelDeliveryPath(id: number | string, title?: string): string {
+  const titleSlug = productTitleSlug(title ?? "");
+  return `/hotel-deliveries/${id}${titleSlug ? `-${titleSlug}` : ""}`;
 }
 
-/** `/en/hotel-deliveries/{numericId}` */
-export function hotelDeliveryHref(locale: string, id: number | string): string {
-  return `/${locale}${hotelDeliveryPath(id)}`;
+/** `/en/hotel-deliveries/{numericId}-{readable-product-name}`. */
+export function hotelDeliveryHref(
+  locale: string,
+  id: number | string,
+  title?: string
+): string {
+  return `/${locale}${hotelDeliveryPath(id, title)}`;
 }
 
 /**
@@ -62,9 +67,8 @@ export function excursionHref(
 /**
  * The numeric product id behind a `/hotel-deliveries/[slug]` segment.
  *
- * The route has always accepted both forms - a bare id ("12") and the legacy
- * "{name}-{id}" shape the old site published ("ananas-1") - and the client detail
- * component parses it the same way, so both stay in sync through this one function.
+ * The route accepts a bare id ("12"), the canonical "{id}-{name}" shape, and
+ * the legacy "{name}-{id}" form. The numeric id remains the source of truth.
  */
 export function hotelDeliveryIdFromSlug(slug: string | null | undefined): number | null {
   const value = (slug ?? "").trim();
@@ -72,6 +76,9 @@ export function hotelDeliveryIdFromSlug(slug: string | null | undefined): number
 
   const direct = Number(value);
   if (Number.isFinite(direct) && direct > 0) return direct;
+
+  const first = Number(value.split("-")[0]);
+  if (Number.isFinite(first) && first > 0) return first;
 
   const last = Number(value.split("-").pop());
   if (Number.isFinite(last) && last > 0) return last;

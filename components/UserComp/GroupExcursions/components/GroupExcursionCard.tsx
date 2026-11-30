@@ -9,11 +9,13 @@ import { GROUP_EXCURSION_FALLBACK_IMAGE } from "../utils/groupExcursionAdapter";
 import { type Dictionary } from "@/shared/utils/getDictionary";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface GroupExcursionCardProps {
   excursion: GroupExcursion;
   locale?: string;
   dict?: Dictionary;
+  showShadow?: boolean;
 }
 
 const STAR_D =
@@ -23,6 +25,7 @@ export function GroupExcursionCard({
   excursion,
   locale = "en",
   dict,
+  showShadow = true,
 }: GroupExcursionCardProps) {
   const {
     id,
@@ -99,21 +102,24 @@ export function GroupExcursionCard({
   const targetSlugOrId = excursion.slug || id;
 
   return (
-    <Link
-      href={`/${locale}/group-excursions/${targetSlugOrId}`}
-      prefetch={false}
-      className="group block h-full text-inherit no-underline select-none cursor-pointer"
-    >
-      <motion.div
+    <motion.div
         whileHover={{ y: -6 }}
         whileTap={{ scale: 0.99 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="bg-[#FFFFFF] text-[#0E4A68] rounded-[12px] overflow-hidden flex flex-col justify-between h-full min-h-[440px] sm:min-h-[490px] md:min-h-[440px] lg:min-h-[540px] cursor-pointer"
-        style={{
-          border: "0.5px solid #888888",
-          boxShadow: "0px 2px 20px 2px #00000033",
-        }}
+        className="group relative h-full"
       >
+        <Link
+          href={`/${locale}/group-excursions/${targetSlugOrId}`}
+          prefetch={false}
+          className="block h-full text-inherit no-underline select-none cursor-pointer"
+        >
+          <div
+            className="bg-[#FFFFFF] text-[#0E4A68] rounded-[12px] overflow-hidden flex flex-col justify-between h-full min-h-[440px] sm:min-h-[490px] md:min-h-[440px] lg:min-h-[540px] cursor-pointer"
+            style={{
+              border: "0.5px solid #888888",
+              boxShadow: showShadow ? "0px 2px 20px 2px #00000033" : "none",
+            }}
+          >
         {/* Card Image */}
         <div
           className={`relative w-full aspect-[16/10] lg:aspect-[390/248] overflow-hidden ${
@@ -222,8 +228,15 @@ export function GroupExcursionCard({
             </div>
           </div>
         </div>
-      </motion.div>
-    </Link>
+          </div>
+        </Link>
+        <ShareButton
+          path={`/${locale}/group-excursions/${targetSlugOrId}`}
+          label={t.share}
+          copiedMessage={t.shareCopied}
+          className="absolute right-3 top-3 z-10 h-9 sm:right-4 sm:top-4 sm:h-10"
+        />
+    </motion.div>
   );
 }
 

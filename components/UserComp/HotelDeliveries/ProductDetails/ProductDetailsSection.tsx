@@ -10,13 +10,13 @@ import { ProductDetailsDescription } from "./ProductDetailsDescription";
 import { ProductDetailsReviews } from "./ProductDetailsReviews";
 import { ProductDetailsRelated } from "./ProductDetailsRelated";
 import { ProductDetailsSkeleton } from "./ProductDetailsSkeleton";
-import { FloatingCartButton } from "../components/FloatingCartButton";
 import {
   useClientProductDetailQuery,
   useClientProductSubcategoryQuery,
 } from "@/features/products/useClientProducts";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { hotelDeliveryIdFromSlug } from "@/shared/utils/contentUrl";
 
 interface ProductDetailsSectionProps {
   slug?: string;
@@ -31,15 +31,10 @@ export function ProductDetailsSection({
   const dict = useClientDictionary();
   const t = dict.hotelDeliveriesPage.details;
 
-  // Parse numeric product ID from slug parameter (e.g. "3" or "ananas-1")
+  // The canonical route is "{id}-{name}"; legacy bare IDs and "{name}-{id}"
+  // links are also accepted until the server redirects them to the canonical URL.
   const numericId = useMemo(() => {
-    if (!slug) return 1;
-    const direct = Number(slug);
-    if (!isNaN(direct) && direct > 0) return direct;
-    const parts = slug.split("-");
-    const last = Number(parts[parts.length - 1]);
-    if (!isNaN(last) && last > 0) return last;
-    return 1;
+    return hotelDeliveryIdFromSlug(slug) ?? 1;
   }, [slug]);
 
   const { data: product, isLoading: isProductLoading } =
@@ -123,6 +118,8 @@ export function ProductDetailsSection({
               subtitle={product?.subTitle}
               keys={product?.keys}
               locale={locale}
+              copyLinkLabel={t.copyLink}
+              linkCopiedMessage={t.linkCopied}
             />
           </motion.div>
 
@@ -162,7 +159,6 @@ export function ProductDetailsSection({
       </div>
 
       {/* ─── Floating Cart Button ─── */}
-      <FloatingCartButton locale={locale} />
     </div>
   );
 }

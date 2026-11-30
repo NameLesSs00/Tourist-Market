@@ -7,6 +7,7 @@ import type { CartDeliveryFormData } from "../types";
 import type { DeliveryProductItem } from "@/models/deliveryProduct";
 import { useCurrencyFormat } from "@/features/currencies/useFormattedPrice";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { Time24Select } from "@/components/UserComp/Shared/Time24Select";
 
 interface DeliveryInfoCardProps {
   formData: CartDeliveryFormData;
@@ -154,20 +155,11 @@ export function DeliveryInfoCard({
           <label className="text-[14px] font-medium text-[#0E4A68]">
             {t.deliveryTime} <span className="text-red-500">*</span>
           </label>
-          <input
-            type="time"
-            required
+          <Time24Select
             value={formData.deliveryTime}
-            onChange={(e) => onChange("deliveryTime", e.target.value)}
-            onClick={(e) => {
-              try {
-                (e.currentTarget as HTMLInputElement).showPicker?.();
-              } catch {
-                // Fallback for browsers without showPicker support
-              }
-            }}
-            placeholder="--:--"
-            className="w-full px-4 py-2.5 rounded-[5px] border border-[#888888]/60 text-sm text-[#0E4A68] bg-white focus:outline-none focus:border-[#0E4A68] transition-colors cursor-pointer"
+            onChange={(val) => onChange("deliveryTime", val)}
+            selectClassName="w-full px-4 py-2.5 rounded-[5px] border border-[#888888]/60 text-sm text-[#0E4A68] bg-white appearance-none focus:outline-none focus:border-[#0E4A68] transition-colors cursor-pointer pr-8"
+            ariaLabel={t.deliveryTime}
           />
           <p className="text-[12px] text-[#64748B]">
             {t.timeHint}

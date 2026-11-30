@@ -158,9 +158,9 @@ export function MobileMenu({ isOpen, onClose, currentLocale = "en" }: MobileMenu
               <Image
                 src="/shared/logoHeader.svg"
                 alt="Egypt Tourist Market"
-                width={150}
+                width={190}
                 height={46}
-                className="h-10 w-auto object-contain sm:h-11"
+                className="h-10 w-auto min-w-[140px] sm:min-w-[160px] object-contain sm:h-11"
               />
             </Link>
             <motion.button
@@ -188,16 +188,6 @@ export function MobileMenu({ isOpen, onClose, currentLocale = "en" }: MobileMenu
                 {nav.home}
               </Link>
 
-              {/* Services sub-card: the tourist service destinations */}
-              <MenuSection
-                label={nav.services}
-                panelId="mobile-menu-services"
-                isOpen={isServicesOpen}
-                onToggle={() => setIsServicesOpen((prev) => !prev)}
-                links={serviceLinks}
-                onClose={onClose}
-              />
-
               {/* Excursions sub-card: group and private excursion pages */}
               <MenuSection
                 label={nav.excursions}
@@ -205,6 +195,16 @@ export function MobileMenu({ isOpen, onClose, currentLocale = "en" }: MobileMenu
                 isOpen={isExcursionsOpen}
                 onToggle={() => setIsExcursionsOpen((prev) => !prev)}
                 links={excursionLinks}
+                onClose={onClose}
+              />
+
+              {/* Services sub-card: the tourist service destinations */}
+              <MenuSection
+                label={nav.services}
+                panelId="mobile-menu-services"
+                isOpen={isServicesOpen}
+                onToggle={() => setIsServicesOpen((prev) => !prev)}
+                links={serviceLinks}
                 onClose={onClose}
               />
 

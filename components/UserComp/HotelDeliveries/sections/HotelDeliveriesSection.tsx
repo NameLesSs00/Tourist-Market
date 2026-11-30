@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import { HotelDeliveriesHero } from "../components/HotelDeliveriesHero";
 import { HotelDeliveriesCategories } from "../components/HotelDeliveriesCategories";
 import { HotelDeliveriesProducts } from "../components/HotelDeliveriesProducts";
-import { FloatingCartButton } from "../components/FloatingCartButton";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
 interface HotelDeliveriesSectionProps {
@@ -104,7 +103,6 @@ export function HotelDeliveriesSection({ locale = "en" }: HotelDeliveriesSection
       )}
 
       {/* ─── 4. Floating Cart Button ─── */}
-      <FloatingCartButton locale={locale} />
     </div>
   );
 }

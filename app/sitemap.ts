@@ -124,6 +124,7 @@ function page(
 /** The published pages that have no backend counterpart. */
 const STATIC_PAGES: Array<{ path: string; kind: ContentKind }> = [
   { path: "/", kind: "home" },
+  { path: "/services", kind: "serviceList" },
   { path: "/services/tourist", kind: "serviceList" },
   { path: "/services/car-rental", kind: "serviceList" },
   { path: "/services/vip-airport", kind: "serviceList" },
@@ -252,7 +253,7 @@ async function productEntries(): Promise<MetadataRoute.Sitemap> {
       };
     },
     (row) =>
-      page(hotelDeliveryPath(row.id), "deliveryItem", {
+      page(hotelDeliveryPath(row.id, row.title), "deliveryItem", {
         images: imageUrls((row.images ?? []).map((image) => image.imageUrl)).slice(0, 4),
       })
   );

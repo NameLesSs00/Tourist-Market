@@ -8,6 +8,7 @@ import type { ProductListItem } from "@/models/product";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { useFormattedPrice } from "@/features/currencies/useFormattedPrice";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { hotelDeliveryHref } from "@/shared/utils/contentUrl";
 
 export interface HotelProduct {
   id: string | number;
@@ -79,6 +80,7 @@ export function HotelDeliveriesCard({
   }
 
   const isFallback = !imgSrc || imgSrc === DEFAULT_PRODUCT_IMAGE;
+  const productHref = hotelDeliveryHref(locale, id, title);
 
   return (
     <motion.div
@@ -95,7 +97,7 @@ export function HotelDeliveriesCard({
         }}
       >
         <Link
-          href={`/${locale}/hotel-deliveries/${id}`}
+          href={productHref}
           className="relative w-[82%] h-[82%] transition-transform duration-300 group-hover:scale-105 block"
         >
           <Image
@@ -122,14 +124,14 @@ export function HotelDeliveriesCard({
         <div className="flex items-center justify-between gap-1">
           <h3 className="text-[12px] sm:text-[14px] lg:text-[15px] font-semibold text-[#444444] lg:text-[#0E4A68] tracking-wide uppercase truncate">
             <Link
-              href={`/${locale}/hotel-deliveries/${id}`}
+              href={productHref}
               className="hover:underline"
             >
               {title}
             </Link>
           </h3>
           <Link
-            href={`/${locale}/hotel-deliveries/${id}`}
+            href={productHref}
             aria-label={t.ariaViewProduct.replace("{title}", title)}
             className="p-0.5 sm:p-1 text-[#0E4A68] hover:opacity-80 transition-opacity cursor-pointer shrink-0"
           >

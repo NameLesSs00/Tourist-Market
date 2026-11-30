@@ -96,7 +96,13 @@ export function ServiceDetailCard({ detail, locale = "en" }: ServiceDetailCardPr
             </h2>
           )}
           {displayText && (
-            <p className="text-xs sm:text-sm leading-relaxed text-[#0E4A68]/90 font-normal">
+            <p
+              className={
+                detail.serviceType === "tourist"
+                  ? "text-sm sm:text-base md:text-[17px] font-medium leading-7 text-[#334155]"
+                  : "text-xs sm:text-sm leading-relaxed text-[#0E4A68]/90 font-normal"
+              }
+            >
               {displayText}
             </p>
           )}

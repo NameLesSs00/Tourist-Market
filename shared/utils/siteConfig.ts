@@ -105,10 +105,10 @@ export const BRAND_COLORS = {
  * English line until a Cyrillic-capable font is embedded.
  */
 export const LOCALE_OG_TAGLINE: Record<LangCode, string> = {
-  en: "Excursions, transfers & services in Hurghada",
-  fr: "Excursions, transferts et services à Hurghada",
-  de: "Ausflüge, Transfers und Services in Hurghada",
-  ru: "Excursions, transfers & services in Hurghada",
+  en: "Discover Egypt Easily - All You Need in One Place",
+  fr: "Découvrez l'Égypte facilement - Tout en un seul endroit",
+  de: "Entdecke Ägypten einfach - Alles an einem Ort",
+  ru: "Discover Egypt Easily - All You Need in One Place",
 };
 
 export function isLocale(segment: string | undefined | null): segment is LangCode {

@@ -106,15 +106,15 @@ export function ServiceCard({
       <div className="p-3.5 sm:p-5 flex flex-col flex-1 justify-between font-poppins pointer-events-none">
         <div className="flex flex-col gap-2">
           {/* Title Container: Fixed min-height so 1-line and 2-line titles reserve the exact same space */}
-          <div className="min-h-[44px] sm:min-h-[48px] md:min-h-[50px] flex items-start">
-            <h3 className="text-[15px] sm:text-base md:text-[17px] font-bold text-[#0E4A68] tracking-tight leading-snug line-clamp-2">
+          <div className="min-h-[48px] sm:min-h-[54px] md:min-h-[58px] flex items-start">
+            <h3 className="text-[17px] sm:text-[19px] md:text-xl font-bold text-[#0B3F5A] tracking-tight leading-snug line-clamp-2">
               {title}
             </h3>
           </div>
 
           {/* Description Container: Fixed min-height so short and long text stay balanced */}
-          <div className="min-h-[54px] sm:min-h-[60px] flex items-start">
-            <p className="text-xs sm:text-[13px] font-normal text-[#0E4A68]/85 leading-relaxed line-clamp-3">
+          <div className="min-h-[66px] sm:min-h-[72px] flex items-start">
+            <p className="text-[13px] sm:text-[15px] font-medium text-[#334155] leading-6 line-clamp-3">
               {description}
             </p>
           </div>

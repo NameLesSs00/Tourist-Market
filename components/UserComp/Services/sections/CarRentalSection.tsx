@@ -52,7 +52,7 @@ export function CarRentalSection({ locale = "en" }: CarRentalSectionProps) {
         isError={isError}
         errorText={t.errorLoading}
         emptyText={t.emptyState}
-        viewDetailsText={t.viewDetails}
+        viewDetailsText={dict.services.bookNow}
         whatsappText={t.whatsapp}
       />
     </motion.div>

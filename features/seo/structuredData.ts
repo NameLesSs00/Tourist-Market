@@ -495,7 +495,7 @@ export const productDetailGraph = cache(async (
     if (!resolved) return [];
 
     const { product } = resolved;
-    const path = hotelDeliveryPath(product.id);
+    const path = hotelDeliveryPath(product.id, product.title);
     const images = productImages(product);
 
     const reviews = await getProductReviews({

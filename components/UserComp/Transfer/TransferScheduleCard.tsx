@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { FaClock, FaMinus, FaPlus } from "react-icons/fa6";
 import { TransferTripType } from "@/models/transferBooking";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { Time24Select } from "@/components/UserComp/Shared/Time24Select";
 
 interface TransferScheduleCardProps {
   tripType: TransferTripType;
@@ -92,11 +93,10 @@ export function TransferScheduleCard({
             <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
               {t.tripTime}
             </label>
-            <input
-              type="time"
+            <Time24Select
               value={tripTime}
-              onChange={(e) => onTripTimeChange(e.target.value)}
-              className="w-full h-11 px-3 py-2 text-sm text-[#0E4A68] font-medium bg-[#FFFFFF] border-[0.42px] border-[#00000066] rounded-[5.24px] focus:outline-none focus:ring-1 focus:ring-[#0E4A68] transition cursor-pointer"
+              onChange={onTripTimeChange}
+              ariaLabel={t.tripTime}
             />
           </div>
         </div>
@@ -132,11 +132,10 @@ export function TransferScheduleCard({
               <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
                 {t.returnTime}
               </label>
-              <input
-                type="time"
+              <Time24Select
                 value={returnTime}
-                onChange={(e) => onReturnTimeChange?.(e.target.value)}
-                className="w-full h-11 px-3 py-2 text-sm text-[#0E4A68] font-medium bg-[#FFFFFF] border-[0.42px] border-[#00000066] rounded-[5.24px] focus:outline-none focus:ring-1 focus:ring-[#0E4A68] transition cursor-pointer"
+                onChange={(val) => onReturnTimeChange?.(val)}
+                ariaLabel={t.returnTime}
               />
             </div>
           </div>

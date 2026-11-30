@@ -61,7 +61,7 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
 
   const quickLinks = [
     { label: t.quickLinks.home, href: `/${activeLocale}` },
-    { label: t.quickLinks.services, href: `/${activeLocale}/services/tourist` },
+    { label: t.quickLinks.services, href: `/${activeLocale}/services` },
     { label: t.quickLinks.blogs, href: `/${activeLocale}/Blogs` },
     { label: t.quickLinks.faq, href: `/${activeLocale}/faq` },
     { label: t.quickLinks.contact, href: `/${activeLocale}/Contact` },
@@ -244,7 +244,7 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
           </motion.div>
         </motion.div>
 
-        {/* Bottom Bar: Copyright & Powered by Tech Gear Solutions */}
+        {/* Bottom Bar: Copyright */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -254,18 +254,6 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
         >
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             <span>{t.copyright}</span>
-            <span>·</span>
-            <span>
-              {t.poweredBy}{" "}
-              <a
-                href="https://tech-gear.net/en"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#D48C28] hover:underline transition-colors"
-              >
-                Tech Gear Solutions
-              </a>
-            </span>
           </div>
         </motion.div>
       </div>

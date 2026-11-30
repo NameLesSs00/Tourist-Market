@@ -4,16 +4,16 @@
     "detailTitlePattern": "{title} à Hurghada"
   },
   "home": {
-    "metadataTitle": "Excursions, transferts et services",
-    "metadataDescription": "Organisez vos vacances à Hurghada : excursions guidées, transferts aéroport, location de voitures, services VIP et livraisons à l'hôtel."
+    "metadataTitle": "Découvrez l'Égypte facilement - Excursions & Services",
+    "metadataDescription": "Tout ce dont vous avez besoin en un seul endroit. Réservez excursions, transferts, location de voitures et livraisons à l'hôtel à Hurghada."
   },
   "privacy": {
     "metadataTitle": "Politique de confidentialité",
     "metadataDescription": "Comment Egypt Tourist Market collecte, utilise et protège vos données personnelles lors de vos réservations de tours, transferts et services."
   },
   "hero": {
-    "tagline": "DÉCOUVREZ DES",
-    "headline": "SÉJOURS EN ÉGYPTE",
+    "tagline": "DÉCOUVREZ L'ÉGYPTE FACILEMENT",
+    "headline": "TOUT CE DONT VOUS AVEZ BESOIN",
     "description": "Planifiez votre escapade parfaite. Des merveilles antiques aux côtes immaculées, découvrez des hôtels et des loisirs incomparables.",
     "buttons": {
       "hotelDeliveries": "Livraisons à l'hôtel",
@@ -65,6 +65,8 @@
     "catalogHeroSubtitle": "Découvrez d'incroyables excursions en groupe sur la mer Rouge aux meilleurs prix et services",
     "viewAll": "Voir tous les voyages",
     "viewDetails": "Voir les détails",
+    "share": "Copier le lien",
+    "shareCopied": "Lien de l'excursion copié",
     "pricing": {
       "adult": "Adulte",
       "child": "Enfant",
@@ -553,10 +555,17 @@
     }
   },
   "services": {
+    "metadataTitle": "Services à Hurghada",
+    "metadataDescription": "Découvrez les services touristiques, livraisons à l'hôtel, location de voitures, transferts, immobilier et assistance VIP à l'aéroport à Hurghada.",
     "titlePrefix": "Nos",
     "titleAccent": "Services",
     "subtitle": "Tout ce dont vous avez besoin pour une expérience inoubliable",
+    "errorLoading": "Impossible de charger les services. Veuillez réessayer.",
+    "emptyState": "Aucun service n'est disponible pour le moment.",
+    "retry": "Réessayer",
     "explore": "Explorer",
+    "bookNow": "Réserver maintenant",
+    "reserveNow": "Réserver maintenant",
     "prev": "Services précédents",
     "next": "Services suivants",
     "items": {
@@ -875,8 +884,8 @@
     }
   },
   "hotelDeliveriesPage": {
-    "metadataTitle": "Livraisons à l'hôtel à Hurghada",
-    "metadataDescription": "Commandez équipements et essentiels livrés dans votre chambre d'hôtel à Hurghada, Sahl Hasheesh, El Gouna, Makadi Bay et Soma Bay.",
+    "metadataTitle": "Livraisons à l'hôtel à Hurghada - Tout ce qu'il faut",
+    "metadataDescription": "Tout ce dont vous avez besoin livré dans votre chambre d'hôtel à Hurghada, Sahl Hasheesh, El Gouna, Makadi Bay et Soma Bay.",
     "hero": {
       "title": "Votre séjour, sublimé.",
       "tagline": "Tout ce dont vous avez besoin, livré.",
@@ -924,6 +933,8 @@
       "notFoundTitle": "Produit introuvable",
       "notFoundText": "Le produit que vous cherchez n'existe pas ou a peut-être été supprimé.",
       "backToList": "Retour aux livraisons d'hôtel",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Lien copié",
       "fallbackCategory": "Livraison d'hôtel",
       "fallbackDescription": "Un produit premium authentique livré directement dans votre chambre d'hôtel avec Egypt Tourist Market.",
       "noDescription": "Aucune description fournie.",
