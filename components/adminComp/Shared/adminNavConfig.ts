@@ -9,6 +9,7 @@ import {
   FiClock,
   FiCompass,
   FiDollarSign,
+  FiFileText,
   FiGlobe,
   FiGrid,
   FiHelpCircle,
@@ -51,6 +52,7 @@ export interface StandaloneNavItem {
 
 export const STANDALONE_NAV_ITEMS: StandaloneNavItem[] = [
   { label: "Dashboard", href: "/admin/dashboard", icon: FiGrid },
+  { label: "Reports", href: "/admin/dashboard/reports", icon: FiFileText },
 ];
 
 export const NAV_CATEGORIES: NavCategory[] = [

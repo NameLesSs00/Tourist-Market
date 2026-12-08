@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { GroupExcursionsSection } from "@/components/UserComp/GroupExcursions";
+import {
+  GroupExcursionsHero,
+  GroupExcursionsSection,
+} from "@/components/UserComp/GroupExcursions";
 import { FallbackHeadingScope } from "@/components/UserComp/Shared/ContentHeading";
 import { JsonLd } from "@/components/UserComp/Shared/JsonLd";
 import { listPageGraph } from "@/features/seo/structuredData";
@@ -49,9 +52,8 @@ export default async function LocalGroupExcursionsPage(props: PageProps) {
       <JsonLd data={listPageGraph(local, "groupExcursions")} />
       <Suspense
         fallback={
-          // the fallback repeats the hero tree, so its heading is demoted here
           <FallbackHeadingScope>
-            <GroupExcursionsSection locale="en" />
+            <GroupExcursionsHero locale={local} />
           </FallbackHeadingScope>
         }
       >
