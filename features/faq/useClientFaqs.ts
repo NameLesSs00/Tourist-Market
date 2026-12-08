@@ -9,7 +9,8 @@ export const CLIENT_FAQS_KEY = ["client", "faqs"] as const;
  */
 export function useClientFaqsQuery(
   params: FaqQueryParams = {},
-  locale: string = "en"
+  locale: string = "en",
+  options?: { enabled?: boolean }
 ) {
   const query = useQuery<FaqPage>({
     queryKey: [...CLIENT_FAQS_KEY, locale, params],
@@ -22,6 +23,7 @@ export function useClientFaqsQuery(
     },
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000, // 5 minutes cache
+    enabled: options?.enabled ?? true,
   });
 
   const rawItems = query.data?.items ?? [];

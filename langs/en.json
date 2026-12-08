@@ -44,6 +44,18 @@
     "about": "About Us",
     "contact": "Contact Us"
   },
+  "shareMenu": {
+    "share": "Share",
+    "whatsapp": "Share via WhatsApp",
+    "facebook": "Share on Facebook",
+    "instagram": "Share on Instagram",
+    "x": "Share on X",
+    "telegram": "Share on Telegram",
+    "copyLink": "Copy Link",
+    "copied": "Link copied to clipboard.",
+    "instagramCopied": "Link copied! Open Instagram to paste and share.",
+    "copyFailed": "Unable to copy the link."
+  },
   "headerServices": {
     "allServices": "All Services",
     "touristServices": "Tourist Services",
@@ -61,8 +73,8 @@
     "metadataDescription": "Join shared day trips from Hurghada to Cairo, Luxor, the pyramids, dolphin shows, desert safari, diving and island boats, transfers included.",
     "titlePrefix": "Group",
     "titleAccent": "Excursions",
-    "subtitle": "Group Adventures, Endless Joy",
-    "catalogHeroSubtitle": "Discover amazing Group excursions in the Red Sea with the best prices and services",
+    "subtitle": "SHARED ADVENTURES FROM HURGHADA",
+    "catalogHeroSubtitle": "Join small-group day trips to Cairo, Luxor, Red Sea islands, and desert safaris with hotel transfers included.",
     "viewAll": "View All Trips",
     "viewDetails": "View Details",
     "share": "Copy link",
@@ -263,14 +275,15 @@
         "successToast": "Booking request received! Check your confirmation below.",
         "errorToast": "Failed to submit booking. Please try again."
       }
-    }
+    },
+    "shareFailed": "Failed to copy link."
   },
   "privateExcursions": {
     "metadataTitle": "Private Excursions in Hurghada",
     "metadataDescription": "Design your own private tour in Hurghada and the Red Sea: historical trips, sea trips, desert safari and city tours with your own guide.",
     "titlePrefix": "Private",
     "titleAccent": "Excursions",
-    "subtitle": "Discover Privacy, Enjoy Exclusivity",
+    "subtitle": "TAILORED JUST FOR YOU",
     "vipBanner": {
       "categories": "Categories",
       "badge": "Exclusive VIP Escapes",
@@ -307,7 +320,7 @@
         "description": "Explore golden dunes, stunning desert landscapes, and the peaceful beauty of nature."
       }
     },
-    "catalogHeroSubtitle": "Discover amazing private excursions in the Red Sea with the best prices and services",
+    "catalogHeroSubtitle": "Design your own pace across Egypt and the Red Sea with private vehicles, dedicated guides, and handpicked stops.",
     "hexagons": {
       "hex1": "Uncover the Wonders",
       "hex2": "Journey Through Time",
@@ -551,7 +564,10 @@
       "people": "People",
       "daily": "Daily",
       "allWeek": "All week",
-      "flexible": "Flexible"
+      "flexible": "Flexible",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "linkCopyFailed": "Failed to copy link."
     }
   },
   "services": {
@@ -642,9 +658,9 @@
     "formTitleCarRental": "Car Rental",
     "formTitleVip": "VIP Services",
     "formTitleRealEstate": "Real Estate",
-    "bookingButtonTourist": "Book This Service \u2193",
-    "bookingButtonCarRental": "Book This Car \u2193",
-    "bookingButtonRealEstate": "Inquire This Property \u2193",
+    "bookingButtonTourist": "Book This Service ↓",
+    "bookingButtonCarRental": "Book This Car ↓",
+    "bookingButtonRealEstate": "Inquire This Property ↓",
     "contactUs": "Contact Us",
     "workingHours": "+20 01289494715 · Daily 9:00 AM – 9:00 PM",
     "fullNameLabel": "Full Name",
@@ -750,7 +766,10 @@
     "toastReviewError": "We could not submit your review. Please try again.",
     "toastLoadError": "Unable to load reviews for this service.",
     "toastHelpfulError": "Unable to register helpful vote.",
-    "rateStarAria": "Rate {n} stars"
+    "rateStarAria": "Rate {n} stars",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "linkCopyFailed": "Failed to copy link."
   },
   "blogs": {
     "metadataTitle": "Egypt Travel Blog & Guides",
@@ -887,9 +906,9 @@
     "metadataTitle": "Hotel Deliveries in Hurghada - All You Need",
     "metadataDescription": "All you need delivered to your hotel room in Hurghada, Sahl Hasheesh, El Gouna, Makadi Bay and Soma Bay. Order amenities and essentials easily.",
     "hero": {
-      "title": "Your Stay, Elevated.",
-      "tagline": "Everything You Need, Delivered.",
-      "description": "Enjoy a seamless stay with essential services delivered right to your hotel. From everyday conveniences to thoughtful extras, we take care of the details so you can focus on enjoying every moment of your vacation.",
+      "title": "Hotel Deliveries",
+      "tagline": "ALL YOU NEED, DELIVERED TO YOUR DOOR",
+      "description": "Order fresh food, Egyptian sweets, fruits, pharmacy essentials, and local souvenirs delivered straight to your hotel room in Hurghada.",
       "imageAlt": "Hotel deliveries preview"
     },
     "categories": {
@@ -938,7 +957,8 @@
       "fallbackCategory": "Hotel Delivery",
       "fallbackDescription": "Authentic premium product delivered straight to your hotel room with Egypt Tourist Market.",
       "noDescription": "No description provided.",
-      "productFallback": "Product"
+      "productFallback": "Product",
+      "linkCopyFailed": "Failed to copy link."
     },
     "bookingCard": {
       "header": "Order for Delivery",
@@ -1203,6 +1223,12 @@
       "title": "No Questions Available",
       "description": "Frequently asked questions are currently being updated. If you have any inquiries, feel free to contact us directly.",
       "contact": "Contact Us"
+    },
+    "emptyByEntity": {
+      "subService": "No FAQs for this service yet.",
+      "product": "No FAQs for this product yet.",
+      "transfer": "No FAQs for transfer services yet.",
+      "website": "No FAQs available yet."
     }
   },
   "footer": {
@@ -1237,9 +1263,9 @@
     "metadataTitle": "Airport Transfers in Hurghada",
     "metadataDescription": "Prebooked one-way and round-trip transfers between Hurghada Airport and hotels across the Red Sea Riviera, with no hidden extras or queues.",
     "hero": {
-      "title": "Transfer Services",
-      "subtitle": "Comfortable & Reliable Airport Transfers in Hurghada",
-      "description": "Professional door-to-door transfer service between Hurghada Airport and hotels across the Red Sea Riviera. Book your ride in advance and travel stress-free."
+      "title": "Hurghada & Red Sea Transfers",
+      "subtitle": "PRIVATE DOOR-TO-DOOR RIDES",
+      "description": "Reliable private airport and resort transfers across Hurghada, El Gouna, Sahl Hasheesh, Makadi Bay, and Soma Bay with fixed prices."
     },
     "form": {
       "title": "Booking Form",
@@ -1465,5 +1491,55 @@
     "backToHome": "Back to Home",
     "metadataTitle": "Thank You for Your Service Booking",
     "metadataDescription": "Your reservation request has been received."
+  },
+  "homeFilter": {
+    "heading": "Find What You Need in Egypt",
+    "subheading": "Filter excursions, transfers, hotel deliveries, and services in one place",
+    "tabs": {
+      "group": "Group Excursions",
+      "private": "Private Excursions",
+      "products": "Hotel Deliveries",
+      "transfer": "Transfers",
+      "services": "Services"
+    },
+    "searchPlaceholder": "Search tours or destinations...",
+    "productSearchPlaceholder": "Search food, sweets, pharmacy, gifts...",
+    "allSubcategories": "All Categories",
+    "fromLocation": "Pick-up Location",
+    "toLocation": "Drop-off Location",
+    "selectLocation": "Select location",
+    "tripType": "Trip Type",
+    "oneWay": "One-Way",
+    "roundTrip": "Round-Trip",
+    "adults": "Adults",
+    "children": "Children",
+    "serviceType": "Service Category",
+    "ctaGroup": "Find Group Trips",
+    "ctaPrivate": "Find Private Trips",
+    "ctaProducts": "Search Products",
+    "ctaTransfer": "Check Transfer",
+    "ctaServices": "Explore Service",
+    "moreFilters": "More Filters",
+    "lessFilters": "Less Filters"
+  },
+  "whatsappModal": {
+    "title": "Chat on WhatsApp",
+    "subtitle": "Review or customize your inquiry before sending it on WhatsApp.",
+    "contextBadge": "Page context attached",
+    "messageLabel": "Your Message",
+    "placeholder": "Type your question or booking details here...",
+    "sendBtn": "Continue to WhatsApp",
+    "cancelBtn": "Cancel",
+    "hint": "You can edit the message above or add your dates, group size, or hotel details.",
+    "questionPrompt": "My question is: ",
+    "templates": {
+      "privateTrip": "Hello there, I would like to have a query on private trip \"{title}\" and the link for it is: {url}",
+      "groupTrip": "Hello there, I would like to have a query on group trip \"{title}\" and the link for it is: {url}",
+      "product": "Hello there, I would like to have a query on product \"{title}\" and the link for it is: {url}",
+      "service": "Hello there, I would like to have a query on service \"{title}\" and the link for it is: {url}",
+      "transfer": "Hello there, I would like to have a query on transfer service ({title}) and the link for it is: {url}",
+      "blog": "Hello there, I am reading \"{title}\" ({url}) and I have a question:",
+      "general": "Hello there, I would like to have a query regarding \"{title}\" ({url})."
+    }
   }
 }

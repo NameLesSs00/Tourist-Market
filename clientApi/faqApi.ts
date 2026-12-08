@@ -18,6 +18,9 @@ function buildFaqsQuery(params: FaqQueryParams = {}): string {
   const search = new URLSearchParams();
 
   if (params.language) search.set("language", params.language);
+  if (params.entityType) search.set("entityType", params.entityType);
+  if (params.entityId) search.set("entityId", params.entityId);
+  if (typeof params.isActive === "boolean") search.set("isActive", String(params.isActive));
   if (params.search) search.set("search", params.search);
   if (params.pageNumber !== undefined) search.set("pageNumber", String(params.pageNumber));
   if (params.pageSize !== undefined) search.set("pageSize", String(params.pageSize));
@@ -36,6 +39,9 @@ export async function getClientFaqs(
   const { data } = await apiClient.get<ApiResponse<FaqPage>>("/faqs", {
     params: {
       language: params.language || undefined,
+      entityType: params.entityType || undefined,
+      entityId: params.entityId || undefined,
+      isActive: typeof params.isActive === "boolean" ? params.isActive : undefined,
       search: params.search || undefined,
       pageNumber: params.pageNumber ?? 1,
       pageSize: params.pageSize ?? 20,
@@ -78,6 +84,9 @@ export async function getAdminFaqs(
   const { data } = await apiClient.get<ApiResponse<AdminFaqPage>>("/faqs", {
     params: {
       language: params.language || undefined,
+      entityType: params.entityType || undefined,
+      entityId: params.entityId || undefined,
+      isActive: typeof params.isActive === "boolean" ? params.isActive : undefined,
       search: params.search || undefined,
       pageNumber: params.pageNumber,
       pageSize: params.pageSize,
@@ -111,14 +120,24 @@ export async function getFaqAllLanguages(id: string): Promise<FaqUpsertRequest> 
   });
 
   return {
+    entityType: responses[0].data?.entityType || "Website",
+    entityId: responses[0].data?.entityId ?? null,
     question,
     answer,
+    isActive: responses[0].data?.isActive ?? true,
     displayOrder: responses[0].data?.displayOrder ?? 0,
   };
 }
 
 export async function createFaq(body: FaqUpsertRequest): Promise<ApiResponse<AdminFaq>> {
-  const { data } = await apiClient.post<ApiResponse<AdminFaq>>("/faqs", body);
+  const { data } = await apiClient.post<ApiResponse<AdminFaq>>("/faqs", {
+    entityType: body.entityType || "Website",
+    entityId: body.entityId ?? null,
+    question: body.question,
+    answer: body.answer,
+    isActive: body.isActive ?? true,
+    displayOrder: body.displayOrder,
+  });
   return data;
 }
 
@@ -126,7 +145,14 @@ export async function updateFaq(
   id: string,
   body: FaqUpsertRequest
 ): Promise<ApiResponse<AdminFaq>> {
-  const { data } = await apiClient.put<ApiResponse<AdminFaq>>(`/faqs/${id}`, body);
+  const { data } = await apiClient.put<ApiResponse<AdminFaq>>(`/faqs/${id}`, {
+    entityType: body.entityType || "Website",
+    entityId: body.entityId ?? null,
+    question: body.question,
+    answer: body.answer,
+    isActive: body.isActive ?? true,
+    displayOrder: body.displayOrder,
+  });
   return data;
 }
 

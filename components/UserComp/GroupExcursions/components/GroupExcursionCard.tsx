@@ -9,7 +9,6 @@ import { GROUP_EXCURSION_FALLBACK_IMAGE } from "../utils/groupExcursionAdapter";
 import { type Dictionary } from "@/shared/utils/getDictionary";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
-import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface GroupExcursionCardProps {
   excursion: GroupExcursion;
@@ -177,10 +176,18 @@ export function GroupExcursionCard({
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span className="font-poppins font-bold text-[14px] sm:text-[16px] md:text-[14px] lg:text-[19px] leading-[20px] sm:leading-[22px] md:leading-[20px] lg:leading-[26px] text-[#0E4A68]">
-                  {rating.toFixed(1)}
-                </span>
-                {renderStars()}
+                {rating > 0 ? (
+                  <>
+                    <span className="font-poppins font-bold text-[14px] sm:text-[16px] md:text-[14px] lg:text-[19px] leading-[20px] sm:leading-[22px] md:leading-[20px] lg:leading-[26px] text-[#0E4A68]">
+                      {rating.toFixed(1)}
+                    </span>
+                    {renderStars()}
+                  </>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-[#0E4A68]/5 px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
+                    {t.details.reviews.noReviews}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -230,12 +237,6 @@ export function GroupExcursionCard({
         </div>
           </div>
         </Link>
-        <ShareButton
-          path={`/${locale}/group-excursions/${targetSlugOrId}`}
-          label={t.share}
-          copiedMessage={t.shareCopied}
-          className="absolute right-3 top-3 z-10 h-9 sm:right-4 sm:top-4 sm:h-10"
-        />
     </motion.div>
   );
 }

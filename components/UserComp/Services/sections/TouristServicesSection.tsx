@@ -7,6 +7,8 @@ import {
   usePublicServiceSubItems,
   mapSubItemToCard,
 } from "@/features/siteServiceItems/usePublicServiceItems";
+import { usePublicSiteServiceByIdQuery } from "@/features/siteServices/useSiteServices";
+import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { SITE_SERVICES_CONFIG } from "../config/siteServicesConfig";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
@@ -23,6 +25,7 @@ export function TouristServicesSection({ locale = "en" }: TouristServicesSection
     perDay: dict.serviceDetail.billingPerDay,
   };
 
+  const { data: siteService } = usePublicSiteServiceByIdQuery(serviceId, locale);
   const { data: subItems, isLoading, isError } = usePublicServiceSubItems(
     serviceId,
     locale
@@ -33,16 +36,23 @@ export function TouristServicesSection({ locale = "en" }: TouristServicesSection
     ? subItems.map((item) => mapSubItemToCard(item, "tourist", billingLabels))
     : [];
 
+  const heroImage =
+    getBackendImageUrl(siteService?.imageUrl) || "/Services/Touristservices/hero.png";
+  const heroTitle = siteService?.title || t.title;
+  const heroDescription = siteService?.description || t.subtitle;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="w-full min-h-screen bg-[#FFF8ED] py-6 sm:py-8"
+      className="w-full min-h-screen bg-[#FFF8ED] pb-8"
     >
       <ServiceHero
-        imageSrc="/Services/Touristservices/hero.png"
-        altText={t.heroAlt}
+        imageSrc={heroImage}
+        altText={heroTitle || t.heroAlt}
+        title={heroTitle}
+        description={heroDescription}
       />
       <ServiceGrid
         title={t.title}
@@ -55,6 +65,7 @@ export function TouristServicesSection({ locale = "en" }: TouristServicesSection
         emptyText={t.emptyState}
         viewDetailsText={t.viewDetails}
         whatsappText={t.whatsapp}
+        hideHeader
       />
     </motion.div>
   );

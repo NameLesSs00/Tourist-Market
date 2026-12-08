@@ -49,7 +49,7 @@ export function ServiceBookingForm({ detail, locale = "en" }: ServiceBookingForm
   };
 
   return (
-    <div id="booking-form" className="w-full max-w-[960px] mx-auto my-8 sm:my-12 font-poppins">
+    <div id="booking-form" className="w-full max-w-[1200px] mx-auto my-8 sm:my-12 font-poppins">
       <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-center text-[#0E4A68] mb-4 sm:mb-6">
         {t.bookingFormTitle}
       </h2>

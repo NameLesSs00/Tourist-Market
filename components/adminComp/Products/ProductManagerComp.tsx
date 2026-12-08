@@ -19,6 +19,7 @@ import {
 import { useProductSubcategoriesQuery } from "@/features/productSubcategories/useProductSubcategories";
 import { createProductColumns } from "./components";
 import { ProductFormPanel } from "./ProductFormPanel";
+import { EntityFaqsPanel, type EntityFaqTarget } from "@/components/adminComp/Shared/EntityFaqsPanel";
 
 const PAGE_SIZE = 10;
 
@@ -32,6 +33,7 @@ export function ProductManagerComp() {
   >(undefined);
   const [deleteTarget, setDeleteTarget] = useState<ProductListItem | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<ProductListItem | null>(null);
+  const [faqTarget, setFaqTarget] = useState<EntityFaqTarget | null>(null);
 
   const isDeletedTab = statusFilter === "deleted";
 
@@ -82,6 +84,7 @@ export function ProductManagerComp() {
         isDeletedView: isDeletedTab,
         onRestore: (item) => setRestoreTarget(item),
         isRestoring: restoreMutation.isPending,
+        onManageFaqs: (item) => setFaqTarget({ id: String(item.id), title: item.title }),
       }),
     [subCategoryMap, isDeletedTab, restoreMutation.isPending]
   );
@@ -251,6 +254,13 @@ export function ProductManagerComp() {
         isLoading={restoreMutation.isPending}
         onConfirm={handleRestoreConfirm}
         onCancel={() => setRestoreTarget(null)}
+      />
+
+      <EntityFaqsPanel
+        open={Boolean(faqTarget)}
+        onClose={() => setFaqTarget(null)}
+        entityType="Product"
+        target={faqTarget}
       />
     </div>
   );

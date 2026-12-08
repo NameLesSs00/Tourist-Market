@@ -53,13 +53,12 @@ export function mapBackendGroupExcursionToCard(
     GROUP_EXCURSION_FALLBACK_IMAGE;
 
   const durationHours = item.durationHours || 12;
-  const parsedStars = parseFloat(item.stars);
   const rating =
-    typeof item.rating === "number" && !isNaN(item.rating)
-      ? item.rating
-      : !isNaN(parsedStars)
-      ? parsedStars
-      : 5;
+    typeof item.averageReviewRate === "number" &&
+    !isNaN(item.averageReviewRate) &&
+    item.averageReviewRate > 0
+      ? item.averageReviewRate
+      : 0;
 
   return {
     id: item.id,

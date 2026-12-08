@@ -85,13 +85,19 @@ export function FaqSection({ locale = "en" }: FaqSectionProps) {
   const t = dict.faq;
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // Fetch strictly 5 questions for the homepage to minimize payload size
+  // Fetch strictly 5 website questions for the homepage to minimize payload size
   const { items, isLoading, isError, refetch } = useClientFaqsQuery(
-    { pageSize: 5 },
+    { entityType: "Website", isActive: true, pageSize: 5 },
     locale
   );
 
-  const displayItems = useMemo(() => items.slice(0, 5), [items]);
+  const displayItems = useMemo(
+    () =>
+      items
+        .filter((item) => !item.entityType || item.entityType === "Website")
+        .slice(0, 5),
+    [items]
+  );
 
   // The first question is the active one until the visitor picks another, and
   // `activeItem` below derives that. Keeping it a derivation instead of a state

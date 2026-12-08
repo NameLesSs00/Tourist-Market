@@ -1,11 +1,16 @@
 // FAQ data contracts matching the backend `GET /api/faqs` response shape.
 // The backend `id` field is intentionally omitted: the UI never surfaces it.
 
+export type FaqEntityType = "Website" | "Transfer" | "SubService" | "Product";
+
 /** A single question/answer pair. */
 export interface FaqItem {
   id?: string;
+  entityType?: FaqEntityType | string;
+  entityId?: string | null;
   question: string;
   answer: string;
+  isActive?: boolean;
   displayOrder: number;
 }
 
@@ -32,6 +37,9 @@ export interface FaqResponse {
 /** Supported query string parameters. */
 export interface FaqQueryParams {
   language?: string;
+  entityType?: FaqEntityType | string;
+  entityId?: string;
+  isActive?: boolean;
   search?: string;
   pageNumber?: number;
   pageSize?: number;
@@ -49,8 +57,11 @@ import type { LocalizedText } from "./localization";
  */
 export interface AdminFaq {
   id: string;
+  entityType?: FaqEntityType | string;
+  entityId?: string | null;
   question: string;
   answer: string;
+  isActive?: boolean;
   displayOrder: number;
 }
 
@@ -66,7 +77,10 @@ export interface AdminFaqPage {
 
 /** Body for `POST /faqs` and `PUT /faqs/{id}`. */
 export interface FaqUpsertRequest {
+  entityType?: FaqEntityType | string;
+  entityId?: string | null;
   question: LocalizedText;
   answer: LocalizedText;
+  isActive?: boolean;
   displayOrder: number;
 }

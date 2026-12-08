@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { GROUP_EXCURSION_FALLBACK_IMAGE } from "../utils/groupExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface GroupDetailsGalleryProps {
   gallery: string[];
@@ -25,6 +26,7 @@ export function GroupDetailsGallery({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const dict = useClientDictionary();
   const t = dict.groupExcursions.details.gallery;
+  const shareT = dict.groupExcursions;
 
   // One alt per photo, never the same sentence repeated for a different image:
   // an image search can only match a picture whose description names it.
@@ -83,6 +85,14 @@ export function GroupDetailsGallery({
               {displayBadge}
             </div>
           )}
+
+          {/* Share */}
+          <div
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <ShareButton title={title} />
+          </div>
 
           {/* Bottom Navigation Controls Overlay */}
           <div className="absolute bottom-3 sm:bottom-4 inset-x-0 z-10 flex items-center justify-between px-3 sm:px-6 pointer-events-none">

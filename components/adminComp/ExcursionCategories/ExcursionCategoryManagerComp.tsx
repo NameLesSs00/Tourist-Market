@@ -33,6 +33,7 @@ import type {
 const PAGE_SIZE = 10;
 
 type StatusFilter = "all" | "active" | "suspended";
+type TypeFilter = "all" | "group" | "private";
 
 export function ExcursionCategoryManagerComp() {
   const [mounted, setMounted] = useState(false);
@@ -43,11 +44,13 @@ export function ExcursionCategoryManagerComp() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 
   // Query: always displays English in the main management table
   const listQuery = useExcursionCategoriesQuery({
     search: search.trim() || undefined,
     lang: "en",
+    isPrivate: typeFilter === "all" ? undefined : typeFilter === "private",
     pageNumber: page,
     pageSize: PAGE_SIZE,
   });
@@ -203,6 +206,21 @@ export function ExcursionCategoryManagerComp() {
       ),
     },
     {
+      key: "isPrivate",
+      header: "Type",
+      className: "w-[13%]",
+      render: (row) =>
+        row.isPrivate ? (
+          <span className="inline-flex items-center rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-xs font-medium text-[#B45309]">
+            Private
+          </span>
+        ) : (
+          <span className="inline-flex items-center rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-0.5 text-xs font-medium text-[#0369A1]">
+            Group
+          </span>
+        ),
+    },
+    {
       key: "isActive",
       header: "Status",
       className: "w-[15%]",
@@ -278,6 +296,20 @@ export function ExcursionCategoryManagerComp() {
               <option value="suspended">Suspended only</option>
             </select>
           </div>
+
+          <select
+            value={typeFilter}
+            onChange={(e) => {
+              setTypeFilter(e.target.value as TypeFilter);
+              setPage(1);
+            }}
+            aria-label="Filter by excursion type"
+            className="h-10 rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#334155] shadow-2xs transition-colors focus:border-[#0E4A68] focus:outline-none focus:ring-2 focus:ring-[#0E4A68]/20"
+          >
+            <option value="all">All Types</option>
+            <option value="group">Group only</option>
+            <option value="private">Private only</option>
+          </select>
         </div>
 
         <div className="flex items-center gap-2 text-xs text-[#64748B]">

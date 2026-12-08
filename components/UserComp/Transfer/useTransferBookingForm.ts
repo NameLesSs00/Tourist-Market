@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -31,6 +32,7 @@ export type { ConfirmedTransferBooking };
 
 export function useTransferBookingForm(locale: string = "en") {
   const selectedCurrency = useCurrencyStore((s) => s.selectedCurrency);
+  const searchParams = useSearchParams();
 
   // Remote Reference Data
   const { data: fromLocations = [], isLoading: isLoadingFrom } = useTransferFromLocations(locale);
@@ -44,12 +46,26 @@ export function useTransferBookingForm(locale: string = "en") {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Form State: EMPTY by default so user explicitly chooses
-  const [fromLocationId, setFromLocationId] = useState<string>("");
-  const [toLocationId, setToLocationId] = useState<string>("");
-  const [adults, setAdults] = useState<number>(1);
-  const [childrenCount, setChildrenCount] = useState<number>(0);
-  const [tripType, setTripType] = useState<TransferTripType>(TransferTripType.OneWay);
+  // Form State: initialized from URL query params when navigated from Homepage Filter
+  const urlFrom = searchParams.get("from") || "";
+  const urlTo = searchParams.get("to") || "";
+  const urlAdults = Number(searchParams.get("adults"));
+  const urlChildren = Number(searchParams.get("children"));
+  const urlTripType = Number(searchParams.get("tripType"));
+
+  const [fromLocationId, setFromLocationId] = useState<string>(urlFrom);
+  const [toLocationId, setToLocationId] = useState<string>(urlTo);
+  const [adults, setAdults] = useState<number>(
+    Number.isFinite(urlAdults) && urlAdults >= 1 ? urlAdults : 1
+  );
+  const [childrenCount, setChildrenCount] = useState<number>(
+    Number.isFinite(urlChildren) && urlChildren >= 0 ? urlChildren : 0
+  );
+  const [tripType, setTripType] = useState<TransferTripType>(
+    urlTripType === TransferTripType.RoundTrip
+      ? TransferTripType.RoundTrip
+      : TransferTripType.OneWay
+  );
   const [additionalHours, setAdditionalHours] = useState<number>(0);
 
   const [tripDate, setTripDate] = useState<string>("");

@@ -26,6 +26,13 @@ export type FieldDef =
       min?: number;
       placeholder?: string;
     }
+    | {
+      name: string;
+      label: string;
+      type: "select";
+      options: Array<{ value: string; label: string }>;
+      required?: boolean;
+    }
   | {
       name: string;
       label: string;
@@ -289,7 +296,20 @@ function FormBody({
               {field.label}
               {field.required && <span className="ml-1 text-[#DC2626]">*</span>}
             </label>
-            {field.type === "textarea" ? (
+            {field.type === "select" ? (
+              <select
+                id={id}
+                value={String(values[field.name] ?? "")}
+                onChange={(e) => setValue(field.name, e.target.value)}
+                className={`${inputClass} cursor-pointer ${err ? "border-[#FCA5A5]" : "border-[#E2E8F0]"}`}
+              >
+                {field.options.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            ) : field.type === "textarea" ? (
               <textarea
                 id={id}
                 rows={4}

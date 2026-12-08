@@ -12,7 +12,7 @@ const BASE_PRIVATE_CATEGORIES = [
   {
     id: "historical" as const,
     imageSrc: "/homepage/privateSection/PrivateHistoricalTrips.png",
-    categoryId: "d33ff829-e326-4f0e-9260-efa7ec7b2660",
+    categoryId: "b2258b31-35db-4a1d-b57e-0d7ac43b15a7",
   },
   {
     id: "sea" as const,

@@ -10,34 +10,53 @@ import { useIsFallbackHeading } from "@/components/UserComp/Shared/ContentHeadin
 interface HeroContentProps {
   dict: Dictionary;
   currentLocale: string;
+  tagline?: string;
+  headline?: string;
+  description?: string;
+  variant?: "light" | "dark";
 }
 
-export function HeroContent({ dict, currentLocale }: HeroContentProps) {
+export function HeroContent({
+  dict,
+  currentLocale,
+  tagline,
+  headline,
+  description,
+  variant = "light",
+}: HeroContentProps) {
   const { hero } = dict;
+  const resolvedTagline = tagline || hero.tagline;
+  const resolvedHeadline = headline || hero.headline;
+  const resolvedDescription = description || hero.description;
+  const isDark = variant === "dark";
   // the home page ships this tree twice (the shell fallback and the resolved content),
   // so only the copy outside the fallback may own the document heading
   const Heading = (useIsFallbackHeading() ? motion.div : motion.h1) as typeof motion.h1;
 
   return (
     <div className="flex flex-col items-start text-left z-20 w-full max-w-[450px] xl:max-w-[540px] 2xl:max-w-[600px] shrink-0">
-      {/* 1. Tagline: UNVEIL AMAZING */}
+      {/* 1. Tagline */}
       <motion.span
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="font-['Montserrat'] font-bold text-[28px] sm:text-[34px] lg:text-[32px] xl:text-[38px] 2xl:text-[40px] leading-[100%] text-[#D48C28] tracking-tight"
+        className={`font-['Montserrat'] font-bold text-[22px] sm:text-[28px] lg:text-[26px] xl:text-[32px] 2xl:text-[36px] leading-[110%] tracking-tight ${
+          isDark ? "text-[#F4DAB6]" : "text-[#D48C28]"
+        }`}
       >
-        {hero.tagline}
+        {resolvedTagline}
       </motion.span>
 
-      {/* 2. Headline: DESTINATIONS */}
+      {/* 2. Headline */}
       <Heading
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-2.5 font-['Montserrat'] font-bold text-[44px] sm:text-[60px] lg:text-[48px] xl:text-[68px] 2xl:text-[75px] leading-[105%] text-[#0E4A68] tracking-tight"
+        className={`mt-2.5 font-['Montserrat'] font-bold text-[36px] sm:text-[48px] lg:text-[46px] xl:text-[58px] 2xl:text-[66px] leading-[108%] tracking-tight ${
+          isDark ? "text-white drop-shadow-sm" : "text-[#0E4A68]"
+        }`}
       >
-        {hero.headline}
+        {resolvedHeadline}
       </Heading>
 
       {/* 3. Description Paragraph */}
@@ -45,9 +64,11 @@ export function HeroContent({ dict, currentLocale }: HeroContentProps) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, delay: 0.28, ease: "easeOut" }}
-        className="mt-4 xl:mt-5 font-['Poppins'] font-light text-[16px] sm:text-[20px] lg:text-[17px] xl:text-[22px] 2xl:text-[25px] leading-[26px] sm:leading-[33px] lg:leading-[30px] xl:leading-[36px] text-[#000000] max-w-[480px]"
+        className={`mt-4 xl:mt-5 font-['Poppins'] font-light text-[16px] sm:text-[20px] lg:text-[17px] xl:text-[22px] 2xl:text-[24px] leading-[26px] sm:leading-[33px] lg:leading-[30px] xl:leading-[36px] max-w-[520px] ${
+          isDark ? "text-white/90" : "text-[#000000]"
+        }`}
       >
-        {hero.description}
+        {resolvedDescription}
       </motion.p>
 
       {/* 4. Action Buttons (Desktop Row) */}

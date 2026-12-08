@@ -6,11 +6,13 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FiMail, FiMapPin, FiPhone, FiX } from "react-icons/fi";
 import { CONTACT } from "@/shared/utils/siteConfig";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
 
 export function FloatingContactButton() {
   const [isOpen, setIsOpen] = useState(false);
   const dict = useClientDictionary();
   const footer = dict.footer;
+  const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
 
   return (
     <div className="fixed bottom-6 right-24 z-50 sm:bottom-8 sm:right-28">
@@ -39,10 +41,17 @@ export function FloatingContactButton() {
                 <FiPhone aria-hidden="true" className="h-4 w-4 shrink-0" />
                 {CONTACT.phone}
               </a>
-              <a href={`https://wa.me/${CONTACT.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-[#0E4A68] transition hover:bg-[#0E4A68]/5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  openWhatsAppModal();
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-[#0E4A68] transition hover:bg-[#0E4A68]/5 cursor-pointer"
+              >
                 <FaWhatsapp aria-hidden="true" className="h-4 w-4 shrink-0 text-[#25D366]" />
                 {footer.contact.whatsAppChat}
-              </a>
+              </button>
               <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-[#0E4A68] transition hover:bg-[#0E4A68]/5">
                 <FiMail aria-hidden="true" className="h-4 w-4 shrink-0" />
                 {CONTACT.email}

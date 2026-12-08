@@ -4,6 +4,8 @@ import React from "react";
 import { FiCalendar, FiUsers } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
+import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
 
 interface BookingGuestsSelectorProps {
   date: string;
@@ -41,6 +43,7 @@ export function BookingGuestsSelector({
   const dict = useClientDictionary();
   const t = dict.groupExcursions.details.bookingForm;
   const formatPrice = useCurrencyStore((s) => s.formatPrice);
+  const ageRanges = usePublicAgeRanges(InfoModule.Excursion, locale);
 
   const totalGuests = adults + children + infants;
   const isCapped = typeof maxParticipants === "number" && maxParticipants > 0;
@@ -80,7 +83,7 @@ export function BookingGuestsSelector({
         {/* Adults Stepper */}
         <div>
           <label className="block text-xs font-semibold text-[#083952] mb-1">
-            {t.adultsLabel} ({formatPrice(adultPrice)}{t.perPerson}) *
+            {t.adultsLabel}{ageRanges.adult ? ` (${ageRanges.adult})` : ""} ({formatPrice(adultPrice)}{t.perPerson}) *
           </label>
           <div className="flex items-center gap-2">
             <button
@@ -114,7 +117,7 @@ export function BookingGuestsSelector({
         {childPrice > 0 && (
           <div>
             <label className="block text-xs font-semibold text-[#083952] mb-1">
-              {t.childrenLabel} ({formatPrice(childPrice)}{t.perChild})
+              {t.childrenLabel}{ageRanges.child ? ` (${ageRanges.child})` : ""} ({formatPrice(childPrice)}{t.perChild})
             </label>
             <div className="flex items-center gap-2">
               <button
@@ -149,7 +152,7 @@ export function BookingGuestsSelector({
         {infantPrice > 0 && (
           <div>
             <label className="block text-xs font-semibold text-[#083952] mb-1">
-              {t.infantsLabel} ({formatPrice(infantPrice)}{t.perInfant})
+              {t.infantsLabel}{ageRanges.infant ? ` (${ageRanges.infant})` : ""} ({formatPrice(infantPrice)}{t.perInfant})
             </label>
             <div className="flex items-center gap-2">
               <button

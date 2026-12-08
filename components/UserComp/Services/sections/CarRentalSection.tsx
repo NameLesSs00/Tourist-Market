@@ -7,6 +7,8 @@ import {
   usePublicServiceSubItems,
   mapSubItemToCard,
 } from "@/features/siteServiceItems/usePublicServiceItems";
+import { usePublicSiteServiceByIdQuery } from "@/features/siteServices/useSiteServices";
+import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { SITE_SERVICES_CONFIG } from "../config/siteServicesConfig";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
@@ -23,6 +25,7 @@ export function CarRentalSection({ locale = "en" }: CarRentalSectionProps) {
     perDay: dict.serviceDetail.billingPerDay,
   };
 
+  const { data: siteService } = usePublicSiteServiceByIdQuery(serviceId, locale);
   const { data: subItems, isLoading, isError } = usePublicServiceSubItems(
     serviceId,
     locale
@@ -32,16 +35,23 @@ export function CarRentalSection({ locale = "en" }: CarRentalSectionProps) {
     ? subItems.map((item) => mapSubItemToCard(item, "car-rental", billingLabels))
     : [];
 
+  const heroImage =
+    getBackendImageUrl(siteService?.imageUrl) || "/Services/carServices/hero.jpg";
+  const heroTitle = siteService?.title || t.title;
+  const heroDescription = siteService?.description || t.subtitle;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="w-full min-h-screen bg-[#FFF8ED] py-6 sm:py-8"
+      className="w-full min-h-screen bg-[#FFF8ED] pb-8"
     >
       <ServiceHero
-        imageSrc="/Services/carServices/hero.jpg"
-        altText={t.heroAlt}
+        imageSrc={heroImage}
+        altText={heroTitle || t.heroAlt}
+        title={heroTitle}
+        description={heroDescription}
       />
       <ServiceGrid
         title={t.title}
@@ -54,6 +64,7 @@ export function CarRentalSection({ locale = "en" }: CarRentalSectionProps) {
         emptyText={t.emptyState}
         viewDetailsText={dict.services.bookNow}
         whatsappText={t.whatsapp}
+        hideHeader
       />
     </motion.div>
   );

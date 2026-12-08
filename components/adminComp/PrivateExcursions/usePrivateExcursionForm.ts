@@ -144,7 +144,7 @@ export function usePrivateExcursionForm({
     }
 
     const body: PrivateExcursionUpsertRequest = {
-      slug: autoSlug, categoryId: categoryId.trim(), stars: String(stars).trim() || "5",
+      slug: autoSlug, categoryId: categoryId.trim(), stars: "5",
       maxAttractions: 99, durationHours, videoUrl: videoUrl.trim() || "", isFeatured, isActive,
       title, subtitle, excursionType, shortDescription, fullProgram,
     };

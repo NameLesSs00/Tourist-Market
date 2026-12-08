@@ -15,6 +15,7 @@ import {
 import { FaWhatsapp } from "react-icons/fa6";
 import { useServiceBookingStore } from "@/features/servicesBookings/serviceBookingStore";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { buildWhatsAppUrl, useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 interface ServiceThankYouSectionProps {
   locale?: string;
@@ -23,6 +24,7 @@ interface ServiceThankYouSectionProps {
 export function ServiceThankYouSection({ locale = "en" }: ServiceThankYouSectionProps) {
   const lastBooking = useServiceBookingStore((s) => s.lastBooking);
   const [isHydrated, setIsHydrated] = useState(false);
+  const whatsappPhone = useWhatsAppPhone();
 
   const dict = useClientDictionary();
   const t = dict.serviceThankYou;
@@ -208,7 +210,7 @@ export function ServiceThankYouSection({ locale = "en" }: ServiceThankYouSection
             </div>
 
             <a
-              href={`https://wa.me/201289494715?text=${encodeURIComponent(whatsappText)}`}
+              href={buildWhatsAppUrl(whatsappPhone, whatsappText)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer shrink-0"

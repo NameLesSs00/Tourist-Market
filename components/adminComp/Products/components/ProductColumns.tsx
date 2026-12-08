@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import { FiImage, FiRotateCcw } from "react-icons/fi";
+import { FiHelpCircle, FiImage, FiRotateCcw } from "react-icons/fi";
 import type { DataTableColumn } from "@/components/adminComp/Shared";
 import type { ProductListItem } from "@/models/product";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
@@ -10,6 +10,7 @@ interface CreateProductColumnsOptions {
   isDeletedView?: boolean;
   onRestore?: (item: ProductListItem) => void;
   isRestoring?: boolean;
+  onManageFaqs?: (item: ProductListItem) => void;
 }
 
 export function createProductColumns({
@@ -17,6 +18,7 @@ export function createProductColumns({
   isDeletedView = false,
   onRestore,
   isRestoring,
+  onManageFaqs,
 }: CreateProductColumnsOptions): DataTableColumn<ProductListItem>[] {
   const baseColumns: DataTableColumn<ProductListItem>[] = [
     {
@@ -148,6 +150,22 @@ export function createProductColumns({
           </span>
         );
       },
+    });
+    baseColumns.push({
+      key: "faqs",
+      header: "FAQs",
+      className: "w-[96px] text-center",
+      render: (item) => (
+        <button
+          type="button"
+          onClick={() => onManageFaqs?.(item)}
+          className="inline-flex items-center gap-1 rounded-lg border border-[#0E4A6830] bg-[#0E4A680A] px-2.5 py-1 text-xs font-semibold text-[#0E4A68] hover:bg-[#0E4A68] hover:text-white transition cursor-pointer"
+          title="Manage FAQs for this product"
+        >
+          <FiHelpCircle className="h-3.5 w-3.5" />
+          <span>FAQs</span>
+        </button>
+      ),
     });
   }
 

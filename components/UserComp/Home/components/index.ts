@@ -1,4 +1,5 @@
 export { HeroBackground } from "./HeroBackground";
+export { HeroSlideshowBackground } from "./HeroSlideshowBackground";
 export { HeroContent } from "./HeroContent";
 export { Pyramid3DVisual } from "./Pyramid3DVisual";
 export { DesktopHexGrid } from "./DesktopHexGrid";

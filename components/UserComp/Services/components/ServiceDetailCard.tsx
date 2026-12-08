@@ -61,7 +61,7 @@ export function ServiceDetailCard({ detail, locale = "en" }: ServiceDetailCardPr
         borderRadius: "8px",
         boxShadow: "0px 2px 20px 2px #00000033",
       }}
-      className="w-full max-w-[960px] mx-auto overflow-hidden font-poppins"
+      className="w-full max-w-[1200px] mx-auto overflow-hidden font-poppins"
     >
       {/* 1. Header Image & Gallery */}
       <ServiceImageGallery

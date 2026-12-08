@@ -6,6 +6,8 @@ import { motion } from "framer-motion";
 import { TransferTripType } from "@/models/transferBooking";
 import type { TransferLocationItem } from "@/models/transferLocation";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
 
 interface TransferBookingFormProps {
   fromLocations: TransferLocationItem[];
@@ -42,6 +44,7 @@ export function TransferBookingForm({
 }: TransferBookingFormProps) {
   const dict = getDictionary(locale);
   const t = dict.transfer.form;
+  const ageRanges = usePublicAgeRanges(InfoModule.Transfer, locale);
 
   return (
     <motion.div
@@ -129,7 +132,9 @@ export function TransferBookingForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
-            {t.adults || "Adults *"}
+            {ageRanges.adult
+              ? `${(t.adults || "Adults").replace(/\s*\*\s*$/, "")} (${ageRanges.adult}) *`
+              : (t.adults || "Adults *")}
           </label>
           <input
             type="number"
@@ -147,7 +152,9 @@ export function TransferBookingForm({
 
         <div>
           <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
-            {t.children || "Children (0-11 yrs)"}
+            {ageRanges.child
+              ? `${(t.children || "Children").replace(/\s*\([^)]*\)\s*$/, "")} (${ageRanges.child})`
+              : (t.children || "Children (0-11 yrs)")}
           </label>
           <input
             type="number"

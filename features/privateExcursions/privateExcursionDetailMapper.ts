@@ -214,8 +214,18 @@ export function mapPrivateExcursionFullDetail(
     excursionType: sanitizeText(excursion.excursionType) || badge,
     duration: durationLabel,
     durationHours,
-    stars: reviewStats.totalReviews > 0 ? (excursion.stars || String(reviewStats.averageRating)) : "0",
-    rating: reviewStats.totalReviews > 0 ? reviewStats.averageRating : 0,
+    stars:
+      reviewStats.totalReviews > 0
+        ? excursion.stars || String(reviewStats.averageRating)
+        : excursion.averageReviewRate && excursion.averageReviewRate > 0
+        ? String(excursion.averageReviewRate)
+        : "0",
+    rating:
+      reviewStats.totalReviews > 0
+        ? reviewStats.averageRating
+        : excursion.averageReviewRate && excursion.averageReviewRate > 0
+        ? excursion.averageReviewRate
+        : 0,
     category: badge,
     categorySlug: excursion.category?.slug || excursion.categorySlug || "private",
     badge,

@@ -12,6 +12,7 @@ import { TransferSummaryCard } from "./TransferSummaryCard";
 import { TransferBookingConfirmationCard } from "./TransferBookingConfirmationCard";
 import { TransferContactUs } from "./TransferContactUs";
 import { TransferReviews } from "./TransferReviews";
+import { EntityFaqSection } from "@/components/UserComp/Shared/EntityFaqSection";
 import { useTransferBookingForm } from "./useTransferBookingForm";
 import { TransferTripType } from "@/models/transferBooking";
 
@@ -23,12 +24,12 @@ export function TransferSection({ locale = "en" }: TransferSectionProps) {
   const form = useTransferBookingForm(locale);
 
   return (
-    <div className="min-h-screen bg-[#FFF8ED] pt-6 sm:pt-8 md:pt-10 pb-16 sm:pb-20 md:pb-28 lg:pb-32 px-4 sm:px-6 lg:px-8 font-poppins">
-      <div className="max-w-[1200px] mx-auto mb-6 sm:mb-8 md:mb-10">
+    <div className="min-h-screen bg-[#FFF8ED] pb-16 sm:pb-20 md:pb-28 lg:pb-32 font-poppins">
+      <div className="w-full mb-6 sm:mb-8 md:mb-10">
         <TransferHero locale={locale} />
       </div>
 
-      <div className="w-full max-w-[1200px] mx-auto space-y-5 sm:space-y-6 md:space-y-8">
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6 md:space-y-8">
         {form.confirmedBooking ? (
           <TransferBookingConfirmationCard
             booking={form.confirmedBooking}
@@ -147,6 +148,7 @@ export function TransferSection({ locale = "en" }: TransferSectionProps) {
 
         <TransferContactUs locale={locale} />
         <TransferReviews locale={locale} />
+        <EntityFaqSection entityType="Transfer" locale={locale} className="mt-8 sm:mt-10" />
       </div>
     </div>
   );

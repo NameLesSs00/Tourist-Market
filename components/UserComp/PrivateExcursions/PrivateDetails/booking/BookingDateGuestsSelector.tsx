@@ -3,6 +3,8 @@
 import React from "react";
 import { FiCalendar, FiMinus, FiPlus, FiTag } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
 
 interface BookingDateGuestsSelectorProps {
   date: string;
@@ -40,6 +42,7 @@ export function BookingDateGuestsSelector({
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.bookingForm;
   const tGrid = dict.privateExcursions.grid;
+  const ageRanges = usePublicAgeRanges(InfoModule.Excursion, locale);
 
   return (
     <div className="space-y-6">
@@ -78,7 +81,7 @@ export function BookingDateGuestsSelector({
           {/* Adults */}
           <div>
             <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
-              {t.adults || tGrid.adult || "Adults"} *
+              {t.adults || tGrid.adult || "Adults"}{ageRanges.adult ? ` (${ageRanges.adult})` : ""} *
             </label>
             <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#BBBBBB] bg-white">
               <button
@@ -102,7 +105,7 @@ export function BookingDateGuestsSelector({
           {/* Children */}
           <div>
             <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
-              {t.children || tGrid.child || "Children"}
+              {t.children || tGrid.child || "Children"}{ageRanges.child ? ` (${ageRanges.child})` : ""}
             </label>
             <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#BBBBBB] bg-white">
               <button
@@ -126,7 +129,7 @@ export function BookingDateGuestsSelector({
           {/* Infants */}
           <div>
             <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
-              {t.infants || tGrid.infant || "Infants"}
+              {t.infants || tGrid.infant || "Infants"}{ageRanges.infant ? ` (${ageRanges.infant})` : ""}
             </label>
             <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#BBBBBB] bg-white">
               <button

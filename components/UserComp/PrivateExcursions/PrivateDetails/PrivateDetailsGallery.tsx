@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronLeft, FiChevronRight, FiCamera } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface PrivateDetailsGalleryProps {
   images: string[];
@@ -22,6 +23,7 @@ export function PrivateDetailsGallery({
 }: PrivateDetailsGalleryProps) {
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.gallery;
+  const detailsT = dict.privateExcursions.details;
   const resolvedBadge = badge || t.featured || "Featured";
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -81,6 +83,14 @@ export function PrivateDetailsGallery({
             </span>
           </div>
         )}
+
+        {/* Share */}
+        <div
+          className="absolute top-4 right-4 z-10"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ShareButton title={title} />
+        </div>
 
         {/* Bottom Navigation Row: Prev Arrow + Counter Pill + Next Arrow */}
         <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">

@@ -34,6 +34,7 @@ export interface GroupExcursionListItem {
   isFeatured: boolean;
   isActive?: boolean;
   rating: number;
+  averageReviewRate?: number;
   price: GroupExcursionPrice;
 }
 
@@ -126,6 +127,7 @@ export interface GroupExcursionDetailItem {
   isFeatured: boolean;
   isActive?: boolean;
   rating: number;
+  averageReviewRate?: number;
   price: GroupExcursionPrice;
 }
 

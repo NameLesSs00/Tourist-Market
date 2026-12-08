@@ -31,9 +31,14 @@ export function HotelDeliveriesCard({
   locale = "en",
   onAddToCart,
 }: HotelDeliveriesCardProps) {
-  const t = useClientDictionary().hotelDeliveriesPage.products;
+  const dict = useClientDictionary();
+  const t = dict.hotelDeliveriesPage.products;
+  const reviewsDict = dict.hotelDeliveriesPage.reviews;
   // Determine if product is ProductListItem or legacy HotelProduct
   const isListItem = "subCategoryId" in product;
+  const averageReviewRate = isListItem
+    ? Number((product as ProductListItem).averageReviewRate || 0)
+    : 0;
 
   const id = product.id;
   const title = product.title || t.untitledProduct;
@@ -90,23 +95,22 @@ export function HotelDeliveriesCard({
     >
       {/* ─── Image Box ─── */}
       <div
-        className="relative w-full aspect-square rounded-[5px] flex items-center justify-center p-4 overflow-hidden transition-shadow duration-200 group-hover:shadow-md"
+        className="relative w-full aspect-square rounded-[5px] overflow-hidden transition-shadow duration-200 group-hover:shadow-md"
         style={{
-          background: "#FFFFF2",
           border: "0.5px solid #888888",
         }}
       >
         <Link
           href={productHref}
-          className="relative w-[82%] h-[82%] transition-transform duration-300 group-hover:scale-105 block"
+          className="absolute inset-0 transition-transform duration-300 group-hover:scale-105 block"
         >
           <Image
             src={imgSrc || DEFAULT_PRODUCT_IMAGE}
             alt={title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
-            className={`object-contain transition-opacity duration-300 ${
-              isFallback ? "opacity-70 p-3" : ""
+            className={`transition-opacity duration-300 ${
+              isFallback ? "object-contain opacity-70 p-3" : "object-cover"
             }`}
             unoptimized={typeof imgSrc === "string" && imgSrc.startsWith("http")}
             onError={() => {
@@ -143,6 +147,27 @@ export function HotelDeliveriesCard({
               className="object-contain w-4 h-3 sm:w-5 sm:h-3.5"
             />
           </Link>
+        </div>
+
+        {/* Average Rating */}
+        <div className="flex items-center gap-1 text-[11px] sm:text-xs">
+          {averageReviewRate > 0 ? (
+            <>
+              <svg
+                className="w-3.5 h-3.5 text-[#8CC63F] fill-[#8CC63F] shrink-0"
+                viewBox="0 0 20 20"
+              >
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+              <span className="font-semibold text-[#0E4A68]">
+                {averageReviewRate.toFixed(1)}
+              </span>
+            </>
+          ) : (
+            <span className="font-medium text-[#64748B]">
+              {reviewsDict.noReviews}
+            </span>
+          )}
         </div>
 
         {/* Price & Cart Icon */}

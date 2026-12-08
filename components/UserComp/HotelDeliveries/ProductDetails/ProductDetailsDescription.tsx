@@ -7,7 +7,7 @@ import {
   useDestinationTitle,
 } from "@/shared/providers/ClientDictionaryContext";
 import { ContentHeading } from "@/components/UserComp/Shared/ContentHeading";
-import { CopyLinkButton } from "@/components/UserComp/Shared/CopyLinkButton";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface ProductDetailsDescriptionProps {
   title?: string;
@@ -16,6 +16,7 @@ interface ProductDetailsDescriptionProps {
   locale?: string;
   copyLinkLabel: string;
   linkCopiedMessage: string;
+  linkCopyFailedMessage: string;
 }
 
 export function ProductDetailsDescription({
@@ -25,6 +26,7 @@ export function ProductDetailsDescription({
   locale = "en",
   copyLinkLabel,
   linkCopiedMessage,
+  linkCopyFailedMessage,
 }: ProductDetailsDescriptionProps) {
   const t = useClientDictionary().hotelDeliveriesPage.details;
   // this is the product page's document heading, so it names the place the way the
@@ -51,7 +53,7 @@ export function ProductDetailsDescription({
           >
             {withPlace(displayTitle)}
           </ContentHeading>
-          <CopyLinkButton label={copyLinkLabel} copiedMessage={linkCopiedMessage} />
+          <ShareButton title={withPlace(displayTitle)} />
         </div>
 
         {subtitle && subtitle !== title && (

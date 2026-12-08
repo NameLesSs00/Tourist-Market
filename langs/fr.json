@@ -44,6 +44,18 @@
     "about": "À propos",
     "contact": "Contactez-nous"
   },
+  "shareMenu": {
+    "share": "Partager",
+    "whatsapp": "Partager sur WhatsApp",
+    "facebook": "Partager sur Facebook",
+    "instagram": "Partager sur Instagram",
+    "x": "Partager sur X",
+    "telegram": "Partager sur Telegram",
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié dans le presse-papiers.",
+    "instagramCopied": "Lien copié ! Ouvrez Instagram pour coller et partager.",
+    "copyFailed": "Impossible de copier le lien."
+  },
   "headerServices": {
     "allServices": "Tous les services",
     "touristServices": "Services touristiques",
@@ -61,8 +73,8 @@
     "metadataDescription": "Rejoignez nos excursions collectives au départ d'Hurghada : Le Caire, Louxor, dauphins, safari, plongée et sorties en bateau, transfert inclus.",
     "titlePrefix": "Excursions en",
     "titleAccent": "Groupe",
-    "subtitle": "Aventures en groupe, joie infinie",
-    "catalogHeroSubtitle": "Découvrez d'incroyables excursions en groupe sur la mer Rouge aux meilleurs prix et services",
+    "subtitle": "AVENTURES EN GROUPE DEPUIS HURGHADA",
+    "catalogHeroSubtitle": "Participez à nos sorties collectives vers Le Caire, Louxor, les îles de la mer Rouge et le désert, transfert hôtel inclus.",
     "viewAll": "Voir tous les voyages",
     "viewDetails": "Voir les détails",
     "share": "Copier le lien",
@@ -263,14 +275,15 @@
         "successToast": "Demande de réservation reçue ! Vérifiez votre confirmation ci-dessous.",
         "errorToast": "Échec de l'envoi de la réservation. Veuillez réessayer."
       }
-    }
+    },
+    "shareFailed": "Échec de la copie du lien."
   },
   "privateExcursions": {
     "metadataTitle": "Excursions privées à Hurghada",
     "metadataDescription": "Composez votre excursion privée à Hurghada et sur la mer Rouge : circuits historiques, sorties en mer, safari et visites de ville avec chauffeur-guide.",
     "titlePrefix": "Excursions",
     "titleAccent": "Privées",
-    "subtitle": "Découvrez l'intimité, vivez l'exclusivité",
+    "subtitle": "SUR MESURE POUR VOUS",
     "vipBanner": {
       "categories": "Catégories",
       "badge": "Escapades VIP Exclusives",
@@ -307,7 +320,7 @@
         "description": "Parcourez les dunes dorées, les paysages désertiques grandioses et la sérénité de la nature."
       }
     },
-    "catalogHeroSubtitle": "Decouvrez d'incroyables excursions privees sur la mer Rouge aux meilleurs prix et services",
+    "catalogHeroSubtitle": "Explorez l’Égypte et la mer Rouge à votre rythme avec véhicule privé, guide dédié et étapes personnalisées.",
     "hexagons": {
       "hex1": "Decouvrez les Merveilles",
       "hex2": "Voyage a Travers le Temps",
@@ -551,7 +564,10 @@
       "people": "personnes",
       "daily": "Tous les jours",
       "allWeek": "Toute la semaine",
-      "flexible": "Flexible"
+      "flexible": "Flexible",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Lien copié",
+      "linkCopyFailed": "Échec de la copie du lien."
     }
   },
   "services": {
@@ -642,9 +658,9 @@
     "formTitleCarRental": "Location de voiture",
     "formTitleVip": "Services VIP",
     "formTitleRealEstate": "Immobilier",
-    "bookingButtonTourist": "Réserver ce service \u2193",
-    "bookingButtonCarRental": "Réserver cette voiture \u2193",
-    "bookingButtonRealEstate": "Renseigner sur ce bien \u2193",
+    "bookingButtonTourist": "Réserver ce service ↓",
+    "bookingButtonCarRental": "Réserver cette voiture ↓",
+    "bookingButtonRealEstate": "Renseigner sur ce bien ↓",
     "contactUs": "Contactez-nous",
     "workingHours": "+20 01289494715 · Tous les jours de 9h00 à 21h00",
     "fullNameLabel": "Nom complet",
@@ -750,7 +766,10 @@
     "toastReviewError": "Impossible d'envoyer votre avis. Veuillez réessayer.",
     "toastLoadError": "Impossible de charger les avis pour ce service.",
     "toastHelpfulError": "Impossible d'enregistrer votre vote.",
-    "rateStarAria": "Noter {n} étoiles"
+    "rateStarAria": "Noter {n} étoiles",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "linkCopyFailed": "Échec de la copie du lien."
   },
   "blogs": {
     "metadataTitle": "Blog et guides de voyage Égypte",
@@ -887,9 +906,9 @@
     "metadataTitle": "Livraisons à l'hôtel à Hurghada - Tout ce qu'il faut",
     "metadataDescription": "Tout ce dont vous avez besoin livré dans votre chambre d'hôtel à Hurghada, Sahl Hasheesh, El Gouna, Makadi Bay et Soma Bay.",
     "hero": {
-      "title": "Votre séjour, sublimé.",
-      "tagline": "Tout ce dont vous avez besoin, livré.",
-      "description": "Profitez d'un séjour sans souci grâce à des services essentiels livrés directement à votre hôtel. Des commodités quotidiennes aux petites attentions, nous prenons soin des détails pour que vous puissiez savourer chaque instant de vos vacances.",
+      "title": "Livraisons à l’Hôtel",
+      "tagline": "TOUT CE QU’IL VOUS FAUT, LIVRÉ À L’HÔTEL",
+      "description": "Commandez plats frais, pâtisseries orientales, fruits, produits de pharmacie et souvenirs livrés directement dans votre chambre à Hurghada.",
       "imageAlt": "Aperçu des livraisons d'hôtel"
     },
     "categories": {
@@ -938,7 +957,8 @@
       "fallbackCategory": "Livraison d'hôtel",
       "fallbackDescription": "Un produit premium authentique livré directement dans votre chambre d'hôtel avec Egypt Tourist Market.",
       "noDescription": "Aucune description fournie.",
-      "productFallback": "Produit"
+      "productFallback": "Produit",
+      "linkCopyFailed": "Échec de la copie du lien."
     },
     "bookingCard": {
       "header": "Commander une livraison",
@@ -1203,6 +1223,12 @@
       "title": "Aucune question disponible",
       "description": "Les questions fréquentes sont actuellement mises à jour. Pour toute demande, n'hésitez pas à nous contacter.",
       "contact": "Contactez-nous"
+    },
+    "emptyByEntity": {
+      "subService": "Aucune FAQ pour ce service pour le moment.",
+      "product": "Aucune FAQ pour ce produit pour le moment.",
+      "transfer": "Aucune FAQ pour les transferts pour le moment.",
+      "website": "Aucune FAQ disponible pour le moment."
     }
   },
   "footer": {
@@ -1237,9 +1263,9 @@
     "metadataTitle": "Transferts aéroport à Hurghada",
     "metadataDescription": "Transfert réservé à l'avance entre l'aéroport d'Hurghada et les hôtels de la mer Rouge, en aller simple ou aller-retour, sans frais cachés.",
     "hero": {
-      "title": "Services de Transfert",
-      "subtitle": "Transferts aéroport confortables et fiables à Hurghada",
-      "description": "Service professionnel de transfert porte-à-porte entre l'aéroport d'Hurghada et les hôtels de la Riviera de la mer Rouge. Réservez votre trajet à l'avance et voyagez sans stress."
+      "title": "Transferts à Hurghada & Mer Rouge",
+      "subtitle": "TRANSFERTS PRIVÉS PORTE-À-PORTE",
+      "description": "Transferts privés fiables entre l’aéroport et les hôtels d’Hurghada, El Gouna, Sahl Hasheesh, Makadi Bay et Soma Bay à tarif fixe."
     },
     "form": {
       "title": "Formulaire de Réservation",
@@ -1465,5 +1491,55 @@
     "backToHome": "Retour à l'accueil",
     "metadataTitle": "Merci pour votre réservation",
     "metadataDescription": "Votre demande de réservation a bien été reçue."
+  },
+  "homeFilter": {
+    "heading": "Trouvez ce dont vous avez besoin en Égypte",
+    "subheading": "Filtrez excursions, transferts, livraisons à l’hôtel et services en un seul endroit",
+    "tabs": {
+      "group": "Excursions en Groupe",
+      "private": "Excursions Privées",
+      "products": "Livraisons Hôtel",
+      "transfer": "Transferts",
+      "services": "Services"
+    },
+    "searchPlaceholder": "Rechercher une excursion ou destination...",
+    "productSearchPlaceholder": "Rechercher plats, douceurs, pharmacie, cadeaux...",
+    "allSubcategories": "Toutes les catégories",
+    "fromLocation": "Lieu de prise en charge",
+    "toLocation": "Lieu de dépose",
+    "selectLocation": "Choisir un lieu",
+    "tripType": "Type de trajet",
+    "oneWay": "Aller simple",
+    "roundTrip": "Aller-retour",
+    "adults": "Adultes",
+    "children": "Enfants",
+    "serviceType": "Catégorie de service",
+    "ctaGroup": "Voir les excursions",
+    "ctaPrivate": "Voir les tours privés",
+    "ctaProducts": "Rechercher produits",
+    "ctaTransfer": "Vérifier le transfert",
+    "ctaServices": "Explorer le service",
+    "moreFilters": "Plus de filtres",
+    "lessFilters": "Moins de filtres"
+  },
+  "whatsappModal": {
+    "title": "Discuter sur WhatsApp",
+    "subtitle": "Vérifiez ou personnalisez votre demande avant de l'envoyer sur WhatsApp.",
+    "contextBadge": "Contexte de la page joint",
+    "messageLabel": "Votre message",
+    "placeholder": "Saisissez votre question ou les détails de votre réservation ici...",
+    "sendBtn": "Continuer vers WhatsApp",
+    "cancelBtn": "Annuler",
+    "hint": "Vous pouvez modifier le message ci-dessus ou ajouter vos dates, le nombre de personnes ou votre hôtel.",
+    "questionPrompt": "Ma question est : ",
+    "templates": {
+      "privateTrip": "Bonjour, j'aimerais poser une question concernant l'excursion privée \"{title}\" dont voici le lien : {url}",
+      "groupTrip": "Bonjour, j'aimerais poser une question concernant l'excursion en groupe \"{title}\" dont voici le lien : {url}",
+      "product": "Bonjour, j'aimerais poser une question concernant le produit \"{title}\" dont voici le lien : {url}",
+      "service": "Bonjour, j'aimerais poser une question concernant le service \"{title}\" dont voici le lien : {url}",
+      "transfer": "Bonjour, j'aimerais poser une question concernant le service de transfert ({title}) dont voici le lien : {url}",
+      "blog": "Bonjour, je lis \"{title}\" ({url}) et j'ai une question :",
+      "general": "Bonjour, j'aimerais poser une question concernant \"{title}\" ({url})."
+    }
   }
 }

@@ -6,15 +6,20 @@ import { toast } from "sonner";
 interface CopyLinkButtonProps {
   label: string;
   copiedMessage: string;
+  errorMessage?: string;
 }
 
-export function CopyLinkButton({ label, copiedMessage }: CopyLinkButtonProps) {
+export function CopyLinkButton({
+  label,
+  copiedMessage,
+  errorMessage = "Unable to copy the link.",
+}: CopyLinkButtonProps) {
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       toast.success(copiedMessage);
     } catch {
-      toast.error("Unable to copy the link.");
+      toast.error(errorMessage);
     }
   };
 

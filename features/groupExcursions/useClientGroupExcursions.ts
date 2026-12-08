@@ -74,13 +74,17 @@ export function useClientInfiniteGroupExcursionsQuery(
 /**
  * Fetches available excursion categories for filter dropdowns.
  */
-export function useExcursionCategoriesQuery(locale: string = "en") {
+export function useExcursionCategoriesQuery(
+  locale: string = "en",
+  isPrivate?: boolean
+) {
   return useQuery<ExcursionCategoryItem[]>({
-    queryKey: [...CLIENT_EXCURSION_CATEGORIES_KEY, "list", locale],
+    queryKey: [...CLIENT_EXCURSION_CATEGORIES_KEY, "list", locale, isPrivate ?? "all"],
     queryFn: async () => {
       const response = await getExcursionCategories({
         lang: locale,
         pageSize: 50,
+        isPrivate,
       });
       const raw = response as any;
       const list = raw?.data?.items || raw?.items || [];

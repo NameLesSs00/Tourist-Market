@@ -29,6 +29,7 @@ export interface ProductListItem {
   price: number;
   priceFor: string;
   subCategoryId: number;
+  averageReviewRate?: number;
   images: ProductImage[];
   keys?: ProductKeyItem[];
   isDeleted?: boolean;

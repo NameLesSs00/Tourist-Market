@@ -6,6 +6,7 @@ import {
   deleteSiteService,
   deleteSiteServiceImage,
   getSiteServiceAllLanguages,
+  getSiteServiceById,
   getSiteServices,
   updateSiteService,
   uploadSiteServiceImage,
@@ -43,6 +44,18 @@ export function useSiteServicesQuery(params: SiteServiceQueryParams = {}) {
       const res = await getSiteServices(params);
       return res.data;
     },
+  });
+}
+
+export function usePublicSiteServiceByIdQuery(id: string, lang: string = "en") {
+  return useQuery({
+    queryKey: ["public", "site-service", id, lang],
+    queryFn: async () => {
+      const res = await getSiteServiceById(id, lang);
+      return res.data;
+    },
+    staleTime: 5 * 60 * 1000,
+    enabled: Boolean(id),
   });
 }
 

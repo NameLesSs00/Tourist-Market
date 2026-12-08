@@ -21,6 +21,7 @@ export interface GroupExcursionFilterValues {
 interface GroupExcursionsFilterProps {
   categories?: ExcursionCategoryOption[];
   onFilterChange: (filters: GroupExcursionFilterValues) => void;
+  initialValues?: Partial<GroupExcursionFilterValues>;
   disabled?: boolean;
   locale?: string;
 }
@@ -28,16 +29,17 @@ interface GroupExcursionsFilterProps {
 export function GroupExcursionsFilter({
   categories = [],
   onFilterChange,
+  initialValues,
   disabled = false,
   locale = "en",
 }: GroupExcursionsFilterProps) {
   const dict = useClientDictionary();
   const tf = dict.groupExcursions.filter;
 
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [price, setPrice] = useState("all");
-  const [duration, setDuration] = useState("all");
+  const [search, setSearch] = useState(initialValues?.search || "");
+  const [category, setCategory] = useState(initialValues?.category || "all");
+  const [price, setPrice] = useState(initialValues?.price || "all");
+  const [duration, setDuration] = useState(initialValues?.duration || "all");
 
   const priceOptions: DropdownOption[] = useMemo(() => [
     { value: "all", label: tf.allPrices },
@@ -100,23 +102,7 @@ export function GroupExcursionsFilter({
   };
 
   return (
-    <div className="w-full">
-      {/* Section Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="text-center mb-8"
-      >
-        <h2 className="font-poppins text-2xl sm:text-3xl md:text-[34px] font-bold text-[#0E4A68] tracking-tight">
-          {tf.title}
-        </h2>
-        <p className="font-poppins text-sm sm:text-base text-[#646464] mt-1.5 sm:mt-2">
-          {tf.subtitle}
-        </p>
-      </motion.div>
-
+    <div className="w-full pt-6 sm:pt-8">
       {/* Filter Form Container */}
       <motion.form
         initial={{ opacity: 0, y: 16 }}

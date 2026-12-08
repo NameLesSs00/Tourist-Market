@@ -8,6 +8,7 @@ import {
   FiClock,
   FiDollarSign,
   FiEyeOff,
+  FiHelpCircle,
   FiImage,
   FiLayers,
   FiList,
@@ -24,6 +25,7 @@ interface CreateColumnsOptions {
   isDeletedView?: boolean;
   onRestore?: (item: SiteServiceSubItem) => void;
   isRestoring?: boolean;
+  onManageFaqs?: (item: SiteServiceSubItem) => void;
 }
 
 export function createSiteServiceItemColumns({
@@ -31,6 +33,7 @@ export function createSiteServiceItemColumns({
   isDeletedView = false,
   onRestore,
   isRestoring = false,
+  onManageFaqs,
 }: CreateColumnsOptions): DataTableColumn<SiteServiceSubItem>[] {
   return [
     {
@@ -205,6 +208,22 @@ export function createSiteServiceItemColumns({
                   </>
                 )}
               </span>
+            ),
+          },
+          {
+            key: "faqs",
+            header: "FAQs",
+            className: "w-24 text-center",
+            render: (item: SiteServiceSubItem) => (
+              <button
+                type="button"
+                onClick={() => onManageFaqs?.(item)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#0E4A6830] bg-[#0E4A680A] px-2.5 py-1 text-xs font-semibold text-[#0E4A68] hover:bg-[#0E4A68] hover:text-white transition cursor-pointer"
+                title="Manage FAQs for this item"
+              >
+                <FiHelpCircle className="h-3.5 w-3.5" />
+                <span>FAQs</span>
+              </button>
             ),
           },
         ]),

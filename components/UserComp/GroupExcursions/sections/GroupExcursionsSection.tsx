@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   GroupExcursionsHero,
@@ -24,14 +25,20 @@ export function GroupExcursionsSection({
 }: GroupExcursionsSectionProps) {
   const dict = useClientDictionary();
   const t = dict.groupExcursions;
+  const searchParams = useSearchParams();
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const [filterValues, setFilterValues] = useState<GroupExcursionFilterValues>({
-    search: "",
-    category: "all",
-    price: "all",
-    duration: "all",
-  });
+  const initialFilterValues = useMemo<GroupExcursionFilterValues>(
+    () => ({
+      search: searchParams.get("search") || "",
+      category: searchParams.get("category") || searchParams.get("categoryId") || "all",
+      price: searchParams.get("price") || "all",
+      duration: searchParams.get("duration") || "all",
+    }),
+    [searchParams]
+  );
+
+  const [filterValues, setFilterValues] = useState<GroupExcursionFilterValues>(initialFilterValues);
 
   // 1. Determine server-side categoryId
   const selectedCategoryId =
@@ -56,8 +63,8 @@ export function GroupExcursionsSection({
     locale
   );
 
-  // 3. Fetch real categories from GET /api/excursion-categories
-  const { data: categories = [] } = useExcursionCategoriesQuery(locale);
+  // 3. Fetch real group categories from GET /api/excursion-categories?isPrivate=false
+  const { data: categories = [] } = useExcursionCategoriesQuery(locale, false);
 
   const categoryOptions = useMemo(
     () =>
@@ -164,6 +171,7 @@ export function GroupExcursionsSection({
           <GroupExcursionsFilter
             categories={categoryOptions}
             onFilterChange={handleFilterChange}
+            initialValues={initialFilterValues}
             disabled={isLoading}
             locale={locale}
           />

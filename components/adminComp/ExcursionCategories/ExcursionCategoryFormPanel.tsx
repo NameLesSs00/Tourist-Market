@@ -56,6 +56,7 @@ export function ExcursionCategoryFormPanel({
   const [name, setName] = useState<LocalizedText>(emptyLocalized());
   const [displayOrder, setDisplayOrder] = useState<number>(0);
   const [isActive, setIsActive] = useState<boolean>(true);
+  const [isPrivate, setIsPrivate] = useState<boolean>(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -64,6 +65,7 @@ export function ExcursionCategoryFormPanel({
         setName(detailQuery.data.name || emptyLocalized());
         setDisplayOrder(detailQuery.data.displayOrder ?? 0);
         setIsActive(detailQuery.data.isActive ?? true);
+        setIsPrivate(detailQuery.data.isPrivate ?? category.isPrivate ?? false);
       } else {
         setName({
           en: category.name || "",
@@ -73,12 +75,14 @@ export function ExcursionCategoryFormPanel({
         });
         setDisplayOrder(category.displayOrder ?? 0);
         setIsActive(category.isActive ?? true);
+        setIsPrivate(category.isPrivate ?? false);
       }
       setErrors({});
     } else if (!isEdit) {
       setName(emptyLocalized());
       setDisplayOrder(0);
       setIsActive(true);
+      setIsPrivate(false);
       setErrors({});
     }
   }, [category, isEdit, detailQuery.data, open]);
@@ -111,14 +115,18 @@ export function ExcursionCategoryFormPanel({
     if (isEdit && category) {
       const updatePayload: ExcursionCategoryUpdateRequest = {
         name,
+        type: 1,
         displayOrder: Number(displayOrder) || 0,
         isActive,
+        isPrivate,
       };
       onSubmitUpdate({ id: category.id, body: updatePayload });
     } else {
       const createPayload: ExcursionCategoryCreateRequest = {
         name,
+        type: 1,
         displayOrder: Number(displayOrder) || 0,
+        isPrivate,
       };
       onSubmitCreate(createPayload);
     }
@@ -240,6 +248,43 @@ export function ExcursionCategoryFormPanel({
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Excursion Type (Group vs Private) */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-[#083952]">
+              Excursion Type
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsPrivate(false)}
+                className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition cursor-pointer ${
+                  !isPrivate
+                    ? "border-[#0E4A68] bg-[#0E4A68]/8 text-[#0E4A68] ring-1 ring-[#0E4A68]/20"
+                    : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
+                }`}
+              >
+                <div>Group Excursion</div>
+                <div className="mt-0.5 text-[11px] font-normal text-[#64748B]">
+                  Shown in Group filters
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPrivate(true)}
+                className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition cursor-pointer ${
+                  isPrivate
+                    ? "border-[#D48C28] bg-[#D48C28]/10 text-[#9A5B0A] ring-1 ring-[#D48C28]/30"
+                    : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
+                }`}
+              >
+                <div>Private Excursion</div>
+                <div className="mt-0.5 text-[11px] font-normal text-[#64748B]">
+                  Shown in Private filters
+                </div>
+              </button>
             </div>
           </div>
 

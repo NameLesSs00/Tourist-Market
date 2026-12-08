@@ -30,17 +30,20 @@ export function FaqCatalogSection({
   const containerRef = useRef<HTMLDivElement>(null);
   const rafId = useRef<number | null>(null);
 
-  // Fetch full FAQ catalog for the dedicated FAQ page
+  // Fetch full Website FAQ catalog for the dedicated FAQ page
   const { items, isLoading, isError, refetch } = useClientFaqsQuery(
-    { pageSize: 50 },
+    { entityType: "Website", isActive: true, pageSize: 50 },
     locale
   );
 
-  // Client-side real-time keyword filtering
+  // Client-side real-time keyword filtering (scoped to Website FAQs)
   const filteredItems = useMemo(() => {
-    if (!searchQuery.trim()) return items;
+    const websiteItems = items.filter(
+      (item) => !item.entityType || item.entityType === "Website"
+    );
+    if (!searchQuery.trim()) return websiteItems;
     const q = searchQuery.toLowerCase().trim();
-    return items.filter(
+    return websiteItems.filter(
       (item) =>
         item.question.toLowerCase().includes(q) ||
         item.answer.toLowerCase().includes(q)

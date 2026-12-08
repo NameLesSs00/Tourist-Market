@@ -31,6 +31,7 @@ export interface PrivateExcursionListItem {
   isFeatured: boolean;
   isActive?: boolean;
   rating: number;
+  averageReviewRate?: number;
   prices?: PrivateExcursionPriceItem[];
 }
 

@@ -97,7 +97,11 @@ export function buildGroupExcursionColumns({
           </div>
           <div className="flex items-center gap-1 text-[11px]">
             <FiStar className="h-3 w-3 text-[#D48C28] fill-[#D48C28]" />
-            <span>{item.stars || item.rating || "5"} Stars</span>
+            <span>
+              {typeof item.averageReviewRate === "number" && item.averageReviewRate > 0
+                ? `${item.averageReviewRate.toFixed(1)} avg`
+                : "No reviews yet"}
+            </span>
           </div>
           {typeof item.maxParticipants === "number" && item.maxParticipants > 0 ? (
             <div className="flex items-center gap-1 text-[11px] text-[#0E4A68] font-medium">

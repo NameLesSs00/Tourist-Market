@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FiChevronDown, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { HotelDeliveriesCard, type HotelProduct } from "./HotelDeliveriesCard";
@@ -41,9 +42,11 @@ export function HotelDeliveriesProducts({
 }: HotelDeliveriesProductsProps) {
   const dict = useClientDictionary();
   const t = dict.hotelDeliveriesPage.products;
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get("search") || "";
   const { addItem } = useCart();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [sortKey, setSortKey] = useState<SortKey>("popular");
   const [currentPage, setCurrentPage] = useState(1);
   const [isSortOpen, setIsSortOpen] = useState(false);

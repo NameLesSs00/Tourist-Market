@@ -90,6 +90,7 @@ export function useCreateExcursionCategoryMutation() {
         `Category “${data.name}” created successfully.`
       );
       queryClient.invalidateQueries({ queryKey: EXCURSION_CATEGORIES_KEY });
+      queryClient.invalidateQueries({ queryKey: ["client", "excursion-categories"] });
     },
     onError: (err) => {
       toast.error(
@@ -125,6 +126,7 @@ export function useUpdateExcursionCategoryMutation() {
         `Category “${data.name}” updated successfully.`
       );
       queryClient.invalidateQueries({ queryKey: EXCURSION_CATEGORIES_KEY });
+      queryClient.invalidateQueries({ queryKey: ["client", "excursion-categories"] });
     },
     onError: (err) => {
       toast.error(
@@ -148,6 +150,7 @@ export function useDeleteExcursionCategoryMutation() {
     onSuccess: () => {
       toast.success("Excursion category deleted successfully.");
       queryClient.invalidateQueries({ queryKey: EXCURSION_CATEGORIES_KEY });
+      queryClient.invalidateQueries({ queryKey: ["client", "excursion-categories"] });
     },
     onError: (err) => {
       toast.error(

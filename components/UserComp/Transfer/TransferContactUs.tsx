@@ -1,7 +1,10 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
 
 interface TransferContactUsProps {
   locale?: string;
@@ -10,6 +13,7 @@ interface TransferContactUsProps {
 export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
   const dict = getDictionary(locale);
   const t = dict.transfer.contact;
+  const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
 
   return (
     <motion.div
@@ -17,7 +21,7 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="bg-[#F5F7F8] rounded-[8.38px] border-[0.2px] border-[#888888] shadow-[0px_1.05px_8.38px_1.05px_rgba(0,0,0,0.2)] p-5 md:p-6 text-center space-y-4 font-poppins"
+      className="py-4 md:py-6 text-center space-y-4 font-poppins"
     >
       <h2 className="text-base sm:text-lg font-bold text-[#0E4A68]">
         {t.title}
@@ -26,13 +30,12 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
       {/* Social / Direct chat buttons */}
       <div className="flex flex-wrap items-center justify-center gap-3">
         {/* WhatsApp */}
-        <motion.a
-          href="https://wa.me/201289494715"
-          target="_blank"
-          rel="noopener noreferrer"
+        <motion.button
+          type="button"
+          onClick={() => openWhatsAppModal({ itemType: "transfer" })}
           whileHover={{ scale: 1.05, y: -2 }}
           whileTap={{ scale: 0.95 }}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[8.38px] bg-[#17DB55] text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition shadow-xs"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[8.38px] bg-[#17DB55] text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition shadow-xs cursor-pointer"
         >
           <span className="relative w-4 h-4 flex items-center justify-center">
             <Image
@@ -44,7 +47,7 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
             />
           </span>
           <span>{t.whatsapp}</span>
-        </motion.a>
+        </motion.button>
 
         {/* Viber */}
         <motion.a

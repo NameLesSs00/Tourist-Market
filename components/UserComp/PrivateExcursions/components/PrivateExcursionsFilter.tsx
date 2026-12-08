@@ -22,6 +22,8 @@ interface PrivateExcursionsFilterProps {
   onFilterChange: (filters: PrivateExcursionFilterValues) => void;
   disabled?: boolean;
   selectedCategory?: string;
+  initialSearch?: string;
+  initialDuration?: string;
   locale?: string;
 }
 
@@ -30,6 +32,8 @@ export function PrivateExcursionsFilter({
   onFilterChange,
   disabled = false,
   selectedCategory,
+  initialSearch = "",
+  initialDuration = "all",
   locale = "en",
 }: PrivateExcursionsFilterProps) {
   const dict = useClientDictionary();
@@ -46,9 +50,9 @@ export function PrivateExcursionsFilter({
     [t]
   );
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState(selectedCategory || "all");
-  const [duration, setDuration] = useState("all");
+  const [duration, setDuration] = useState(initialDuration);
 
   const onFilterChangeRef = useRef(onFilterChange);
   useEffect(() => {
@@ -137,24 +141,8 @@ export function PrivateExcursionsFilter({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-      className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 mb-10"
+      className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 mb-10"
     >
-      {/* Section Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
-        className="text-center mb-6 sm:mb-8"
-      >
-        <h2 className="font-poppins text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#0E4A68] tracking-tight">
-          {t.title || "Find Your Perfect Trip"}
-        </h2>
-        <p className="mt-2 font-poppins text-xs sm:text-sm md:text-base text-[#646464]">
-          {t.subtitle || "Use the filters below to find the trip that suits you"}
-        </p>
-      </motion.div>
-
       {/* Filter Card Form */}
       <div className="w-full bg-[#FFFFFF] rounded-[18px] p-5 sm:p-6 lg:p-7 border-[0.5px] border-[#888888] shadow-[0px_2px_20px_2px_rgba(0,0,0,0.2)]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-end">

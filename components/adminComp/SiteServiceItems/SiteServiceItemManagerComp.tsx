@@ -7,6 +7,7 @@ import {
   PageHeader,
   SearchInput,
 } from "@/components/adminComp/Shared";
+import { EntityFaqsPanel, type EntityFaqTarget } from "@/components/adminComp/Shared/EntityFaqsPanel";
 import type { SiteServiceItem } from "@/models/siteService";
 import type {
   SiteServiceSubItem,
@@ -39,6 +40,7 @@ export function SiteServiceItemManagerComp() {
   const [formTarget, setFormTarget] = useState<SiteServiceSubItem | null | undefined>(undefined);
   const [deleteTarget, setDeleteTarget] = useState<SiteServiceSubItem | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<SiteServiceSubItem | null>(null);
+  const [faqTarget, setFaqTarget] = useState<EntityFaqTarget | null>(null);
 
   const isDeletedTab = statusFilter === "deleted";
 
@@ -98,6 +100,7 @@ export function SiteServiceItemManagerComp() {
         isDeletedView: isDeletedTab,
         onRestore: (item) => setRestoreTarget(item),
         isRestoring: restoreMutation.isPending,
+        onManageFaqs: (item) => setFaqTarget({ id: item.id, title: item.title }),
       }),
     [serviceMap, isDeletedTab, restoreMutation.isPending]
   );
@@ -276,6 +279,13 @@ export function SiteServiceItemManagerComp() {
         isLoading={restoreMutation.isPending}
         onConfirm={handleRestoreConfirm}
         onCancel={() => setRestoreTarget(null)}
+      />
+
+      <EntityFaqsPanel
+        open={Boolean(faqTarget)}
+        onClose={() => setFaqTarget(null)}
+        entityType="SubService"
+        target={faqTarget}
       />
     </div>
   );

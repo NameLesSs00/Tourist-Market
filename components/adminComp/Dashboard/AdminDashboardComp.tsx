@@ -1,9 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { FiGrid, FiShield } from "react-icons/fi";
+import { FiRefreshCw, FiShield } from "react-icons/fi";
 import useAuthStore from "@/features/auth/authStore";
 import { useMeQuery } from "@/features/auth/useAuth";
+import { useAdminDashboardStats } from "@/features/dashboard/useAdminDashboardStats";
+import { DashboardKpiRow } from "./DashboardKpiRow";
+import { DashboardBookingsBreakdown } from "./DashboardBookingsBreakdown";
+import { DashboardRecentBookings } from "./DashboardRecentBookings";
+import { DashboardQuickActions } from "./DashboardQuickActions";
 
 export function AdminDashboardComp() {
   const [mounted, setMounted] = useState(false);
@@ -16,47 +21,83 @@ export function AdminDashboardComp() {
   const { data: profile } = useMeQuery();
   const user = profile || storedUser;
 
+  const {
+    isLoading,
+    isFetching,
+    refetchAll,
+    totals,
+    verticals,
+    recentBookings,
+  } = useAdminDashboardStats();
+
   const name =
     mounted && (user?.firstName || user?.userName)
       ? user.firstName || user.userName
       : "Administrator";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Welcome Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0E4A68] via-[#0B3D57] to-[#062A3D] p-8 text-[#FFFFFF] shadow-lg sm:p-10">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0E4A68] via-[#0B3D57] to-[#062A3D] p-7 text-[#FFFFFF] shadow-lg sm:p-9">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#D48C2833] blur-3xl" />
-        <div className="relative max-w-2xl space-y-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF1A] px-3 py-1 text-xs font-medium text-[#F4DAB6]">
-            <FiShield className="h-3.5 w-3.5" /> Admin Overview
-          </span>
-          <h1 className="text-3xl font-semibold sm:text-4xl">
-            Welcome back, {name}!
-          </h1>
-          <p className="text-sm text-[#FFFFFFCC] sm:text-base">
-            Signed in as{" "}
-            <strong className="font-semibold text-[#FFFFFF]">
-              {user?.email}
-            </strong>
-            . Use the sidebar navigation to manage website content, services,
-            excursions, products, and system settings.
-          </p>
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF1A] px-3 py-1 text-xs font-medium text-[#F4DAB6]">
+                <FiShield className="h-3.5 w-3.5" /> Admin Overview
+              </span>
+              {!isLoading && totals.totalPending > 0 && (
+                <span className="inline-flex items-center rounded-full bg-[#D48C28] px-3 py-1 text-xs font-semibold text-white shadow-xs">
+                  {totals.totalPending} Pending Review
+                </span>
+              )}
+            </div>
+            <h1 className="text-2xl font-semibold sm:text-3xl lg:text-4xl">
+              Welcome back, {name}!
+            </h1>
+            <p className="text-xs text-[#FFFFFFCC] sm:text-sm">
+              Signed in as{" "}
+              <strong className="font-semibold text-[#FFFFFF]">
+                {user?.email || "Admin"}
+              </strong>
+              . Live overview of bookings, excursions, store orders, and website content.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={refetchAll}
+            disabled={isFetching}
+            className="inline-flex items-center gap-2 self-start rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-60 cursor-pointer lg:self-auto"
+          >
+            <FiRefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+            <span>{isFetching ? "Refreshing..." : "Refresh Data"}</span>
+          </button>
         </div>
       </section>
 
-      {/* Clean Dashboard Placeholder */}
-      <section className="flex flex-col items-center justify-center rounded-3xl border border-[#0E4A6815] bg-white p-12 text-center shadow-2xs">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0E4A680C] text-[#0E4A68]">
-          <FiGrid className="h-7 w-7" />
+      {/* KPI Summary Cards */}
+      <DashboardKpiRow isLoading={isLoading} totals={totals} />
+
+      {/* Main Analytics Grid: Vertical Breakdown + Recent Activity */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="xl:col-span-5">
+          <DashboardBookingsBreakdown
+            isLoading={isLoading}
+            totalBookings={totals.totalBookings}
+            verticals={verticals}
+          />
         </div>
-        <h2 className="mt-4 text-base font-semibold text-[#083952]">
-          Dashboard Overview
-        </h2>
-        <p className="mt-1 max-w-md text-xs text-[#64748B]">
-          Dashboard statistics and charts will appear here. Choose any section
-          from the sidebar navigation on the left to start managing records.
-        </p>
-      </section>
+        <div className="xl:col-span-7">
+          <DashboardRecentBookings
+            isLoading={isLoading}
+            recentBookings={recentBookings}
+          />
+        </div>
+      </div>
+
+      {/* Quick Management Shortcuts */}
+      <DashboardQuickActions totals={totals} />
     </div>
   );
 }

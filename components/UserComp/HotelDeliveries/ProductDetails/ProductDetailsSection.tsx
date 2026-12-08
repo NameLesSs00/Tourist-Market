@@ -9,6 +9,7 @@ import { ProductDetailsNeedHelp } from "./ProductDetailsNeedHelp";
 import { ProductDetailsDescription } from "./ProductDetailsDescription";
 import { ProductDetailsReviews } from "./ProductDetailsReviews";
 import { ProductDetailsRelated } from "./ProductDetailsRelated";
+import { EntityFaqSection } from "@/components/UserComp/Shared/EntityFaqSection";
 import { ProductDetailsSkeleton } from "./ProductDetailsSkeleton";
 import {
   useClientProductDetailQuery,
@@ -120,6 +121,7 @@ export function ProductDetailsSection({
               locale={locale}
               copyLinkLabel={t.copyLink}
               linkCopiedMessage={t.linkCopied}
+              linkCopyFailedMessage={t.linkCopyFailed}
             />
           </motion.div>
 
@@ -149,6 +151,14 @@ export function ProductDetailsSection({
 
         {/* ─── Middle Section: Reviews & Comments ─── */}
         <ProductDetailsReviews productId={numericId} locale={locale} />
+
+        {/* ─── Product FAQs ─── */}
+        <EntityFaqSection
+          entityType="Product"
+          entityId={String(numericId)}
+          locale={locale}
+          className="mt-8 sm:mt-10"
+        />
 
         {/* ─── Bottom Section: Related Products ─── */}
         <ProductDetailsRelated

@@ -17,6 +17,7 @@ interface ServiceGridProps {
   emptyText?: string;
   viewDetailsText?: string;
   whatsappText?: string;
+  hideHeader?: boolean;
 }
 
 const gridVariants: Variants = {
@@ -77,30 +78,33 @@ export function ServiceGrid({
   emptyText = "No services available at the moment. Please check back later.",
   viewDetailsText,
   whatsappText,
+  hideHeader = false,
 }: ServiceGridProps) {
   return (
     <section className="w-full max-w-[1320px] mx-auto px-3 sm:px-4 lg:px-6 py-6 sm:py-10 md:py-12">
       {/* Section Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55, ease: "easeOut" }}
-        className="text-center max-w-3xl mx-auto mb-6 sm:mb-10 md:mb-12"
-      >
-        <ContentHeading
-          className="font-poppins font-bold text-xl sm:text-2xl md:text-[32px] tracking-tight uppercase leading-tight"
-          style={{ color: "#0E4A68" }}
+      {!hideHeader && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="text-center max-w-3xl mx-auto mb-6 sm:mb-10 md:mb-12"
         >
-          {title}
-        </ContentHeading>
-        <p
-          className="font-poppins font-normal text-xs sm:text-sm md:text-base mt-2 sm:mt-2.5 leading-relaxed px-2"
-          style={{ color: "#646464" }}
-        >
-          {subtitle}
-        </p>
-      </motion.div>
+          <ContentHeading
+            className="font-poppins font-bold text-xl sm:text-2xl md:text-[32px] tracking-tight uppercase leading-tight"
+            style={{ color: "#0E4A68" }}
+          >
+            {title}
+          </ContentHeading>
+          <p
+            className="font-poppins font-normal text-xs sm:text-sm md:text-base mt-2 sm:mt-2.5 leading-relaxed px-2"
+            style={{ color: "#646464" }}
+          >
+            {subtitle}
+          </p>
+        </motion.div>
+      )}
 
       {/* Error state */}
       {isError && (

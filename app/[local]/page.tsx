@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   HeroSection,
+  HomeFilterSection,
   GroupExcursionsHomeSection,
   PrivateExcursionsHomeSection,
   Services,
@@ -40,6 +41,7 @@ async function HomeResolved({ params }: PageProps) {
   return (
     <>
       <HeroSection locale={local} />
+      <HomeFilterSection locale={local} />
       <GroupExcursionsHomeSection locale={local} />
       <PrivateExcursionsHomeSection locale={local} />
       <Services locale={local} />

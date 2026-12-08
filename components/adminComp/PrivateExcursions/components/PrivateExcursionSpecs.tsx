@@ -1,13 +1,13 @@
 "use client";
 
 import React from "react";
-import { FiClock, FiLayers, FiStar } from "react-icons/fi";
+import { FiClock, FiLayers } from "react-icons/fi";
 import { useExcursionCategoriesQuery } from "@/features/excursionCategories/useExcursionCategoryAdmin";
 
 interface PrivateExcursionSpecsProps {
   categoryId: string;
   slug?: string;
-  stars: string;
+  stars?: string;
   durationHours: number;
   videoUrl?: string;
   isFeatured: boolean;
@@ -15,7 +15,7 @@ interface PrivateExcursionSpecsProps {
   errors: Record<string, string>;
   onCategoryIdChange: (val: string) => void;
   onSlugChange?: (val: string) => void;
-  onStarsChange: (val: string) => void;
+  onStarsChange?: (val: string) => void;
   onDurationHoursChange: (val: number) => void;
   onVideoUrlChange?: (val: string) => void;
   onIsFeaturedChange: (val: boolean) => void;
@@ -25,19 +25,20 @@ interface PrivateExcursionSpecsProps {
 export function PrivateExcursionSpecs(props: PrivateExcursionSpecsProps) {
   const {
     categoryId,
-    stars,
     durationHours,
     isFeatured,
     isActive,
     errors,
     onCategoryIdChange,
-    onStarsChange,
     onDurationHoursChange,
     onIsFeaturedChange,
     onIsActiveChange,
   } = props;
 
-  const categoriesQuery = useExcursionCategoriesQuery({ pageSize: 100 });
+  const categoriesQuery = useExcursionCategoriesQuery({
+    pageSize: 100,
+    isPrivate: true,
+  });
   const categoryList = categoriesQuery.data?.items ?? [];
 
   return (
@@ -83,21 +84,6 @@ export function PrivateExcursionSpecs(props: PrivateExcursionSpecsProps) {
             step="0.5"
             value={durationHours}
             onChange={(e) => onDurationHoursChange(Math.max(0, Number(e.target.value)))}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#0E4A68]"
-          />
-        </div>
-        <div className="space-y-1">
-          <label className="flex items-center gap-1 text-xs font-medium text-[#334155]">
-            <FiStar className="h-3 w-3 text-[#D48C28]" /> Stars Rating
-          </label>
-          <input
-            type="number"
-            min={1}
-            max={5}
-            step="0.1"
-            value={stars}
-            onChange={(e) => onStarsChange(e.target.value)}
-            placeholder="e.g. 5 or 4.8"
             className="w-full rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#0E4A68]"
           />
         </div>

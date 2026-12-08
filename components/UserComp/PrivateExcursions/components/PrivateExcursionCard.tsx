@@ -54,7 +54,7 @@ export function PrivateExcursionCard({
     !imgSrc || imgSrc === PRIVATE_EXCURSION_FALLBACK_IMAGE;
 
   // Rating stars: lime green #8CC63F matching reference
-  const fullStars = Math.floor(rating);
+  const hasRating = rating > 0;
 
   return (
     <motion.div
@@ -121,26 +121,46 @@ export function PrivateExcursionCard({
           </div>
 
           {/* Star Rating */}
-          <div className="flex items-center gap-1">
-            <span className="font-bold text-[#0E4A68] text-sm">
-              {rating.toFixed(1)}
-            </span>
-            <div className="flex items-center gap-0.5">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <svg
-                  key={star}
-                  className={`w-3.5 h-3.5 ${
-                    star <= fullStars
-                      ? "text-[#8CC63F] fill-[#8CC63F]"
-                      : "text-[#8CC63F] fill-[#8CC63F]/40"
-                  }`}
-                  viewBox="0 0 20 20"
-                >
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                </svg>
-              ))}
+          {hasRating ? (
+            <div className="flex items-center gap-1">
+              <span className="font-bold text-[#0E4A68] text-sm">
+                {rating.toFixed(1)}
+              </span>
+              <div className="flex items-center gap-0.5">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const isFull = rating >= star;
+                  const isHalf = !isFull && rating >= star - 0.5;
+                  return (
+                    <span key={star} className="relative inline-block w-3.5 h-3.5">
+                      <svg
+                        className="w-full h-full text-[#8CC63F] fill-[#8CC63F]/25"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                      {(isFull || isHalf) && (
+                        <span
+                          className="absolute inset-0 overflow-hidden"
+                          style={{ width: isHalf ? "50%" : "100%" }}
+                        >
+                          <svg
+                            className="w-full h-full text-[#8CC63F] fill-[#8CC63F]"
+                            viewBox="0 0 20 20"
+                          >
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                          </svg>
+                        </span>
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ) : (
+            <span className="inline-flex items-center rounded-full bg-[#0E4A68]/5 px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
+              {dict.privateExcursions.details.reviews.noReviews}
+            </span>
+          )}
         </div>
 
         {/* Title */}

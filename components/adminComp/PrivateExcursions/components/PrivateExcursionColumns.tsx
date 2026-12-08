@@ -79,6 +79,14 @@ export function buildPrivateExcursionColumns({
             <FiClock className="h-3 w-3 text-[#0E4A68]" />
             <span>{item.durationHours} hrs</span>
           </div>
+          <div className="flex items-center gap-1 text-[11px]">
+            <FiStar className="h-3 w-3 text-[#D48C28] fill-[#D48C28]" />
+            <span>
+              {typeof item.averageReviewRate === "number" && item.averageReviewRate > 0
+                ? `${item.averageReviewRate.toFixed(1)} avg`
+                : "No reviews yet"}
+            </span>
+          </div>
         </div>
       ),
     },

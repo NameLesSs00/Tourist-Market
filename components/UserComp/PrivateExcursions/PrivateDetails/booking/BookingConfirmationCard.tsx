@@ -10,6 +10,7 @@ import {
 } from "@/models/privateBooking";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
+import { buildWhatsAppUrl, useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 interface BookingConfirmationCardProps {
   confirmedBooking: CreatePrivateBookingResponse;
@@ -50,6 +51,7 @@ export function BookingConfirmationCard({
   const t = dict.privateExcursions.details.bookingForm;
   const tGrid = dict.privateExcursions.grid;
   const formatPrice = useCurrencyStore((s) => s.formatPrice);
+  const whatsappPhone = useWhatsAppPhone();
 
   const paymentLabel =
     paymentMethod === PrivatePaymentMethod.CashOnArrival
@@ -151,9 +153,10 @@ export function BookingConfirmationCard({
           {t.backToExcursionBtn || "Back to Excursion Details"}
         </button>
         <a
-          href={`https://wa.me/201012345678?text=Hello,%20I%20have%20booked%20${encodeURIComponent(
-            detail.title
-          )}%20(Ref:%20${encodeURIComponent(confirmedBooking.bookingReference)})`}
+          href={buildWhatsAppUrl(
+            whatsappPhone,
+            `Hello, I have booked ${detail.title} (Ref: ${confirmedBooking.bookingReference})`
+          )}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#16A34A] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#15803D] transition shadow-xs"

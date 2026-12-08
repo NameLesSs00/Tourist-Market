@@ -16,9 +16,12 @@ import type {
 export async function getExcursionCategories(
   params: ExcursionCategoryQueryParams = {}
 ): Promise<ApiResponse<PagedExcursionCategoriesResult>> {
-  const queryParams: Record<string, string | number> = {};
+  const queryParams: Record<string, string | number | boolean> = {};
 
   if (params.search?.trim()) queryParams.search = params.search.trim();
+  if (typeof params.isPrivate === "boolean") {
+    queryParams.isPrivate = params.isPrivate;
+  }
   const lang = params.lang || params.language || "en";
   queryParams.lang = lang;
   queryParams.language = lang;
@@ -60,7 +63,10 @@ export async function createExcursionCategory(
 ): Promise<ApiResponse<ExcursionCategoryItem>> {
   const { data } = await apiClient.post<ApiResponse<ExcursionCategoryItem>>(
     "/excursion-categories",
-    body
+    {
+      type: 1,
+      ...body,
+    }
   );
   return data;
 }
@@ -74,7 +80,10 @@ export async function updateExcursionCategory(
 ): Promise<ApiResponse<ExcursionCategoryItem>> {
   const { data } = await apiClient.put<ApiResponse<ExcursionCategoryItem>>(
     `/excursion-categories/${id}`,
-    body
+    {
+      type: 1,
+      ...body,
+    }
   );
   return data;
 }
@@ -135,6 +144,7 @@ export async function getExcursionCategoryAllLanguages(
     slug: baseItem.slug,
     displayOrder: baseItem.displayOrder,
     isActive: baseItem.isActive,
+    isPrivate: baseItem.isPrivate ?? false,
     name: localizedName,
   };
 }

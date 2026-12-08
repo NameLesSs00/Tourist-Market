@@ -12,6 +12,7 @@ import {
   FiGlobe,
   FiGrid,
   FiHelpCircle,
+  FiImage,
   FiLayers,
   FiMapPin,
   FiMessageSquare,
@@ -117,6 +118,8 @@ export const NAV_CATEGORIES: NavCategory[] = [
     label: "Settings & System",
     icon: FiSliders,
     children: [
+      { label: "Site Images", href: "/admin/dashboard/site-images", icon: FiImage },
+      { label: "Age Settings", href: "/admin/dashboard/age-settings", icon: FiUsers },
       { label: "Countries", href: "/admin/dashboard/countries", icon: FiGlobe },
       { label: "Currencies", href: "/admin/dashboard/currencies", icon: FiDollarSign },
       { label: "Admin Users", href: "/admin/dashboard/admins", icon: FiShield, superAdminOnly: true },

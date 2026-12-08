@@ -10,6 +10,7 @@ import {
   ServiceContactUs,
   ServiceReviews,
 } from "../components";
+import { EntityFaqSection } from "@/components/UserComp/Shared/EntityFaqSection";
 import {
   usePublicServiceSubItemById,
   SERVICE_FALLBACK_IMAGE,
@@ -17,6 +18,7 @@ import {
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 import { serviceItemSlug } from "@/shared/utils/serviceItemUrl";
 import type { ServiceDetailItem } from "../types";
 import type { SiteServiceSubItem } from "@/models/siteServiceItem";
@@ -139,7 +141,7 @@ function BackButton({ href, label }: { href: string; label: string }) {
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="mb-4 sm:mb-6 max-w-[960px] mx-auto"
+      className="inline-block"
     >
       <Link
         href={href}
@@ -159,7 +161,7 @@ function BackButton({ href, label }: { href: string; label: string }) {
 
 function DetailSkeleton() {
   return (
-    <div className="w-full max-w-[960px] mx-auto animate-pulse">
+    <div className="w-full max-w-[1200px] mx-auto animate-pulse">
       <div className="w-full aspect-[16/9] sm:aspect-[960/480] bg-slate-200 rounded-lg" />
       <div className="mt-6 sm:mt-8 space-y-4">
         <div className="h-7 sm:h-8 w-1/2 bg-slate-200 rounded mx-auto" />
@@ -200,14 +202,17 @@ export function ServiceDetailSection({
       className="w-full min-h-screen bg-[#FFF8ED] pt-4 sm:pt-8 md:pt-10 pb-16 sm:pb-24 md:pb-32 font-poppins text-[#0E4A68]"
     >
       <div className="w-full max-w-[1320px] mx-auto px-3 sm:px-4 lg:px-6">
-        <BackButton href={backHref} label={t.back} />
+        <div className="mb-4 sm:mb-6 max-w-[1200px] mx-auto flex items-center justify-between gap-3">
+          <BackButton href={backHref} label={t.back} />
+          <ShareButton title={detail?.title} />
+        </div>
 
         {/* Loading */}
         {isLoading && <DetailSkeleton />}
 
         {/* Not found */}
         {isNotFound && (
-          <div className="w-full max-w-[960px] mx-auto text-center py-16 sm:py-20">
+          <div className="w-full max-w-[1200px] mx-auto text-center py-16 sm:py-20">
             <p className="text-[#0E4A68] text-sm sm:text-base font-semibold opacity-60">
               {t.notFound}
             </p>
@@ -261,6 +266,14 @@ export function ServiceDetailSection({
             >
               <ServiceReviews subServiceId={subItem!.id} locale={locale} />
             </motion.div>
+
+            {/* 5. SubService FAQs */}
+            <EntityFaqSection
+              entityType="SubService"
+              entityId={subItem!.id}
+              locale={locale}
+              className="mt-8 sm:mt-10"
+            />
           </div>
         )}
       </div>

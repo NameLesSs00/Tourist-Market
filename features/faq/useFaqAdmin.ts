@@ -21,15 +21,19 @@ import type {
 
 export const ADMIN_FAQS_KEY = ["admin", "faqs"] as const;
 
-/** Paged FAQ list. The admin table always reads English. */
-export function useAdminFaqsQuery(params: FaqQueryParams) {
+/** Paged FAQ list. The admin table always reads English unless overridden. */
+export function useAdminFaqsQuery(
+  params: FaqQueryParams,
+  options?: { enabled?: boolean }
+) {
   return useQuery({
     queryKey: [...ADMIN_FAQS_KEY, "list", params],
     queryFn: async () => {
-      const res = await getAdminFaqs({ ...params, language: "en" });
+      const res = await getAdminFaqs({ language: "en", ...params });
       return res.data;
     },
     placeholderData: keepPreviousData,
+    enabled: options?.enabled ?? true,
   });
 }
 
@@ -66,6 +70,7 @@ export function useCreateFaq() {
     onSuccess: (res) => {
       toast.success(res.message || "FAQ created successfully.");
       qc.invalidateQueries({ queryKey: ADMIN_FAQS_KEY });
+      qc.invalidateQueries({ queryKey: ["client", "faqs"] });
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
@@ -75,10 +80,11 @@ export function useUpdateFaq() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: FaqUpsertRequest }) =>
-      updateFaq(id, body),
+      updateFaq(id, fillMissingLanguages(body)),
     onSuccess: (res) => {
       toast.success(res.message || "FAQ updated successfully.");
       qc.invalidateQueries({ queryKey: ADMIN_FAQS_KEY });
+      qc.invalidateQueries({ queryKey: ["client", "faqs"] });
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
@@ -91,6 +97,7 @@ export function useDeleteFaq() {
     onSuccess: (res) => {
       toast.success(res.message || "FAQ deleted successfully.");
       qc.invalidateQueries({ queryKey: ADMIN_FAQS_KEY });
+      qc.invalidateQueries({ queryKey: ["client", "faqs"] });
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
   });

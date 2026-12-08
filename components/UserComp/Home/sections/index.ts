@@ -1,4 +1,5 @@
 export { HeroSection } from "./HeroSection";
+export { HomeFilterSection } from "./HomeFilterSection";
 export { GroupExcursionsHomeSection } from "./GroupExcursionsHomeSection";
 export { PrivateExcursionsHomeSection } from "./PrivateExcursionsHomeSection";
 export { Services, ServicesSection } from "./ServicesSection";

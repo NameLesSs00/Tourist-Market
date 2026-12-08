@@ -11,6 +11,7 @@ import { FaWhatsapp } from "react-icons/fa6";
 import type { ProductBookingItem } from "@/models/productBooking";
 import { useCurrencyFormat } from "@/features/currencies/useFormattedPrice";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { buildWhatsAppUrl, useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 interface CartThankYouSectionProps {
   locale?: string;
@@ -19,6 +20,7 @@ interface CartThankYouSectionProps {
 export function CartThankYouSection({ locale = "en" }: CartThankYouSectionProps) {
   const formatPrice = useCurrencyFormat();
   const t = getDictionary(locale).cartPage.thankYou;
+  const whatsappPhone = useWhatsAppPhone();
   const searchParams = useSearchParams();
   const queryRef = searchParams.get("ref") || "";
   const queryFee = searchParams.get("fee");
@@ -264,7 +266,7 @@ export function CartThankYouSection({ locale = "en" }: CartThankYouSectionProps)
             </div>
 
             <a
-              href={`https://wa.me/201036234030?text=${encodeURIComponent(t.whatsappMessage.replace("{ref}", bookingReference))}`}
+              href={buildWhatsAppUrl(whatsappPhone, t.whatsappMessage.replace("{ref}", bookingReference))}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer shrink-0"

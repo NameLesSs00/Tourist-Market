@@ -9,6 +9,7 @@ export interface ExcursionCategoryItem {
   slug: string;
   displayOrder: number;
   isActive: boolean;
+  isPrivate: boolean;
   noOfItems: number;
   createdAt: string;
   updatedAt?: string | null;
@@ -32,6 +33,7 @@ export interface ExcursionCategoryQueryParams {
   search?: string;
   language?: string;
   lang?: string;
+  isPrivate?: boolean;
   pageNumber?: number;
   pageSize?: number;
   page?: number;
@@ -42,7 +44,9 @@ export interface ExcursionCategoryQueryParams {
  */
 export interface ExcursionCategoryCreateRequest {
   name: LocalizedText;
+  type?: number;
   displayOrder: number;
+  isPrivate: boolean;
 }
 
 /**
@@ -50,8 +54,10 @@ export interface ExcursionCategoryCreateRequest {
  */
 export interface ExcursionCategoryUpdateRequest {
   name: LocalizedText;
+  type?: number;
   displayOrder: number;
   isActive: boolean;
+  isPrivate: boolean;
 }
 
 /**
@@ -62,5 +68,6 @@ export interface ExcursionCategoryLocalizedDetail {
   slug: string;
   displayOrder: number;
   isActive: boolean;
+  isPrivate: boolean;
   name: LocalizedText;
 }

@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
 
 interface FooterProps {
   currentLocale?: string;
@@ -45,6 +46,7 @@ const columnVariants: Variants = {
 export function Footer({ currentLocale = "en" }: FooterProps) {
   const pathname = usePathname();
   const dict = useClientDictionary();
+  const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -79,9 +81,9 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
   // `href: null` renders as plain text. The location is a description, not a
   // destination, and an empty `href="#"` anchor is a link a crawler follows back
   // to the page it is already on.
-  const contactItems: Array<{ label: string; href: string | null }> = [
+  const contactItems: Array<{ label: string; href: string | null; isWhatsApp?: boolean }> = [
     { label: "+201036234030", href: "tel:+201036234030" },
-    { label: t.contact.whatsAppChat, href: "https://wa.me/201036232021" },
+    { label: t.contact.whatsAppChat, href: "#whatsapp", isWhatsApp: true },
     { label: "info@touristmarket-egypt.com", href: "mailto:info@touristmarket-egypt.com" },
     { label: t.contact.location, href: null },
   ];
@@ -201,7 +203,15 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
               {contactItems.map((item) => (
                 <li key={item.label}>
                   <motion.div whileHover={{ x: 4 }} transition={{ duration: 0.2 }}>
-                    {item.href ? (
+                    {item.isWhatsApp ? (
+                      <button
+                        type="button"
+                        onClick={() => openWhatsAppModal()}
+                        className="font-poppins-semibold-16 text-white transition-colors hover:text-[#F4DAB6] cursor-pointer text-left"
+                      >
+                        {item.label}
+                      </button>
+                    ) : item.href ? (
                       <a
                         href={item.href}
                         className="font-poppins-semibold-16 text-white transition-colors hover:text-[#F4DAB6]"

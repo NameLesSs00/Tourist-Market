@@ -28,9 +28,11 @@ export function PrivateExcursionsSection({
 
   const urlCategoryParam =
     searchParams.get("category") || searchParams.get("categoryId") || "";
+  const urlSearchParam = searchParams.get("search") || "";
+  const urlDurationParam = searchParams.get("duration") || "all";
 
-  // 1. Fetch real categories from GET /api/excursion-categories
-  const { data: categories = [] } = useExcursionCategoriesQuery(locale);
+  // 1. Fetch real private categories from GET /api/excursion-categories?isPrivate=true
+  const { data: categories = [] } = useExcursionCategoriesQuery(locale, true);
 
   // 2. Resolve URL parameter to a valid backend category UUID
   const matchedCategoryId = useMemo(() => {
@@ -60,9 +62,9 @@ export function PrivateExcursionsSection({
   }, [urlCategoryParam, categories]);
 
   const [filterValues, setFilterValues] = useState<PrivateExcursionFilterValues>({
-    search: "",
+    search: urlSearchParam,
     category: matchedCategoryId || "all",
-    duration: "all",
+    duration: urlDurationParam,
   });
 
   // Sync internal filter values when URL search param or categories change
@@ -229,6 +231,8 @@ export function PrivateExcursionsSection({
         <PrivateExcursionsFilter
           categories={categoryOptions}
           selectedCategory={filterValues.category}
+          initialSearch={urlSearchParam}
+          initialDuration={urlDurationParam}
           onFilterChange={handleFilterChange}
           disabled={isLoading}
           locale={locale}

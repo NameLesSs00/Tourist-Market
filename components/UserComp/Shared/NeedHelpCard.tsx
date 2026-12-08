@@ -4,6 +4,7 @@ import React from "react";
 import { FiChevronRight, FiHeadphones } from "react-icons/fi";
 import { FaTelegramPlane, FaViber, FaWhatsapp } from "react-icons/fa";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
 
 interface NeedHelpCardProps {
   className?: string;
@@ -30,10 +31,9 @@ export function NeedHelpCard({
   const headerTitle = title || defaultTitle;
   const headerSubtitle = subtitle || defaultSubtitle;
 
-  const cleanPhone = whatsappNumber.replace(/[^0-9]/g, "");
   const cleanViber = viberNumber.replace(/[^0-9]/g, "");
+  const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
 
-  const waHref = cleanPhone ? `https://wa.me/${cleanPhone}` : "https://wa.me/";
   const tgHref = telegramLink || "https://t.me/";
   const vbHref = cleanViber
     ? `viber://chat?number=%2B${cleanViber}`
@@ -69,16 +69,15 @@ export function NeedHelpCard({
       {/* ─── Action Buttons ─── */}
       <div className="flex flex-col gap-2.5 mt-3.5">
         {/* WhatsApp Button */}
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => openWhatsAppModal()}
           className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-medium text-[13px] sm:text-[14px] hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer shadow-sm"
           style={{ background: "#17DB55" }}
         >
           <FaWhatsapp size={17} />
           <span>WhatsApp</span>
-        </a>
+        </button>
 
         {/* Telegram Button */}
         <a

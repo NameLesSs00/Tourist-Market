@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FiX } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { HotelDeliveriesHero } from "../components/HotelDeliveriesHero";
@@ -15,7 +16,10 @@ interface HotelDeliveriesSectionProps {
 export function HotelDeliveriesSection({ locale = "en" }: HotelDeliveriesSectionProps) {
   const dict = useClientDictionary();
   const t = dict.hotelDeliveriesPage.categories;
-  const [activeSubcategoryId, setActiveSubcategoryId] = useState<number | null>(null);
+  const searchParams = useSearchParams();
+  const subParam = searchParams.get("subcategoryId");
+  const initialSubId = subParam && !Number.isNaN(Number(subParam)) ? Number(subParam) : null;
+  const [activeSubcategoryId, setActiveSubcategoryId] = useState<number | null>(initialSubId);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   return (

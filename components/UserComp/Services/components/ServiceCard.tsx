@@ -9,6 +9,7 @@ import { ServiceCardItem } from "../types";
 import { SERVICE_FALLBACK_IMAGE } from "@/features/siteServiceItems/usePublicServiceItems";
 import { serviceItemHref } from "@/shared/utils/serviceItemUrl";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
 
 interface ServiceCardProps {
   item: ServiceCardItem;
@@ -29,15 +30,12 @@ export function ServiceCard({
 
   const resolvedViewDetails = viewDetailsText || t?.viewDetails || "View Details";
   const resolvedWhatsapp = whatsappText || t?.whatsapp || "WhatsApp";
-  const resolvedGreeting = t?.whatsappGreeting || "Hello, I am interested in";
   const resolvedAria = t?.ariaViewDetails || "View details for";
+  const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
 
   // built through the shared helper so this link, the sitemap entry and the
   // JSON-LD url of the same item can never diverge
   const detailHref = serviceItemHref(locale, serviceType, item);
-  const whatsappUrl = `https://wa.me/201289494715?text=${encodeURIComponent(
-    `${resolvedGreeting} ${title}`
-  )}`;
 
   const [imgSrc, setImgSrc] = useState<string>(
     imageUrl || SERVICE_FALLBACK_IMAGE
@@ -140,20 +138,29 @@ export function ServiceCard({
 
           {/* WhatsApp Button */}
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="w-full">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const fullUrl =
+                  typeof window !== "undefined"
+                    ? `${window.location.origin}${detailHref}`
+                    : detailHref;
+                openWhatsAppModal({
+                  itemTitle: title,
+                  itemType: "service",
+                  targetUrl: fullUrl,
+                });
+              }}
               style={{
                 backgroundColor: "#17DB55",
                 borderRadius: "5px",
               }}
-              className="relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-3 text-white font-semibold text-[11.5px] sm:text-xs md:text-[13px] whitespace-nowrap transition-colors duration-200 hover:brightness-105 text-center w-full"
+              className="relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-3 text-white font-semibold text-[11.5px] sm:text-xs md:text-[13px] whitespace-nowrap transition-colors duration-200 hover:brightness-105 text-center w-full cursor-pointer"
             >
               <FaWhatsapp className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>{resolvedWhatsapp}</span>
-            </a>
+            </button>
           </motion.div>
         </div>
       </div>
