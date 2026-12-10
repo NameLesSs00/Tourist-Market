@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { FiStar, FiThumbsUp, FiUser } from "react-icons/fi";
 import type { ReviewComment } from "../../types";
+import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
 
 interface PrivateReviewCommentItemProps {
   comment: ReviewComment;
@@ -59,6 +60,11 @@ export function PrivateReviewCommentItem({
       <p className="text-[13.5px] text-[#444444] leading-relaxed">
         {comment.content}
       </p>
+
+      <AdminReviewReply
+        reply={comment.ownerReply}
+        repliedAt={comment.ownerReplyAt}
+      />
 
       {/* Helpful button */}
       <div className="flex items-center justify-end pt-1">

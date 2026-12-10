@@ -7,6 +7,7 @@ import {
   getProductReviews,
   markProductReviewHelpful,
   publishProductReview,
+  replyToProductReview,
   unpublishProductReview,
 } from "@/clientApi/productReviewApi";
 import type { ProductReviewQueryParams } from "@/models/productReview";
@@ -80,6 +81,24 @@ export function useMarkProductReviewHelpfulMutation() {
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err, "Failed to mark as helpful."));
+    },
+  });
+}
+
+export function useReplyToProductReviewMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reply }: { id: number; reply: string }) =>
+      replyToProductReview(id, reply),
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: PRODUCT_REVIEWS_QUERY_KEY });
+      qc.invalidateQueries({
+        queryKey: ["admin", "product-review-detail", variables.id],
+      });
+      toast.success("Reply published on the product review.");
+    },
+    onError: (err: unknown) => {
+      toast.error(extractErrorMessage(err, "Failed to save the review reply."));
     },
   });
 }

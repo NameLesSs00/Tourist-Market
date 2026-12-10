@@ -9,6 +9,8 @@ export interface ServiceReviewItem {
   phone: string;
   rate: number;
   comment: string;
+  ownerReply?: string | null;
+  ownerReplyAt?: string | null;
   isPublished: boolean;
   helpfulCount: number;
   createdAt: string;

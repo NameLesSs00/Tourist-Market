@@ -8,6 +8,7 @@ import {
   useDeleteExcursionReviewMutation,
   useExcursionReviewsQuery,
   usePublishExcursionReviewMutation,
+  useReplyToExcursionReviewMutation,
   useUnpublishExcursionReviewMutation,
 } from "@/features/excursionReviews/useExcursionReviewAdmin";
 import { usePrivateExcursionsQuery } from "@/features/privateExcursions/usePrivateExcursionAdmin";
@@ -31,6 +32,7 @@ export function ExcursionReviewManagerComp() {
   const publishMutation = usePublishExcursionReviewMutation();
   const unpublishMutation = useUnpublishExcursionReviewMutation();
   const deleteMutation = useDeleteExcursionReviewMutation();
+  const replyMutation = useReplyToExcursionReviewMutation();
 
   const excursions = useMemo(() => {
     return (excursionsData?.data?.items ?? []).map((ex) => ({
@@ -68,6 +70,19 @@ export function ExcursionReviewManagerComp() {
       setDeleteTarget(null);
     } catch {
       // Handled in onError
+    }
+  };
+
+  const handleReply = async (review: ExcursionReviewItem, reply: string) => {
+    try {
+      await replyMutation.mutateAsync({ id: review.id, reply });
+      setSelectedReview((current) =>
+        current?.id === review.id
+          ? { ...current, ownerReply: reply, ownerReplyAt: new Date().toISOString() }
+          : current
+      );
+    } catch {
+      // The mutation displays the API error.
     }
   };
 
@@ -170,6 +185,8 @@ export function ExcursionReviewManagerComp() {
         }
         onTogglePublish={handleTogglePublish}
         onDelete={(r) => setDeleteTarget(r)}
+        onReply={handleReply}
+        isReplySaving={replyMutation.isPending}
         isActionLoading={actionLoadingId === selectedReview?.id}
       />
 

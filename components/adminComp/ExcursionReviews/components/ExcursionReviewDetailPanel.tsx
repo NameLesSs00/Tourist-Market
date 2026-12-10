@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   FiCalendar,
   FiCheckCircle,
@@ -14,6 +14,7 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { SlidePanel } from "@/components/adminComp/Shared/SlidePanel";
+import { ReviewReplyEditor } from "@/components/adminComp/Shared/ReviewReplyEditor";
 import type { ExcursionReviewItem } from "@/models/excursionReview";
 
 interface ExcursionReviewDetailPanelProps {
@@ -23,6 +24,8 @@ interface ExcursionReviewDetailPanelProps {
   onClose: () => void;
   onTogglePublish: (review: ExcursionReviewItem) => void;
   onDelete: (review: ExcursionReviewItem) => void;
+  onReply: (review: ExcursionReviewItem, reply: string) => void;
+  isReplySaving?: boolean;
   isActionLoading?: boolean;
 }
 
@@ -33,9 +36,20 @@ export function ExcursionReviewDetailPanel({
   onClose,
   onTogglePublish,
   onDelete,
+  onReply,
+  isReplySaving = false,
   isActionLoading = false,
 }: ExcursionReviewDetailPanelProps) {
+  const [replyDraft, setReplyDraft] = useState<{
+    reviewId: string;
+    value: string;
+  } | null>(null);
+
   if (!review) return null;
+  const reply =
+    replyDraft?.reviewId === review.id
+      ? replyDraft.value
+      : review.ownerReply ?? "";
 
   const dateStr = review.createdAt
     ? new Date(review.createdAt).toLocaleDateString(undefined, {
@@ -156,7 +170,14 @@ export function ExcursionReviewDetailPanel({
               </div>
             )}
           </div>
+
         </div>
+        <ReviewReplyEditor
+          value={reply}
+          onChange={(value) => setReplyDraft({ reviewId: review.id, value })}
+          onSave={() => onReply(review, reply.trim())}
+          isSaving={isReplySaving}
+        />
       </div>
     </SlidePanel>
   );

@@ -24,6 +24,7 @@ import {
 import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import type { ProductReviewItem } from "@/models/productReview";
+import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
 
 export interface RatingDistributionItem {
   star: number;
@@ -38,6 +39,8 @@ export interface ReviewComment {
   content: string;
   rating: number;
   likes: number;
+  ownerReply?: string | null;
+  ownerReplyAt?: string | null;
 }
 
 export interface ProductDetailsReviewsProps {
@@ -49,7 +52,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ProductDetailsReviews({
   productId,
-  locale = "en",
 }: ProductDetailsReviewsProps) {
   const t = useClientDictionary().hotelDeliveriesPage.reviews;
   const numericId = useMemo(() => {
@@ -79,8 +81,16 @@ export function ProductDetailsReviews({
   const [userPhone, setUserPhone] = useState<string>("");
   const [userReview, setUserReview] = useState<string>("");
   const [visibleCountMobile, setVisibleCountMobile] = useState<number>(3);
-  const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
-  const [alreadySubmitted, setAlreadySubmitted] = useState<boolean>(false);
+  const [likedMap, setLikedMap] = useState<Record<string, boolean>>(() => {
+    const map: Record<string, boolean> = {};
+    readHelpfulProductReviewIds().forEach((id) => {
+      map[id] = true;
+    });
+    return map;
+  });
+  const [alreadySubmitted, setAlreadySubmitted] = useState<boolean>(() =>
+    numericId ? hasSubmittedProductReview(numericId) : false
+  );
 
   // Derive published reviews via useMemo without setState inside useEffect
   const commentsList: ReviewComment[] = useMemo(() => {
@@ -100,6 +110,8 @@ export function ProductDetailsReviews({
               ? likeOverrides[idStr]
               : baseLikes,
           content: item.comment,
+          ownerReply: item.ownerReply,
+          ownerReplyAt: item.ownerReplyAt,
         };
       });
   }, [rawReviews, likeOverrides, t.defaultAuthor, t.verifiedCustomer]);
@@ -110,17 +122,6 @@ export function ProductDetailsReviews({
     }
   }, [isError, queryError, t.loadError]);
 
-  // Restore helpful likes and submission state from cookies (persists across reloads)
-  useEffect(() => {
-    const map: Record<string, boolean> = {};
-    readHelpfulProductReviewIds().forEach((id) => {
-      map[id] = true;
-    });
-    setLikedMap(map);
-    if (numericId) {
-      setAlreadySubmitted(hasSubmittedProductReview(numericId));
-    }
-  }, [numericId]);
 
   // Derived rating metrics from published reviews only
   const totalReviewsVal = commentsList.length;
@@ -505,6 +506,11 @@ export function ProductDetailsReviews({
                     <p className="mt-3 text-[14px] sm:text-[15px] text-[#333333] leading-relaxed break-words">
                       {comment.content}
                     </p>
+
+                    <AdminReviewReply
+                      reply={comment.ownerReply}
+                      repliedAt={comment.ownerReplyAt}
+                    />
 
                     {/* Rating stars & Like Button */}
                     <div className="mt-3 flex items-center justify-between">

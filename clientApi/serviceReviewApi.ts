@@ -88,3 +88,10 @@ export async function markServiceReviewHelpful(
   );
   return data;
 }
+
+export async function replyToServiceReview(
+  id: string,
+  reply: string
+): Promise<void> {
+  await apiClient.put(`/services/reviews/${id}/reply`, { reply });
+}

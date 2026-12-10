@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/adminComp/Shared/PageHeader";
 import {
   useDeleteServiceReviewMutation,
   usePublishServiceReviewMutation,
+  useReplyToServiceReviewMutation,
   useServiceReviewsQuery,
   useUnpublishServiceReviewMutation,
 } from "@/features/serviceReviews/useServiceReviewAdmin";
@@ -31,6 +32,7 @@ export function ServiceReviewManagerComp() {
   const publishMutation = usePublishServiceReviewMutation();
   const unpublishMutation = useUnpublishServiceReviewMutation();
   const deleteMutation = useDeleteServiceReviewMutation();
+  const replyMutation = useReplyToServiceReviewMutation();
 
   const subServices = useMemo(() => {
     return (subItemsData?.items ?? []).map((s) => ({
@@ -68,6 +70,19 @@ export function ServiceReviewManagerComp() {
       setDeleteTarget(null);
     } catch {
       // Handled in onError
+    }
+  };
+
+  const handleReply = async (review: ServiceReviewItem, reply: string) => {
+    try {
+      await replyMutation.mutateAsync({ id: review.id, reply });
+      setSelectedReview((current) =>
+        current?.id === review.id
+          ? { ...current, ownerReply: reply, ownerReplyAt: new Date().toISOString() }
+          : current
+      );
+    } catch {
+      // The mutation displays the API error.
     }
   };
 
@@ -169,6 +184,8 @@ export function ServiceReviewManagerComp() {
         }
         onTogglePublish={handleTogglePublish}
         onDelete={(r) => setDeleteTarget(r)}
+        onReply={handleReply}
+        isReplySaving={replyMutation.isPending}
         isActionLoading={actionLoadingId === selectedReview?.id}
       />
 

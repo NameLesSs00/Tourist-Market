@@ -10,6 +10,8 @@ export interface ExcursionReviewItem {
   title?: string;
   comment: string;
   helpfulCount: number;
+  ownerReply?: string | null;
+  ownerReplyAt?: string | null;
   isPublished: boolean;
   createdAt: string;
 }

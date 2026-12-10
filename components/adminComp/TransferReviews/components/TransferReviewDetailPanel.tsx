@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   FiCalendar,
   FiCheckCircle,
@@ -14,6 +14,7 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { SlidePanel } from "@/components/adminComp/Shared/SlidePanel";
+import { ReviewReplyEditor } from "@/components/adminComp/Shared/ReviewReplyEditor";
 import type { TransferReviewItem } from "@/models/transferReview";
 
 interface TransferReviewDetailPanelProps {
@@ -22,6 +23,8 @@ interface TransferReviewDetailPanelProps {
   onClose: () => void;
   onToggleApprove: (review: TransferReviewItem) => void;
   onDelete: (review: TransferReviewItem) => void;
+  onReply: (review: TransferReviewItem, reply: string) => void;
+  isReplySaving?: boolean;
   isActionLoading?: boolean;
 }
 
@@ -31,9 +34,20 @@ export function TransferReviewDetailPanel({
   onClose,
   onToggleApprove,
   onDelete,
+  onReply,
+  isReplySaving = false,
   isActionLoading = false,
 }: TransferReviewDetailPanelProps) {
+  const [replyDraft, setReplyDraft] = useState<{
+    reviewId: string;
+    value: string;
+  } | null>(null);
+
   if (!review) return null;
+  const reply =
+    replyDraft?.reviewId === review.id
+      ? replyDraft.value
+      : review.ownerReply ?? "";
 
   const createdAtFormatted = review.createdAt
     ? new Date(review.createdAt).toLocaleString(undefined, {
@@ -96,6 +110,7 @@ export function TransferReviewDetailPanel({
               )}
             </button>
           </div>
+
         </div>
       }
     >
@@ -214,6 +229,12 @@ export function TransferReviewDetailPanel({
             </div>
           )}
         </div>
+        <ReviewReplyEditor
+          value={reply}
+          onChange={(value) => setReplyDraft({ reviewId: review.id, value })}
+          onSave={() => onReply(review, reply.trim())}
+          isSaving={isReplySaving}
+        />
       </div>
     </SlidePanel>
   );

@@ -119,3 +119,19 @@ export async function deleteTransferReview(id: string): Promise<void> {
   await apiClient.delete(`/transfer-reviews/${id}`);
 }
 
+export async function markTransferReviewHelpful(
+  id: string
+): Promise<ApiResponse<number>> {
+  const { data } = await apiClient.post<ApiResponse<number>>(
+    `/transfer-reviews/${id}/helpful`
+  );
+  return data;
+}
+
+export async function replyToTransferReview(
+  id: string,
+  reply: string
+): Promise<void> {
+  await apiClient.put(`/transfer-reviews/${id}/reply`, { reply });
+}
+

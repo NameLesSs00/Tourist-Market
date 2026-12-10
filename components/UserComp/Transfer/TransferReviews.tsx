@@ -1,8 +1,17 @@
-"use client";
+﻿"use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { useClientTransferReviewsQuery } from "@/features/transferReviews";
+import { toast } from "sonner";
+import {
+  useClientTransferReviewsQuery,
+  useMarkClientTransferReviewHelpfulMutation,
+} from "@/features/transferReviews";
+import {
+  markTransferReviewHelpfulInCookie,
+  readHelpfulTransferReviewIds,
+} from "@/shared/utils/helpfulReviews";
+import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import {
   TransferReviewsRatingOverview,
   TransferReviewsShareOpinion,
@@ -18,9 +27,47 @@ export function TransferReviews({ locale = "en" }: TransferReviewsProps) {
     pageSize: 50,
     language: locale,
   });
+  const { mutate: markHelpful } = useMarkClientTransferReviewHelpfulMutation();
+  const [likedMap, setLikedMap] = useState<Record<string, boolean>>(() => {
+    const liked: Record<string, boolean> = {};
+    readHelpfulTransferReviewIds().forEach((id) => {
+      liked[id] = true;
+    });
+    return liked;
+  });
+  const [likeOverrides, setLikeOverrides] = useState<Record<string, number>>({});
+  const [pendingReviewId, setPendingReviewId] = useState<string | null>(null);
 
   const items = reviewsData?.items ?? [];
   const totalCount = reviewsData?.totalCount ?? items.length;
+
+  const handleHelpful = (reviewId: string) => {
+    if (likedMap[reviewId] || pendingReviewId) return;
+    setPendingReviewId(reviewId);
+    markHelpful(reviewId, {
+      onSuccess: (response) => {
+        markTransferReviewHelpfulInCookie(reviewId);
+        setLikedMap((current) => ({ ...current, [reviewId]: true }));
+        const serverCount = response?.data;
+        if (typeof serverCount === "number") {
+          setLikeOverrides((current) => ({ ...current, [reviewId]: serverCount }));
+        } else {
+          const currentCount =
+            items.find((review) => review.id === reviewId)?.helpfulCount ?? 0;
+          setLikeOverrides((current) => ({
+            ...current,
+            [reviewId]: currentCount + 1,
+          }));
+        }
+      },
+      onError: (error: unknown) => {
+        toast.error(
+          extractErrorMessage(error, "Unable to mark this review helpful.")
+        );
+      },
+      onSettled: () => setPendingReviewId(null),
+    });
+  };
 
   return (
     <section className="w-full font-poppins pt-6 pb-12 sm:pb-16 md:pb-20 lg:pb-24">
@@ -45,7 +92,15 @@ export function TransferReviews({ locale = "en" }: TransferReviewsProps) {
           transition={{ duration: 0.45, delay: 0.12, ease: "easeOut" }}
           className="lg:col-span-7 flex flex-col h-[774px]"
         >
-          <TransferReviewsCommentsList items={items} isLoading={isLoading} locale={locale} />
+          <TransferReviewsCommentsList
+            items={items}
+            isLoading={isLoading}
+            locale={locale}
+            likedMap={likedMap}
+            likeOverrides={likeOverrides}
+            pendingReviewId={pendingReviewId}
+            onHelpful={handleHelpful}
+          />
         </motion.div>
       </div>
     </section>

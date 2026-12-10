@@ -52,17 +52,18 @@ function formatRange(
 }
 
 export function usePublicAgeRanges(module: InfoModule, locale: string = "en") {
-  const cached = useMemo(() => readCachedModule(module), [module]);
-
   const query = useQuery({
     queryKey: ["public", "age-info", "by-module", module],
     queryFn: async () => {
+      const cached = readCachedModule(module);
+      if (cached && Date.now() - cached.savedAt < CACHE_TTL_MS) {
+        return cached.items;
+      }
+
       const items = await getAdminInfoByModule(module);
       writeCachedModule(module, items);
       return items;
     },
-    initialData: cached?.items,
-    initialDataUpdatedAt: cached?.savedAt,
     staleTime: CACHE_TTL_MS,
     gcTime: CACHE_TTL_MS,
   });

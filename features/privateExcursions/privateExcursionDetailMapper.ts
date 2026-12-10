@@ -259,6 +259,8 @@ export function mapPrivateExcursionFullDetail(
       content: sanitizeText(rev.comment),
       rating: rev.rating,
       likes: rev.helpfulCount,
+      ownerReply: rev.ownerReply,
+      ownerReplyAt: rev.ownerReplyAt,
     })),
 
     maxAttractions: excursion.maxAttractions || 4,

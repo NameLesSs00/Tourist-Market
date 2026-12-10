@@ -2,14 +2,19 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { FiStar, FiUser, FiMessageSquare } from "react-icons/fi";
+import { FiStar, FiUser, FiMessageSquare, FiThumbsUp } from "react-icons/fi";
 import type { TransferReviewItem } from "@/models/transferReview";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
 
 interface TransferReviewsCommentsListProps {
   items: TransferReviewItem[];
   isLoading?: boolean;
   locale?: string;
+  likedMap?: Record<string, boolean>;
+  likeOverrides?: Record<string, number>;
+  pendingReviewId?: string | null;
+  onHelpful?: (id: string) => void;
 }
 
 function formatDate(dateStr?: string, locale: string = "en"): string {
@@ -30,6 +35,10 @@ export function TransferReviewsCommentsList({
   items,
   isLoading = false,
   locale = "en",
+  likedMap = {},
+  likeOverrides = {},
+  pendingReviewId = null,
+  onHelpful,
 }: TransferReviewsCommentsListProps) {
   const [visibleCountMobile, setVisibleCountMobile] = useState<number>(3);
   const dict = getDictionary(locale);
@@ -115,8 +124,13 @@ export function TransferReviewsCommentsList({
                   {comment.comment}
                 </p>
 
+                <AdminReviewReply
+                  reply={comment.ownerReply}
+                  repliedAt={comment.ownerReplyAt}
+                />
+
                 {/* Rating stars */}
-                <div className="mt-3 flex items-center">
+                <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((s) => (
                       <FiStar
@@ -130,6 +144,25 @@ export function TransferReviewsCommentsList({
                       />
                     ))}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => onHelpful?.(comment.id)}
+                    disabled={likedMap[comment.id] || pendingReviewId === comment.id}
+                    aria-label="Mark review helpful"
+                    className={`flex items-center gap-1.5 text-[13px] transition-colors ${
+                      likedMap[comment.id]
+                        ? "text-[#DE7423] cursor-default"
+                        : "text-gray-500 hover:text-[#083952] cursor-pointer"
+                    } disabled:cursor-default`}
+                  >
+                    <FiThumbsUp
+                      size={15}
+                      className={likedMap[comment.id] ? "fill-[#DE7423]" : ""}
+                    />
+                    <span>
+                      {likeOverrides[comment.id] ?? comment.helpfulCount ?? 0}
+                    </span>
+                  </button>
                 </div>
               </div>
             );

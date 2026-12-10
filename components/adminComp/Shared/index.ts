@@ -8,6 +8,7 @@ export * from "./ExcursionGalleryCard";
 export * from "./ExcursionHeroSection";
 export * from "./ExcursionImagesPanel";
 export * from "./PageHeader";
+export * from "./ReviewReplyEditor";
 export * from "./SlidePanel";
 export * from "./AdminNavSection";
 export * from "./adminNavConfig";

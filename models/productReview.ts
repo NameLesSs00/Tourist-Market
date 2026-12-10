@@ -9,6 +9,8 @@ export interface ProductReviewItem {
   rate: number;
   productId: number;
   productName?: string;
+  ownerReply?: string | null;
+  ownerReplyAt?: string | null;
   isPublished: boolean;
   helpfulCount: number;
 }

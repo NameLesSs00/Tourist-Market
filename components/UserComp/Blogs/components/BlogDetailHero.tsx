@@ -1,12 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
+import React from "react";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
-import {
-  DEFAULT_BLOG_FALLBACK_IMAGE,
-  getBlogImageUrl,
-} from "../utils/blogImage";
+import { BlogCoverImage } from "./BlogCoverImage";
 
 interface BlogDetailHeroProps {
   imageUrl?: string | null;
@@ -14,8 +10,7 @@ interface BlogDetailHeroProps {
   locale?: string;
 }
 
-export function BlogDetailHero({ imageUrl, title, locale = "en" }: BlogDetailHeroProps) {
-  const [imgSrc, setImgSrc] = useState(() => getBlogImageUrl(imageUrl));
+export function BlogDetailHero({ imageUrl, title }: BlogDetailHeroProps) {
   const dict = useClientDictionary();
   const t = dict.blogs.detail;
 
@@ -23,13 +18,12 @@ export function BlogDetailHero({ imageUrl, title, locale = "en" }: BlogDetailHer
     <section className="w-full">
       {/* 1. Large Rounded Hero Image Banner */}
       <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/7.5] min-h-[220px] sm:min-h-[360px] lg:min-h-[460px] max-h-[580px] rounded-[20px] sm:rounded-[28px] lg:rounded-[36px] overflow-hidden shadow-sm bg-[#0A3951]/10">
-        <Image
-          src={imgSrc}
+        <BlogCoverImage
+          key={imageUrl ?? "no-image"}
+          imageUrl={imageUrl}
           alt={title || t.coverAlt}
-          fill
           priority
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 95vw, 1440px"
-          onError={() => setImgSrc(DEFAULT_BLOG_FALLBACK_IMAGE)}
           className="object-cover"
         />
       </div>

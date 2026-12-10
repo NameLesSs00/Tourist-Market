@@ -90,3 +90,10 @@ export async function markProductReviewHelpful(
   );
   return data;
 }
+
+export async function replyToProductReview(
+  id: number,
+  reply: string
+): Promise<void> {
+  await apiClient.put(`/reviews/${id}/reply`, { reply });
+}

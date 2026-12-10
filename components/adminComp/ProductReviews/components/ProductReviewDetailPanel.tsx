@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   FiCheckCircle,
   FiMail,
@@ -14,6 +14,7 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { SlidePanel } from "@/components/adminComp/Shared/SlidePanel";
+import { ReviewReplyEditor } from "@/components/adminComp/Shared/ReviewReplyEditor";
 import type { ProductReviewItem } from "@/models/productReview";
 
 interface ProductReviewDetailPanelProps {
@@ -23,6 +24,8 @@ interface ProductReviewDetailPanelProps {
   onClose: () => void;
   onTogglePublish: (review: ProductReviewItem) => void;
   onDelete: (review: ProductReviewItem) => void;
+  onReply: (review: ProductReviewItem, reply: string) => void;
+  isReplySaving?: boolean;
   isActionLoading?: boolean;
 }
 
@@ -33,9 +36,20 @@ export function ProductReviewDetailPanel({
   onClose,
   onTogglePublish,
   onDelete,
+  onReply,
+  isReplySaving = false,
   isActionLoading = false,
 }: ProductReviewDetailPanelProps) {
+  const [replyDraft, setReplyDraft] = useState<{
+    reviewId: number;
+    value: string;
+  } | null>(null);
+
   if (!review) return null;
+  const reply =
+    replyDraft?.reviewId === review.id
+      ? replyDraft.value
+      : review.ownerReply ?? "";
 
   return (
     <SlidePanel
@@ -182,7 +196,14 @@ export function ProductReviewDetailPanel({
             <FiThumbsUp className="h-3.5 w-3.5 text-[#94A3B8]" />
             <span>{review.helpfulCount} customer(s) found this helpful</span>
           </div>
+
         </div>
+        <ReviewReplyEditor
+          value={reply}
+          onChange={(value) => setReplyDraft({ reviewId: review.id, value })}
+          onSave={() => onReply(review, reply.trim())}
+          isSaving={isReplySaving}
+        />
       </div>
     </SlidePanel>
   );

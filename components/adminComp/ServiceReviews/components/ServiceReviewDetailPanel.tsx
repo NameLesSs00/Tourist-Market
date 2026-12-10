@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   FiCalendar,
   FiCheckCircle,
@@ -15,6 +15,7 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { SlidePanel } from "@/components/adminComp/Shared/SlidePanel";
+import { ReviewReplyEditor } from "@/components/adminComp/Shared/ReviewReplyEditor";
 import type { ServiceReviewItem } from "@/models/serviceReview";
 
 interface ServiceReviewDetailPanelProps {
@@ -24,6 +25,8 @@ interface ServiceReviewDetailPanelProps {
   onClose: () => void;
   onTogglePublish: (review: ServiceReviewItem) => void;
   onDelete: (review: ServiceReviewItem) => void;
+  onReply: (review: ServiceReviewItem, reply: string) => void;
+  isReplySaving?: boolean;
   isActionLoading?: boolean;
 }
 
@@ -34,9 +37,20 @@ export function ServiceReviewDetailPanel({
   onClose,
   onTogglePublish,
   onDelete,
+  onReply,
+  isReplySaving = false,
   isActionLoading = false,
 }: ServiceReviewDetailPanelProps) {
+  const [replyDraft, setReplyDraft] = useState<{
+    reviewId: string;
+    value: string;
+  } | null>(null);
+
   if (!review) return null;
+  const reply =
+    replyDraft?.reviewId === review.id
+      ? replyDraft.value
+      : review.ownerReply ?? "";
 
   const dateStr = review.createdAt
     ? new Date(review.createdAt).toLocaleDateString(undefined, {
@@ -160,7 +174,14 @@ export function ServiceReviewDetailPanel({
               </div>
             )}
           </div>
+
         </div>
+        <ReviewReplyEditor
+          value={reply}
+          onChange={(value) => setReplyDraft({ reviewId: review.id, value })}
+          onSave={() => onReply(review, reply.trim())}
+          isSaving={isReplySaving}
+        />
       </div>
     </SlidePanel>
   );

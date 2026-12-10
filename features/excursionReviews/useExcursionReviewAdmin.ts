@@ -7,6 +7,7 @@ import {
   getExcursionReviews,
   markExcursionReviewHelpful,
   publishExcursionReview,
+  replyToExcursionReview,
   unpublishExcursionReview,
 } from "@/clientApi/excursionReviewApi";
 import type { ExcursionReviewQueryParams } from "@/models/excursionReview";
@@ -80,6 +81,24 @@ export function useMarkExcursionReviewHelpfulMutation() {
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err, "Failed to mark as helpful."));
+    },
+  });
+}
+
+export function useReplyToExcursionReviewMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reply }: { id: string; reply: string }) =>
+      replyToExcursionReview(id, reply),
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: EXCURSION_REVIEWS_QUERY_KEY });
+      qc.invalidateQueries({
+        queryKey: ["admin", "excursion-review-detail", variables.id],
+      });
+      toast.success("Reply published on the excursion review.");
+    },
+    onError: (err: unknown) => {
+      toast.error(extractErrorMessage(err, "Failed to save the review reply."));
     },
   });
 }

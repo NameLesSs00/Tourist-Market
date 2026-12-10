@@ -1,14 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { BlogItem } from "@/models/blog";
-import {
-  DEFAULT_BLOG_FALLBACK_IMAGE,
-  getBlogImageUrl,
-} from "../utils/blogImage";
+import { BlogCoverImage } from "./BlogCoverImage";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
 interface BlogCardProps {
@@ -20,12 +15,6 @@ export function BlogCard({ blog, locale = "en" }: BlogCardProps) {
   const isRTL = locale === "ar";
   const dict = useClientDictionary();
   const t = dict.blogs;
-
-  const [imgSrc, setImgSrc] = useState(() => getBlogImageUrl(blog.imageUrl));
-
-  React.useEffect(() => {
-    setImgSrc(getBlogImageUrl(blog.imageUrl));
-  }, [blog.imageUrl]);
 
   return (
     <div
@@ -60,13 +49,11 @@ export function BlogCard({ blog, locale = "en" }: BlogCardProps) {
           className="relative block w-full aspect-[16/10] sm:aspect-[16/9.5] overflow-hidden rounded-t-[20px] cursor-pointer select-none"
           aria-label={`${t.readArticle}: ${blog.title}`}
         >
-          <Image
-            src={imgSrc}
+          <BlogCoverImage
+            key={blog.imageUrl ?? "no-image"}
+            imageUrl={blog.imageUrl}
             alt={blog.title || t.fallbackAlt}
-            fill
-            draggable={false}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-            onError={() => setImgSrc(DEFAULT_BLOG_FALLBACK_IMAGE)}
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 pointer-events-none select-none"
           />
         </Link>

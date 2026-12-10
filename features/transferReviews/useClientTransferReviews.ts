@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   createTransferReview,
   getTransferReviews,
+  markTransferReviewHelpful,
 } from "@/clientApi/transferReviewApi";
 import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import type {
@@ -60,6 +61,19 @@ export function useCreateTransferReviewMutation(options?: {
       );
       toast.error(msg);
       options?.onError?.(err);
+    },
+  });
+}
+
+export function useMarkClientTransferReviewHelpfulMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (reviewId: string) => markTransferReviewHelpful(reviewId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: CLIENT_TRANSFER_REVIEWS_KEY,
+      });
     },
   });
 }

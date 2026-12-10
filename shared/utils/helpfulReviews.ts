@@ -4,6 +4,7 @@ const PRODUCT_HELPFUL_COOKIE_NAME = "helpful_product_reviews";
 const PRODUCT_SUBMITTED_COOKIE_NAME = "submitted_product_reviews";
 const SERVICE_HELPFUL_COOKIE_NAME = "helpful_service_reviews";
 const SERVICE_SUBMITTED_COOKIE_NAME = "submitted_service_reviews";
+const TRANSFER_HELPFUL_COOKIE_NAME = "helpful_transfer_reviews";
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /** Reads the list of review ids this browser has already marked helpful. */
@@ -180,6 +181,29 @@ export function markServiceReviewHelpfulInCookie(reviewId: string): void {
   const ids = readHelpfulServiceReviewIds();
   if (!ids.includes(key)) ids.push(key);
   document.cookie = `${SERVICE_HELPFUL_COOKIE_NAME}=${encodeURIComponent(
+    ids.join(",")
+  )};path=/;max-age=${ONE_YEAR_SECONDS};SameSite=Lax`;
+}
+
+export function readHelpfulTransferReviewIds(): string[] {
+  if (typeof document === "undefined") return [];
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${TRANSFER_HELPFUL_COOKIE_NAME}=([^;]*)`)
+  );
+  if (!match) return [];
+  return decodeURIComponent(match[1])
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+}
+
+export function markTransferReviewHelpfulInCookie(reviewId: string): void {
+  if (typeof document === "undefined") return;
+  const key = reviewId.trim();
+  if (!key) return;
+  const ids = readHelpfulTransferReviewIds();
+  if (!ids.includes(key)) ids.push(key);
+  document.cookie = `${TRANSFER_HELPFUL_COOKIE_NAME}=${encodeURIComponent(
     ids.join(",")
   )};path=/;max-age=${ONE_YEAR_SECONDS};SameSite=Lax`;
 }

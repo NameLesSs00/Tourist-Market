@@ -9,6 +9,7 @@ import {
   useDeleteProductReviewMutation,
   useProductReviewsQuery,
   usePublishProductReviewMutation,
+  useReplyToProductReviewMutation,
   useUnpublishProductReviewMutation,
 } from "@/features/productReviews/useProductReviewAdmin";
 import type { ProductReviewItem, ProductReviewQueryParams } from "@/models/productReview";
@@ -34,6 +35,7 @@ export function ProductReviewManagerComp() {
   const publishMutation = usePublishProductReviewMutation();
   const unpublishMutation = useUnpublishProductReviewMutation();
   const deleteMutation = useDeleteProductReviewMutation();
+  const replyMutation = useReplyToProductReviewMutation();
 
   const products = useMemo(() => {
     return (productsData?.data?.items ?? []).map((p) => ({
@@ -75,6 +77,19 @@ export function ProductReviewManagerComp() {
       setDeleteTarget(null);
     } catch {
       // Handled in mutation onError
+    }
+  };
+
+  const handleReply = async (review: ProductReviewItem, reply: string) => {
+    try {
+      await replyMutation.mutateAsync({ id: review.id, reply });
+      setSelectedReview((current) =>
+        current?.id === review.id
+          ? { ...current, ownerReply: reply, ownerReplyAt: new Date().toISOString() }
+          : current
+      );
+    } catch {
+      // The mutation displays the API error.
     }
   };
 
@@ -171,6 +186,8 @@ export function ProductReviewManagerComp() {
         }
         onTogglePublish={handleTogglePublish}
         onDelete={(r) => setDeleteTarget(r)}
+        onReply={handleReply}
+        isReplySaving={replyMutation.isPending}
         isActionLoading={actionLoadingId === selectedReview?.id}
       />
 

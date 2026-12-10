@@ -7,6 +7,7 @@ import {
   useAdminTransferReviewsQuery,
   useApproveTransferReviewMutation,
   useDeleteTransferReviewMutation,
+  useReplyToTransferReviewMutation,
 } from "@/features/transferReviews/useAdminTransferReviews";
 import type {
   TransferReviewItem,
@@ -39,6 +40,7 @@ export function TransferReviewList() {
 
   const approveMutation = useApproveTransferReviewMutation();
   const deleteMutation = useDeleteTransferReviewMutation();
+  const replyMutation = useReplyToTransferReviewMutation();
 
   const handleToggleApprove = async (review: TransferReviewItem) => {
     setActionLoadingId(review.id);
@@ -70,6 +72,19 @@ export function TransferReviewList() {
       setDeleteTarget(null);
     } catch {
       // Handled in mutation onError
+    }
+  };
+
+  const handleReply = async (review: TransferReviewItem, reply: string) => {
+    try {
+      await replyMutation.mutateAsync({ id: review.id, reply });
+      setSelectedReview((current) =>
+        current?.id === review.id
+          ? { ...current, ownerReply: reply, ownerReplyAt: new Date().toISOString() }
+          : current
+      );
+    } catch {
+      // The mutation displays the API error.
     }
   };
 
@@ -162,6 +177,8 @@ export function TransferReviewList() {
         onClose={() => setSelectedReview(null)}
         onToggleApprove={handleToggleApprove}
         onDelete={(r) => setDeleteTarget(r)}
+        onReply={handleReply}
+        isReplySaving={replyMutation.isPending}
         isActionLoading={
           Boolean(actionLoadingId) && actionLoadingId === selectedReview?.id
         }

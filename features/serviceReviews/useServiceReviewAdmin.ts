@@ -7,6 +7,7 @@ import {
   getServiceReviews,
   markServiceReviewHelpful,
   publishServiceReview,
+  replyToServiceReview,
   unpublishServiceReview,
 } from "@/clientApi/serviceReviewApi";
 import type { ServiceReviewQueryParams } from "@/models/serviceReview";
@@ -80,6 +81,24 @@ export function useMarkServiceReviewHelpfulMutation() {
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err, "Failed to mark as helpful."));
+    },
+  });
+}
+
+export function useReplyToServiceReviewMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reply }: { id: string; reply: string }) =>
+      replyToServiceReview(id, reply),
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: SERVICE_REVIEWS_QUERY_KEY });
+      qc.invalidateQueries({
+        queryKey: ["admin", "service-review-detail", variables.id],
+      });
+      toast.success("Reply published on the service review.");
+    },
+    onError: (err: unknown) => {
+      toast.error(extractErrorMessage(err, "Failed to save the review reply."));
     },
   });
 }

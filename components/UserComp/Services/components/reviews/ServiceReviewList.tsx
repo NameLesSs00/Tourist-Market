@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { FiStar, FiThumbsUp, FiUser } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import type { ServiceReviewItem } from "@/models/serviceReview";
+import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
 
 interface ServiceReviewListProps {
   items: ServiceReviewItem[];
@@ -129,6 +130,11 @@ export function ServiceReviewList({
                 <p className="mt-3 text-xs sm:text-[14px] text-[#333333] leading-relaxed">
                   {review.comment}
                 </p>
+
+                <AdminReviewReply
+                  reply={review.ownerReply}
+                  repliedAt={review.ownerReplyAt}
+                />
 
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-center gap-1">

@@ -7,6 +7,7 @@ import {
   deleteTransferReview,
   getAdminTransferReviewById,
   getAdminTransferReviews,
+  replyToTransferReview,
 } from "@/clientApi/transferReviewApi";
 import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import type {
@@ -88,6 +89,25 @@ export function useDeleteTransferReviewMutation() {
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err, "Failed to delete transfer review."));
+    },
+  });
+}
+
+export function useReplyToTransferReviewMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, reply }: { id: string; reply: string }) =>
+      replyToTransferReview(id, reply),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_TRANSFER_REVIEWS_KEY });
+      queryClient.invalidateQueries({
+        queryKey: [...ADMIN_TRANSFER_REVIEWS_KEY, "detail", variables.id],
+      });
+      toast.success("Reply published on the transfer review.");
+    },
+    onError: (err: unknown) => {
+      toast.error(extractErrorMessage(err, "Failed to save the review reply."));
     },
   });
 }

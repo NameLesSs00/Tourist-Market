@@ -94,3 +94,10 @@ export async function markExcursionReviewHelpful(
   );
   return data;
 }
+
+export async function replyToExcursionReview(
+  id: string,
+  reply: string
+): Promise<void> {
+  await apiClient.put(`/excursion-reviews/${id}/reply`, { reply });
+}

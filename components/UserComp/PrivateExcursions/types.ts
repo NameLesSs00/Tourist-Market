@@ -61,6 +61,8 @@ export interface ReviewComment {
   content: string;
   rating: number;
   likes: number;
+  ownerReply?: string | null;
+  ownerReplyAt?: string | null;
 }
 
 export interface RatingDistribution {

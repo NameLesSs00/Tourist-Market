@@ -4,6 +4,7 @@ import React from "react";
 import { FiStar, FiThumbsUp, FiUser } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { ReviewComment } from "../../types";
+import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
 
 interface ReviewCommentItemProps {
   comment: ReviewComment;
@@ -45,6 +46,11 @@ export function ReviewCommentItem({
       <p className="mt-2.5 sm:mt-3 text-xs sm:text-[14px] md:text-[15px] text-[#333333] leading-relaxed break-words">
         {comment.content}
       </p>
+
+      <AdminReviewReply
+        reply={comment.ownerReply}
+        repliedAt={comment.ownerReplyAt}
+      />
 
       {/* Rating stars & Like Button */}
       <div className="mt-3 flex items-center justify-between">

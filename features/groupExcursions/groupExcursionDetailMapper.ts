@@ -203,6 +203,8 @@ export function mapGroupExcursionFullDetail(
       content: sanitizeText(review.comment),
       rating: review.rating,
       likes: review.helpfulCount,
+      ownerReply: review.ownerReply,
+      ownerReplyAt: review.ownerReplyAt,
     })),
   };
 }
