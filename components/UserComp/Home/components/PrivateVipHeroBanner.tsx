@@ -53,60 +53,65 @@ export function PrivateVipHeroBanner({ locale = "en" }: PrivateVipHeroBannerProp
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="block lg:hidden relative w-full max-w-[345px] sm:max-w-[560px] mx-auto h-[175px] sm:h-[245px] select-none"
+        className="block lg:hidden relative w-full max-w-[440px] sm:max-w-[520px] mx-auto aspect-[440/270] select-none"
       >
-        <div className="absolute inset-y-0 left-0 right-[40px] sm:right-[60px] bg-[#0E4A68] rounded-l-[14px] sm:rounded-l-[20px] z-0" />
-
-        <div className="absolute inset-y-0 right-0 w-[120px] sm:w-[170px] h-full pointer-events-none z-0">
-          <Image
-            src="/homepage/privateSection/bgshpae.png"
-            alt={vip.alt.background}
-            fill
-            sizes="(max-width: 640px) 120px, 170px"
-            className="object-fill object-right"
+        {/* Single Seamless Navy Shape (Rounded Left + Chamfered Right) */}
+        <svg
+          viewBox="0 0 365 270"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-[83%] h-full z-0"
+        >
+          <path
+            d="M14 0 H292 L365 90 V180 L292 270 H14 C6.268 270 0 263.732 0 256 V14 C0 6.268 6.268 0 14 0 Z"
+            fill="#0B4B6B"
           />
-        </div>
+        </svg>
 
+        {/* Vertical Categories Label on Left */}
         <div
-          className="absolute left-1.5 sm:left-3 top-1/2 -translate-y-1/2 text-white font-poppins font-semibold text-[13px] sm:text-[16px] tracking-[0.08em] select-none pointer-events-none whitespace-nowrap z-20"
+          className="absolute left-[5.5%] top-1/2 -translate-y-1/2 text-white font-poppins font-medium text-[13px] sm:text-[16px] tracking-[0.04em] select-none pointer-events-none whitespace-nowrap z-20"
           style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
         >
           {vip.categories}
         </div>
 
-        <div className="absolute left-[26px] sm:left-[45px] top-1/2 -translate-y-1/2 w-[145px] sm:w-[220px] h-[155px] sm:h-[220px] flex items-center z-10 pointer-events-none">
+        {/* Centered Gold Hexagon Outline + Content */}
+        <div className="absolute left-[13%] top-1/2 -translate-y-1/2 w-[49%] h-[86%] flex items-center justify-center z-10 pointer-events-none">
           <div className="absolute inset-0 pointer-events-none select-none">
             <Image
               src="/homepage/privateSection/Polygon 1 (2).png"
               alt={vip.alt.frame}
               fill
-              sizes="(max-width: 640px) 145px, 220px"
+              sizes="(max-width: 640px) 215px, 255px"
               className="object-contain"
             />
           </div>
 
-          <div className="relative z-10 flex flex-col items-start text-left pl-3 sm:pl-5 w-[130px] sm:w-[190px] max-w-full pointer-events-auto">
-            <div className="relative w-[44px] sm:w-[65px] h-[23px] sm:h-[34px] mb-1 sm:mb-2 ml-1 sm:ml-2">
+          <div className="relative z-10 flex flex-col items-center text-center px-2 w-full pointer-events-auto">
+            <div className="relative w-[52px] sm:w-[68px] h-[26px] sm:h-[34px] mb-2 sm:mb-2.5">
               <Image
                 src="/homepage/privateSection/ship.svg"
                 alt={vip.alt.shipIcon}
                 fill
-                sizes="(max-width: 640px) 44px, 65px"
-                className="object-contain object-left"
+                sizes="(max-width: 640px) 52px, 68px"
+                className="object-contain"
               />
             </div>
 
-            <h3 className="font-poppins font-medium text-[10px] sm:text-[13px] leading-[13px] sm:leading-[18px] text-white whitespace-nowrap">
+            <h3 className="font-poppins font-medium text-[11px] sm:text-[13.5px] leading-[15px] sm:leading-[18px] text-white whitespace-nowrap">
               {vip.badge}
             </h3>
-            <p className="font-poppins font-medium text-[10px] sm:text-[13px] leading-[13px] sm:leading-[18px] text-white whitespace-nowrap mt-0.5">
+            <p className="font-poppins font-medium text-[11px] sm:text-[13.5px] leading-[15px] sm:leading-[18px] text-white whitespace-nowrap mt-0.5">
               {vip.privacy}
             </p>
 
             <motion.div whileTap={{ scale: 0.95 }} whileHover={{ scale: 1.04 }}>
               <Link
                 href={`/${locale}/private-excursions`}
-                className="mt-2 sm:mt-3 inline-flex items-center justify-center bg-[#D48C28] hover:bg-[#b8761f] text-white font-poppins font-medium text-[8.5px] sm:text-[11px] h-[23px] sm:h-[30px] px-2.5 sm:px-4 rounded-[8px] sm:rounded-[10px] transition-colors shadow-sm whitespace-nowrap cursor-pointer max-w-full"
+                className="mt-2.5 sm:mt-3 inline-flex items-center justify-center bg-[#D48C28] hover:bg-[#b8761f] text-white font-poppins font-medium text-[9.5px] sm:text-[11.5px] h-[25px] sm:h-[30px] px-3 sm:px-4 rounded-[6px] sm:rounded-[8px] transition-colors shadow-xs whitespace-nowrap cursor-pointer"
               >
                 {vip.button}
               </Link>
@@ -114,22 +119,24 @@ export function PrivateVipHeroBanner({ locale = "en" }: PrivateVipHeroBannerProp
           </div>
         </div>
 
-        <div className="absolute right-[4px] sm:right-[16px] top-[14px] sm:top-[16px] w-[86px] sm:w-[125px] h-[88px] sm:h-[128px] z-20 pointer-events-none drop-shadow-md">
+        {/* Top-Right Overlapping Yacht Hexagon */}
+        <div className="absolute right-0 top-[4%] w-[34%] h-[52%] z-20 pointer-events-none drop-shadow-sm">
           <Image
             src="/homepage/privateSection/yaht.png"
             alt={vip.alt.yacht}
             fill
-            sizes="(max-width: 640px) 86px, 125px"
+            sizes="(max-width: 640px) 145px, 175px"
             className="object-contain"
           />
         </div>
 
-        <div className="absolute right-[44px] sm:right-[68px] bottom-[12px] sm:bottom-[18px] w-[66px] sm:w-[96px] h-[66px] sm:h-[96px] z-20 pointer-events-none drop-shadow-md">
+        {/* Bottom-Right Overlapping Helicopter Hexagon */}
+        <div className="absolute right-[6%] bottom-[3%] w-[28%] h-[42%] z-20 pointer-events-none drop-shadow-sm">
           <Image
             src="/homepage/privateSection/ElH.png"
             alt={vip.alt.helicopter}
             fill
-            sizes="(max-width: 640px) 66px, 96px"
+            sizes="(max-width: 640px) 120px, 145px"
             className="object-contain"
           />
         </div>

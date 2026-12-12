@@ -93,13 +93,13 @@ export function PrivateExcursionsHomeSection({
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.08 }}
-            className="mt-7 sm:mt-9 max-w-[580px] mx-auto flex flex-col space-y-4 sm:space-y-5"
+            className="mt-7 sm:mt-9 w-full max-w-[520px] mx-auto flex flex-col space-y-3.5 sm:space-y-5"
           >
             {allCategories.map((cat) => (
               <motion.div
                 key={cat.id}
                 variants={cardItemVariants}
-                className="w-full pl-[46px] sm:pl-[66px]"
+                className="w-full pl-[43px] sm:pl-[64px]"
               >
                 <PrivateCategoryCard
                   title={cat.title}
