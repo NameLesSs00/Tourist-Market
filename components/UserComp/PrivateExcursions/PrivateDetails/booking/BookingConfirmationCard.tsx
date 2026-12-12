@@ -152,18 +152,20 @@ export function BookingConfirmationCard({
         >
           {t.backToExcursionBtn || "Back to Excursion Details"}
         </button>
-        <a
-          href={buildWhatsAppUrl(
-            whatsappPhone,
-            `Hello, I have booked ${detail.title} (Ref: ${confirmedBooking.bookingReference})`
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#16A34A] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#15803D] transition shadow-xs"
-        >
-          <FaWhatsapp size={16} />
-          <span>{t.chatWhatsAppBtn || "Chat on WhatsApp"}</span>
-        </a>
+        {whatsappPhone && (
+          <a
+            href={buildWhatsAppUrl(
+              whatsappPhone,
+              `Hello, I have booked ${detail.title} (Ref: ${confirmedBooking.bookingReference})`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#16A34A] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#15803D] transition shadow-xs"
+          >
+            <FaWhatsapp size={16} />
+            <span>{t.chatWhatsAppBtn || "Chat on WhatsApp"}</span>
+          </a>
+        )}
       </div>
     </div>
   );

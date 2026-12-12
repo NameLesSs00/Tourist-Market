@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { FaWhatsapp, FaViber, FaTelegramPlane } from "react-icons/fa";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
+import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 interface ServiceContactUsProps {
   locale?: string;
@@ -14,6 +15,7 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
   const dict = useClientDictionary();
   const t = dict.serviceDetail;
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
+  const phone = useWhatsAppPhone();
 
   return (
     <div className="w-full max-w-[1200px] mx-auto my-8 sm:my-10 font-poppins">
@@ -25,7 +27,7 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
         {/* Action Buttons Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 w-full max-w-lg mx-auto">
           {/* WhatsApp */}
-          <motion.button
+          {phone && <motion.button
             type="button"
             onClick={() => openWhatsAppModal({ itemType: "service" })}
             whileHover={{ y: -2, scale: 1.02 }}
@@ -38,11 +40,11 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
           >
             <FaWhatsapp className="w-4 h-4 shrink-0" />
             <span>WhatsApp</span>
-          </motion.button>
+          </motion.button>}
 
           {/* Viber */}
-          <motion.a
-            href="viber://chat?number=%2B201289494715"
+          {phone && <motion.a
+            href={`viber://chat?number=${encodeURIComponent(`+${phone}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ y: -2, scale: 1.02 }}
@@ -55,11 +57,11 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
           >
             <FaViber className="w-4 h-4 shrink-0" />
             <span>Viber</span>
-          </motion.a>
+          </motion.a>}
 
           {/* Telegram */}
-          <motion.a
-            href="https://t.me/+201289494715"
+          {phone && <motion.a
+            href={`https://t.me/+${phone}`}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ y: -2, scale: 1.02 }}
@@ -72,12 +74,12 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
           >
             <FaTelegramPlane className="w-4 h-4 shrink-0" />
             <span>Telegram</span>
-          </motion.a>
+          </motion.a>}
         </div>
 
         {/* Working Hours & Phone Info */}
         <p className="text-xs sm:text-sm font-medium text-[#646464] mt-1">
-          {t.workingHours}
+          {phone ? `+${phone} · ${t.workingHours}` : t.workingHours}
         </p>
       </div>
     </div>

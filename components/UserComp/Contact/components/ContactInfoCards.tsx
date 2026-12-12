@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 interface ContactInfoItem {
   id: string;
@@ -19,21 +20,24 @@ interface ContactInfoCardsProps {
 export function ContactInfoCards({ locale = "en" }: ContactInfoCardsProps) {
   const dict = getDictionary(locale);
   const t = dict.contact.cards;
+  const phone = useWhatsAppPhone();
 
   const infoItems: ContactInfoItem[] = [
-    {
-      id: "call-us",
-      title: t.callUs,
-      icon: "/contact/Frame 388.svg",
-      content: (
-        <a
-          href={`tel:${t.phone.replace(/\s+/g, "")}`}
-          className="font-['Poppins'] text-sm sm:text-base font-semibold text-[#0E4A68] hover:text-[#D48C28] transition-colors"
-        >
-          {t.phone}
-        </a>
-      ),
-    },
+    ...(phone
+      ? [{
+          id: "call-us",
+          title: t.callUs,
+          icon: "/contact/Frame 388.svg",
+          content: (
+            <a
+              href={`tel:+${phone}`}
+              className="font-['Poppins'] text-sm sm:text-base font-semibold text-[#0E4A68] hover:text-[#D48C28] transition-colors"
+            >
+              +{phone}
+            </a>
+          ),
+        }]
+      : []),
     {
       id: "email-us",
       title: t.emailUs,

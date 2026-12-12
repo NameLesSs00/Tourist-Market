@@ -7,6 +7,7 @@ import { FiMail, FiMessageCircle, FiPhone } from "react-icons/fi";
 import { CONTACT } from "@/shared/utils/siteConfig";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
+import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 const channelClass =
   "flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-[#0839520D] focus:outline-none focus:ring-2 focus:ring-[#0E4A68]/30";
@@ -16,7 +17,8 @@ export function FloatingContactButton() {
   const dict = useClientDictionary();
   const footer = dict.footer;
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
-  const viberHref = `viber://chat?number=${encodeURIComponent(CONTACT.whatsapp)}`;
+  const phone = useWhatsAppPhone();
+  const viberHref = `viber://chat?number=${encodeURIComponent(`+${phone}`)}`;
 
   return (
     <div className="fixed bottom-[92px] right-6 z-50 sm:bottom-[112px] sm:right-8">
@@ -30,23 +32,27 @@ export function FloatingContactButton() {
             aria-label={footer.contactTitle}
             className="absolute bottom-full right-0 mb-3 flex flex-col items-center gap-1 rounded-2xl bg-white p-2.5 shadow-xl"
           >
-            <button
-              type="button"
-              onClick={() => openWhatsAppModal()}
-              aria-label={footer.contact.whatsAppChat}
-              title={footer.contact.whatsAppChat}
-              className={channelClass}
-            >
-              <FaWhatsapp aria-hidden="true" className="h-5 w-5 text-[#25D366]" />
-            </button>
-            <a
-              href={viberHref}
-              aria-label="Viber"
-              title="Viber"
-              className={channelClass}
-            >
-              <FaViber aria-hidden="true" className="h-5 w-5 text-[#7360F2]" />
-            </a>
+            {phone && (
+              <button
+                type="button"
+                onClick={() => openWhatsAppModal()}
+                aria-label={footer.contact.whatsAppChat}
+                title={footer.contact.whatsAppChat}
+                className={channelClass}
+              >
+                <FaWhatsapp aria-hidden="true" className="h-5 w-5 text-[#25D366]" />
+              </button>
+            )}
+            {phone && (
+              <a
+                href={viberHref}
+                aria-label="Viber"
+                title="Viber"
+                className={channelClass}
+              >
+                <FaViber aria-hidden="true" className="h-5 w-5 text-[#7360F2]" />
+              </a>
+            )}
             <a
               href="https://t.me/Touristmarketegypt"
               target="_blank"
@@ -68,14 +74,16 @@ export function FloatingContactButton() {
             >
               <FiMail aria-hidden="true" className="h-5 w-5 text-[#E74C3C]" />
             </a>
-            <a
-              href={`tel:${CONTACT.phone}`}
-              aria-label="Call us"
-              title="Call us"
-              className={channelClass}
-            >
-              <FiPhone aria-hidden="true" className="h-5 w-5 text-[#2DBD59]" />
-            </a>
+            {phone && (
+              <a
+                href={`tel:+${phone}`}
+                aria-label="Call us"
+                title="Call us"
+                className={channelClass}
+              >
+                <FiPhone aria-hidden="true" className="h-5 w-5 text-[#2DBD59]" />
+              </a>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

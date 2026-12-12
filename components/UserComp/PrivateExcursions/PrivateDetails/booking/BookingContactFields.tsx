@@ -78,7 +78,6 @@ export function BookingContactFields({
                 required
                 value={phone}
                 onChange={(e) => onPhoneChange(e.target.value)}
-                placeholder="+1 234 567 8900"
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-[#BBBBBB] text-xs sm:text-sm text-[#0E4A68] placeholder-gray-400 focus:outline-none focus:border-[#DE7423] bg-white"
               />
             </div>
@@ -107,7 +106,6 @@ export function BookingContactFields({
                 disabled={sameAsPhone}
                 value={sameAsPhone ? phone : whatsApp}
                 onChange={(e) => onWhatsAppChange(e.target.value)}
-                placeholder="+1 234 567 8900"
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-[#BBBBBB] text-xs sm:text-sm text-[#0E4A68] placeholder-gray-400 focus:outline-none focus:border-[#DE7423] bg-white disabled:bg-gray-100 disabled:text-gray-500 cursor-not-allowed sm:cursor-text"
               />
             </div>

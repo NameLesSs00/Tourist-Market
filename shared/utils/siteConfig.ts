@@ -64,9 +64,6 @@ export const DESCRIPTION_MAX_LENGTH = 158;
 
 export const CONTACT = {
   email: "info@touristmarket-egypt.com",
-  phone: "+201036234030",
-  whatsapp: "+201289494715",
-  whatsappNumber: "201289494715",
   location: "Hurghada, Red Sea, Egypt",
 } as const;
 

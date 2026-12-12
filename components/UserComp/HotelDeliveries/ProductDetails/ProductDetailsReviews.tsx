@@ -239,7 +239,7 @@ export function ProductDetailsReviews({
         productId: numericId,
         name: userName.trim(),
         email: userEmail.trim(),
-        phone: userPhone.trim() || "+20000000000",
+        phone: userPhone.trim(),
         comment: userReview.trim(),
         rate: userRating,
       });

@@ -72,7 +72,7 @@ export function WhatsAppComposerModal() {
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = message.trim();
-    if (!trimmed) return;
+    if (!trimmed || !phone) return;
     const waUrl = buildWhatsAppUrl(phone, trimmed);
     window.open(waUrl, "_blank", "noopener,noreferrer");
     closeWhatsAppModal();
@@ -155,7 +155,7 @@ export function WhatsAppComposerModal() {
             </button>
             <button
               type="submit"
-              disabled={!message.trim()}
+              disabled={!message.trim() || !phone}
               className="inline-flex items-center gap-2 rounded-xl bg-[#1FA855] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#199349] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               <FiSend className="h-4 w-4" />

@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSiteSettingByKey } from "@/clientApi/siteSettingApi";
-import { CONTACT } from "@/shared/utils/siteConfig";
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function cleanWhatsAppPhone(phone?: string | null): string {
   const digits = String(phone || "").replace(/[^0-9]/g, "");
-  return digits || CONTACT.whatsappNumber;
+  return digits;
 }
 
 export function buildWhatsAppUrl(phone: string, text?: string): string {
   const clean = cleanWhatsAppPhone(phone);
+  if (!clean) return "";
   if (text && text.trim()) {
     return `https://wa.me/${clean}?text=${encodeURIComponent(text.trim())}`;
   }

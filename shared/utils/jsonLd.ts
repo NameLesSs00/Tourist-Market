@@ -113,7 +113,6 @@ export function organization(): JsonLdObject {
       inLanguage: "en",
     },
     email: CONTACT.email,
-    telephone: CONTACT.phone,
     address: {
       "@type": "PostalAddress",
       addressLocality: "Hurghada",
@@ -122,15 +121,6 @@ export function organization(): JsonLdObject {
     },
     areaServed: areaServed(),
     sameAs: [...SOCIAL_PROFILES],
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        contactType: "customer service",
-        telephone: CONTACT.whatsapp,
-        availableLanguage: ["en", "fr", "de", "ru"],
-        areaServed: areaServed(),
-      },
-    ],
   };
 }
 

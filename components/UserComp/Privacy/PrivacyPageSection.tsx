@@ -22,6 +22,7 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 interface PrivacyPageSectionProps {
   locale?: string;
@@ -31,6 +32,7 @@ export function PrivacyPageSection({ locale = "en" }: PrivacyPageSectionProps) {
   // the heading is the same string the <title> is built from; the body copy below
   // is still English-only and tracked as follow-up content work
   const dict = useClientDictionary();
+  const phone = useWhatsAppPhone();
   return (
     <div className="w-full min-h-screen bg-[#FFF8ED] py-10 sm:py-16 font-poppins text-[#1E293B]">
       <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
@@ -491,20 +493,22 @@ export function PrivacyPageSection({ locale = "en" }: PrivacyPageSectionProps) {
               </div>
             </a>
 
-            <a
-              href="tel:+201036234030"
-              className="flex items-center gap-3 p-4 rounded-[8px] border border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#0E4A68] transition-colors group"
-            >
-              <div className="w-10 h-10 rounded-full bg-[#0E4A68]/10 text-[#0E4A68] flex items-center justify-center shrink-0 group-hover:bg-[#0E4A68] group-hover:text-white transition-colors">
-                <FiPhone size={18} />
-              </div>
-              <div>
-                <span className="text-xs text-[#64748B] block">Phone / WhatsApp</span>
-                <span className="text-sm font-semibold text-[#083952]">
-                  +201036234030
-                </span>
-              </div>
-            </a>
+            {phone && (
+              <a
+                href={`tel:+${phone}`}
+                className="flex items-center gap-3 p-4 rounded-[8px] border border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#0E4A68] transition-colors group"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#0E4A68]/10 text-[#0E4A68] flex items-center justify-center shrink-0 group-hover:bg-[#0E4A68] group-hover:text-white transition-colors">
+                  <FiPhone size={18} />
+                </div>
+                <div>
+                  <span className="text-xs text-[#64748B] block">Phone / WhatsApp</span>
+                  <span className="text-sm font-semibold text-[#083952]">
+                    +{phone}
+                  </span>
+                </div>
+              </a>
+            )}
           </div>
         </div>
       </div>

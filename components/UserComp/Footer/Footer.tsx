@@ -15,6 +15,7 @@ import {
 import { FaXTwitter } from "react-icons/fa6";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
+import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 
 interface FooterProps {
   currentLocale?: string;
@@ -47,6 +48,7 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
   const pathname = usePathname();
   const dict = useClientDictionary();
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
+  const phone = useWhatsAppPhone();
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -82,8 +84,10 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
   // destination, and an empty `href="#"` anchor is a link a crawler follows back
   // to the page it is already on.
   const contactItems: Array<{ label: string; href: string | null; isWhatsApp?: boolean }> = [
-    { label: "+201036234030", href: "tel:+201036234030" },
-    { label: t.contact.whatsAppChat, href: "#whatsapp", isWhatsApp: true },
+    ...(phone ? [{ label: `+${phone}`, href: `tel:+${phone}` }] : []),
+    ...(phone
+      ? [{ label: t.contact.whatsAppChat, href: "#whatsapp", isWhatsApp: true }]
+      : []),
     { label: "info@touristmarket-egypt.com", href: "mailto:info@touristmarket-egypt.com" },
     { label: t.contact.location, href: null },
   ];

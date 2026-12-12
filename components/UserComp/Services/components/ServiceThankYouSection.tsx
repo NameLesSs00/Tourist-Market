@@ -194,31 +194,33 @@ export function ServiceThankYouSection({ locale = "en" }: ServiceThankYouSection
           </div>
 
           {/* WhatsApp Support Notice */}
-          <div className="p-4 sm:p-5 rounded-[10px] bg-[#25D366]/10 border border-[#25D366]/30 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
-                <FaWhatsapp size={22} />
+          {whatsappPhone && (
+            <div className="p-4 sm:p-5 rounded-[10px] bg-[#25D366]/10 border border-[#25D366]/30 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
+                  <FaWhatsapp size={22} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-[15px] text-[#083952]">
+                    {t.assistanceTitle}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
+                    {t.assistanceText}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="font-bold text-[15px] text-[#083952]">
-                  {t.assistanceTitle}
-                </h4>
-                <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
-                  {t.assistanceText}
-                </p>
-              </div>
-            </div>
 
-            <a
-              href={buildWhatsAppUrl(whatsappPhone, whatsappText)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
-            >
-              <FaWhatsapp size={16} />
-              <span>{t.contactWhatsapp}</span>
-            </a>
-          </div>
+              <a
+                href={buildWhatsAppUrl(whatsappPhone, whatsappText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
+              >
+                <FaWhatsapp size={16} />
+                <span>{t.contactWhatsapp}</span>
+              </a>
+            </div>
+          )}
 
           {/* Action CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4 border-t border-[#E5E5E5]">

@@ -163,7 +163,6 @@ export function ContactInfoCard({
               required
               value={formData.phoneNumber}
               onChange={handlePhoneChange}
-              placeholder="+201234567890"
               className="w-full px-4 py-2.5 rounded-[5px] border border-[#888888]/60 text-sm text-[#0E4A68] bg-white placeholder:text-[#00000066] focus:outline-none focus:border-[#0E4A68] transition-colors"
             />
           </div>
