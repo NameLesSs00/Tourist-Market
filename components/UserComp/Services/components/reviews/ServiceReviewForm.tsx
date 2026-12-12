@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { FiStar, FiMessageSquare } from "react-icons/fi";
 import { sanitizePhoneNumber } from "@/shared/utils/phoneUtils";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { ReviewImageAttachment } from "@/components/UserComp/Shared/ReviewImageAttachment";
 
 interface ServiceReviewFormProps {
   alreadySubmitted: boolean;
@@ -15,6 +16,10 @@ interface ServiceReviewFormProps {
   userPhone: string;
   userReview: string;
   isSubmitting: boolean;
+  reviewImage: File | null;
+  onReviewImageChange: (file: File | null) => void;
+  imageUploadFailed: boolean;
+  onRetryImageUpload?: () => void;
   onRatingChange: (rate: number) => void;
   onNameChange: (val: string) => void;
   onEmailChange: (val: string) => void;
@@ -33,6 +38,10 @@ export function ServiceReviewForm({
   userPhone,
   userReview,
   isSubmitting,
+  reviewImage,
+  onReviewImageChange,
+  imageUploadFailed,
+  onRetryImageUpload,
   onRatingChange,
   onNameChange,
   onEmailChange,
@@ -67,6 +76,14 @@ export function ServiceReviewForm({
           <p>
             {t.alreadySubmittedMessage}
           </p>
+          <ReviewImageAttachment
+            file={reviewImage}
+            onFileChange={onReviewImageChange}
+            disabled
+            isUploading={isSubmitting}
+            uploadFailed={imageUploadFailed}
+            onRetryUpload={onRetryImageUpload}
+          />
           {onResetSubmitted && (
             <button
               type="button"
@@ -172,6 +189,15 @@ export function ServiceReviewForm({
               className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-xs sm:text-sm text-[#083952] focus:outline-none focus:border-[#DE7423] resize-none"
             />
           </div>
+
+            <ReviewImageAttachment
+              file={reviewImage}
+              onFileChange={onReviewImageChange}
+              disabled={alreadySubmitted}
+              isUploading={isSubmitting}
+              uploadFailed={imageUploadFailed}
+              onRetryUpload={onRetryImageUpload}
+            />
 
           <motion.button
             type="submit"

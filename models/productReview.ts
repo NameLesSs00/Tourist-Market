@@ -6,6 +6,7 @@ export interface ProductReviewItem {
   email: string;
   phone: string;
   comment: string;
+  imageUrl?: string | null;
   rate: number;
   productId: number;
   productName?: string;

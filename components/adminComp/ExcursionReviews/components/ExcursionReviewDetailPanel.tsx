@@ -15,6 +15,7 @@ import {
 } from "react-icons/fi";
 import { SlidePanel } from "@/components/adminComp/Shared/SlidePanel";
 import { ReviewReplyEditor } from "@/components/adminComp/Shared/ReviewReplyEditor";
+import { ReviewImagePreview } from "@/components/adminComp/Shared/ReviewImagePreview";
 import type { ExcursionReviewItem } from "@/models/excursionReview";
 
 interface ExcursionReviewDetailPanelProps {
@@ -137,15 +138,16 @@ export function ExcursionReviewDetailPanel({
         </div>
 
         {/* Customer Review Title & Comment */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 space-y-2">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 space-y-2 [overflow-wrap:anywhere]">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Customer Review</p>
           {review.title && (
-            <h4 className="text-sm font-semibold text-[#083952]">{review.title}</h4>
+            <h4 className="min-w-0 break-words text-sm font-semibold text-[#083952]">{review.title}</h4>
           )}
-          <blockquote className="text-sm leading-relaxed text-[#334155] italic whitespace-pre-wrap">
+          <blockquote className="min-w-0 break-words text-sm leading-relaxed text-[#334155] italic whitespace-pre-wrap [overflow-wrap:anywhere]">
             &ldquo;{review.comment}&rdquo;
           </blockquote>
         </div>
+        <ReviewImagePreview imageUrl={review.imageUrl} />
 
         {/* Customer Details */}
         <div className="rounded-xl border border-[#E2E8F0] p-4 space-y-2">

@@ -25,6 +25,9 @@ import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import type { ProductReviewItem } from "@/models/productReview";
 import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
+import { ReviewImageAttachment } from "@/components/UserComp/Shared/ReviewImageAttachment";
+import { ReviewImage } from "@/components/UserComp/Shared/ReviewImage";
+import { uploadProductReviewImage } from "@/clientApi/productReviewApi";
 
 export interface RatingDistributionItem {
   star: number;
@@ -39,6 +42,7 @@ export interface ReviewComment {
   content: string;
   rating: number;
   likes: number;
+  imageUrl?: string | null;
   ownerReply?: string | null;
   ownerReplyAt?: string | null;
 }
@@ -53,7 +57,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function ProductDetailsReviews({
   productId,
 }: ProductDetailsReviewsProps) {
-  const t = useClientDictionary().hotelDeliveriesPage.reviews;
+  const dict = useClientDictionary();
+  const t = dict.hotelDeliveriesPage.reviews;
   const numericId = useMemo(() => {
     if (!productId) return undefined;
     const direct = Number(productId);
@@ -71,8 +76,9 @@ export function ProductDetailsReviews({
   } = useClientProductReviewsQuery(numericId);
 
   const { mutate: markHelpful } = useMarkClientProductReviewHelpfulMutation();
-  const { mutate: submitReview, isPending: isSubmitting } =
-    useCreateClientProductReviewMutation();
+  const submitReviewMutation = useCreateClientProductReviewMutation();
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const isSubmitting = submitReviewMutation.isPending || isUploadingImage;
 
   const [likeOverrides, setLikeOverrides] = useState<Record<string, number>>({});
   const [userRating, setUserRating] = useState<number>(0);
@@ -80,6 +86,9 @@ export function ProductDetailsReviews({
   const [userEmail, setUserEmail] = useState<string>("");
   const [userPhone, setUserPhone] = useState<string>("");
   const [userReview, setUserReview] = useState<string>("");
+  const [reviewImage, setReviewImage] = useState<File | null>(null);
+  const [pendingImageReviewId, setPendingImageReviewId] = useState<number | null>(null);
+  const [imageUploadFailed, setImageUploadFailed] = useState(false);
   const [visibleCountMobile, setVisibleCountMobile] = useState<number>(3);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>(() => {
     const map: Record<string, boolean> = {};
@@ -110,6 +119,7 @@ export function ProductDetailsReviews({
               ? likeOverrides[idStr]
               : baseLikes,
           content: item.comment,
+          imageUrl: item.imageUrl,
           ownerReply: item.ownerReply,
           ownerReplyAt: item.ownerReplyAt,
         };
@@ -176,8 +186,35 @@ export function ProductDetailsReviews({
     });
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const uploadReviewImage = async (reviewId: number, file: File) => {
+    setIsUploadingImage(true);
+    try {
+      await uploadProductReviewImage(reviewId, file);
+      setPendingImageReviewId(null);
+      setImageUploadFailed(false);
+      setReviewImage(null);
+      toast.success(dict.reviewImage.reviewAndImageSubmitted);
+    } catch (error: unknown) {
+      setImageUploadFailed(true);
+      toast.error(
+        `${dict.reviewImage.uploadFailed} ${extractErrorMessage(error, "")}`.trim()
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const retryImageUpload = async () => {
+    if (!pendingImageReviewId || !reviewImage) return;
+    await uploadReviewImage(pendingImageReviewId, reviewImage);
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingImageReviewId) {
+      await retryImageUpload();
+      return;
+    }
     if (!numericId || alreadySubmitted) return;
 
     if (!userRating || userRating < 1) {
@@ -197,31 +234,40 @@ export function ProductDetailsReviews({
       return;
     }
 
-    submitReview(
-      {
+    try {
+      const response = await submitReviewMutation.mutateAsync({
         productId: numericId,
         name: userName.trim(),
         email: userEmail.trim(),
         phone: userPhone.trim() || "+20000000000",
         comment: userReview.trim(),
         rate: userRating,
-      },
-      {
-        onSuccess: () => {
-          markProductReviewSubmitted(numericId);
-          setAlreadySubmitted(true);
-          setUserRating(0);
-          setUserName("");
-          setUserEmail("");
-          setUserPhone("");
-          setUserReview("");
-          toast.success(t.thanksSubmitted);
-        },
-        onError: (err: unknown) => {
-          toast.error(extractErrorMessage(err, t.submitError));
-        },
+      });
+      markProductReviewSubmitted(numericId);
+      setAlreadySubmitted(true);
+      setUserRating(0);
+      setUserName("");
+      setUserEmail("");
+      setUserPhone("");
+      setUserReview("");
+
+      if (reviewImage) {
+        const reviewId = response.data?.id;
+        if (typeof reviewId !== "number") {
+          setImageUploadFailed(true);
+          toast.error(
+            dict.reviewImage.missingReviewId
+          );
+          return;
+        }
+        setPendingImageReviewId(reviewId);
+        await uploadReviewImage(reviewId, reviewImage);
+      } else {
+        toast.success(t.thanksSubmitted);
       }
-    );
+    } catch (error: unknown) {
+      toast.error(extractErrorMessage(error, t.submitError));
+    }
   };
 
   return (
@@ -392,6 +438,17 @@ export function ProductDetailsReviews({
                   />
                 </div>
 
+                <ReviewImageAttachment
+                  file={reviewImage}
+                  onFileChange={setReviewImage}
+                  disabled={alreadySubmitted && pendingImageReviewId !== null}
+                  isUploading={isUploadingImage}
+                  uploadFailed={imageUploadFailed}
+                  onRetryUpload={
+                    pendingImageReviewId ? retryImageUpload : undefined
+                  }
+                />
+
                 {/* Review text */}
                 <div>
                   <label className="block text-[12px] font-semibold text-[#083952] mb-1">
@@ -506,6 +563,11 @@ export function ProductDetailsReviews({
                     <p className="mt-3 text-[14px] sm:text-[15px] text-[#333333] leading-relaxed break-words">
                       {comment.content}
                     </p>
+
+                    <ReviewImage
+                      imageUrl={comment.imageUrl}
+                      alt={`Review by ${comment.author}`}
+                    />
 
                     <AdminReviewReply
                       reply={comment.ownerReply}

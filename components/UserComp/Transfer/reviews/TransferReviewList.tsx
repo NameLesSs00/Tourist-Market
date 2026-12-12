@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { FiStar, FiUser, FiMessageSquare } from "react-icons/fi";
 import type { TransferReviewItem } from "@/models/transferReview";
+import { ReviewImage } from "@/components/UserComp/Shared/ReviewImage";
 
 interface TransferReviewListProps {
   items: TransferReviewItem[];
@@ -99,6 +100,11 @@ export function TransferReviewList({ items, isLoading = false }: TransferReviewL
               <p className="text-xs sm:text-sm text-[#0E4A68]/90 leading-relaxed pt-1">
                 {rev.comment}
               </p>
+
+              <ReviewImage
+                imageUrl={rev.imageUrl}
+                alt={`Review by ${rev.fullName || "Verified Traveler"}`}
+              />
 
               {/* Verification Tag */}
               <div className="pt-2 border-t border-black/5 flex items-center justify-between text-[11px] text-emerald-700">

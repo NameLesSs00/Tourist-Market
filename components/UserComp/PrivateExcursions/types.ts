@@ -61,6 +61,7 @@ export interface ReviewComment {
   content: string;
   rating: number;
   likes: number;
+  imageUrl?: string | null;
   ownerReply?: string | null;
   ownerReplyAt?: string | null;
 }

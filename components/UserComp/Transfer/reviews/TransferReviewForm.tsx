@@ -4,7 +4,11 @@ import React, { useState } from "react";
 import { FiStar } from "react-icons/fi";
 import { toast } from "sonner";
 import { useCreateTransferReviewMutation } from "@/features/transferReviews";
+import { uploadTransferReviewImage } from "@/clientApi/transferReviewApi";
 import { isValidEmail, isValidPhoneNumber, sanitizePhoneNumber } from "@/shared/utils/phoneUtils";
+import { ReviewImageAttachment } from "@/components/UserComp/Shared/ReviewImageAttachment";
+import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { extractErrorMessage } from "@/shared/utils/errorUtils";
 
 export function TransferReviewForm() {
   const [rating, setRating] = useState<number>(5);
@@ -13,6 +17,11 @@ export function TransferReviewForm() {
   const [email, setEmail] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [comment, setComment] = useState<string>("");
+  const [reviewImage, setReviewImage] = useState<File | null>(null);
+  const [pendingImageReviewId, setPendingImageReviewId] = useState<string | null>(null);
+  const [imageUploadFailed, setImageUploadFailed] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const dict = useClientDictionary();
 
   const createReviewMutation = useCreateTransferReviewMutation({
     onSuccess: () => {
@@ -24,8 +33,36 @@ export function TransferReviewForm() {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const uploadReviewImage = async (reviewId: string, file: File) => {
+    setIsUploadingImage(true);
+    try {
+      await uploadTransferReviewImage(reviewId, file);
+      setPendingImageReviewId(null);
+      setImageUploadFailed(false);
+      setReviewImage(null);
+      toast.success(dict.reviewImage.reviewAndImageSubmitted);
+    } catch (error: unknown) {
+      setImageUploadFailed(true);
+      toast.error(
+        `${dict.reviewImage.uploadFailed} ${extractErrorMessage(error, "")}`.trim()
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const retryImageUpload = async () => {
+    if (!pendingImageReviewId || !reviewImage) return;
+    await uploadReviewImage(pendingImageReviewId, reviewImage);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingImageReviewId) {
+      await retryImageUpload();
+      return;
+    }
+    if (createReviewMutation.isPending) return;
 
     if (!rating || rating < 1) {
       toast.error("Please select a star rating (1 to 5 stars).");
@@ -52,13 +89,28 @@ export function TransferReviewForm() {
       return;
     }
 
-    createReviewMutation.mutate({
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: sanitizePhoneNumber(phone),
-      rate: rating,
-      comment: comment.trim(),
-    });
+    try {
+      const response = await createReviewMutation.mutateAsync({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: sanitizePhoneNumber(phone),
+        rate: rating,
+        comment: comment.trim(),
+      });
+
+      if (reviewImage) {
+        const reviewId = response.data?.id;
+        if (!reviewId) {
+          setImageUploadFailed(true);
+          toast.error(dict.reviewImage.missingReviewId);
+          return;
+        }
+        setPendingImageReviewId(reviewId);
+        await uploadReviewImage(reviewId, reviewImage);
+      }
+    } catch {
+      // The mutation hook reports create failures to the user.
+    }
   };
 
   return (
@@ -163,14 +215,24 @@ export function TransferReviewForm() {
           />
         </div>
 
+        <ReviewImageAttachment
+          file={reviewImage}
+          onFileChange={setReviewImage}
+          isUploading={isUploadingImage}
+          uploadFailed={imageUploadFailed}
+          onRetryUpload={
+            pendingImageReviewId ? retryImageUpload : undefined
+          }
+        />
+
         {/* Submit Button */}
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            disabled={createReviewMutation.isPending}
+            disabled={createReviewMutation.isPending || isUploadingImage}
             className="w-full sm:w-auto px-8 py-2.5 rounded-[6.29px] bg-[#0E4A68] hover:bg-[#0c405b] text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
           >
-            {createReviewMutation.isPending ? "Submitting Review..." : "Submit Review"}
+            {createReviewMutation.isPending || isUploadingImage ? "Submitting Review..." : "Submit Review"}
           </button>
         </div>
       </form>

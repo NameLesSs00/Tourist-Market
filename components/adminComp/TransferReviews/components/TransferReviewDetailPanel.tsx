@@ -15,6 +15,7 @@ import {
 } from "react-icons/fi";
 import { SlidePanel } from "@/components/adminComp/Shared/SlidePanel";
 import { ReviewReplyEditor } from "@/components/adminComp/Shared/ReviewReplyEditor";
+import { ReviewImagePreview } from "@/components/adminComp/Shared/ReviewImagePreview";
 import type { TransferReviewItem } from "@/models/transferReview";
 
 interface TransferReviewDetailPanelProps {
@@ -158,14 +159,15 @@ export function TransferReviewDetailPanel({
         </div>
 
         {/* Full Comment */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-xs">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-xs [overflow-wrap:anywhere]">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
             Customer Review
           </h4>
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#334155]">
+          <p className="mt-3 min-w-0 break-words whitespace-pre-wrap text-sm leading-relaxed text-[#334155] [overflow-wrap:anywhere]">
             &ldquo;{review.comment}&rdquo;
           </p>
         </div>
+        <ReviewImagePreview imageUrl={review.imageUrl} />
 
         {/* Customer Information */}
         <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-xs">

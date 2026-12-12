@@ -33,7 +33,7 @@ export function GroupExcursionsHomeSection({
   return (
     <section
       id="group-excursions"
-      className="relative w-full overflow-hidden bg-[rgb(255,248,238)] py-20 sm:py-24 lg:py-28"
+      className="relative w-full scroll-mt-20 overflow-hidden bg-[rgb(255,248,238)] py-14 sm:py-24 lg:py-28"
       aria-label="Group Excursions"
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10">
@@ -43,7 +43,7 @@ export function GroupExcursionsHomeSection({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="mb-12 text-center sm:mb-14"
+          className="mb-9 text-center sm:mb-14"
         >
           <h2
             className="font-poppins font-semibold text-[32px] sm:text-[36px] lg:text-[40px] text-center tracking-normal align-middle"
@@ -63,7 +63,7 @@ export function GroupExcursionsHomeSection({
             {[...Array(9)].map((_, i) => (
               <div
                 key={i}
-                className="w-[86%] shrink-0 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+                className="w-full shrink-0 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
               >
                 <div className="bg-white rounded-[12px] border-[0.5px] border-[#888888] overflow-hidden flex flex-col justify-between h-full min-h-[440px] sm:min-h-[490px] md:min-h-[440px] lg:min-h-[540px] animate-pulse">
                   <div className="w-full aspect-[16/10] lg:aspect-[390/248] bg-slate-200" />
@@ -162,7 +162,7 @@ export function GroupExcursionsHomeSection({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }}
-              className="mt-10 sm:mt-12 flex justify-center"
+              className="mt-8 flex justify-center sm:mt-12"
             >
               <motion.div
                 whileHover={{ scale: 1.04, y: -2 }}

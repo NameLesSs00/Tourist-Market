@@ -6,7 +6,6 @@ import "../globals.css";
 import { Header } from "@/components/UserComp/Header";
 import { Footer } from "@/components/UserComp/Footer";
 import { JsonLd } from "@/components/UserComp/Shared/JsonLd";
-import { WhatsAppFloatingButton } from "@/components/UserComp/Shared/WhatsAppFloatingButton";
 import { WhatsAppComposerModal } from "@/components/UserComp/Shared/WhatsAppComposerModal";
 import { BackToTopButton } from "@/components/UserComp/Shared/BackToTopButton";
 import { FloatingContactButton } from "@/components/UserComp/Shared/FloatingContactButton";
@@ -82,7 +81,6 @@ export default async function SiteLayout({
             <Footer />
             <BackToTopButton />
             <FloatingContactButton />
-            <WhatsAppFloatingButton />
             <WhatsAppComposerModal />
             <Toaster
               richColors

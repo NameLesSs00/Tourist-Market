@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { FiHelpCircle } from "react-icons/fi";
 import { Dictionary } from "@/shared/utils/getDictionary";
 
 interface FaqHeaderProps {
@@ -20,13 +21,17 @@ export function FaqHeader({ dict }: FaqHeaderProps) {
       transition={{ duration: 0.5, ease: "easeOut" }}
       className="flex flex-col items-center text-center"
     >
-      <div className="flex items-center justify-center gap-2 lg:gap-3">
+      <div className="flex flex-col items-center justify-center gap-1.5 lg:flex-row lg:gap-3">
+        <FiHelpCircle
+          aria-hidden="true"
+          className="h-6 w-6 text-[#003D5B] lg:hidden"
+        />
         <Image
           src="/homepage/Faq/Questions.svg"
           alt=""
           width={46}
           height={46}
-          className="h-[26px] w-auto lg:h-[46px] lg:w-[46px]"
+          className="hidden h-[46px] w-[46px] lg:block"
         />
         <h2 className="font-poppins text-[22px] font-semibold leading-[26px] text-[#003D5B] lg:text-[40px] lg:leading-[42px]">
           {faq.titlePrefix}{" "}

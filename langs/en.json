@@ -3,6 +3,20 @@
     "destinationName": "Hurghada",
     "detailTitlePattern": "{title} in Hurghada"
   },
+  "reviewImage": {
+    "label": "Attach an image (optional)",
+    "hint": "Choose an image to include with your review.",
+    "chooseImage": "Choose image",
+    "changeImage": "Change image",
+    "remove": "Remove image",
+    "invalidImage": "Please choose a valid image file.",
+    "uploading": "Uploading image...",
+    "uploadFailed": "Your review was saved, but its image could not be uploaded.",
+    "retryUpload": "Retry image upload",
+    "imageUploaded": "Review image uploaded.",
+    "reviewAndImageSubmitted": "Your review and image have been submitted.",
+    "missingReviewId": "Your review was saved, but the server did not return an ID needed to attach the image."
+  },
   "home": {
     "metadataTitle": "Discover Egypt Easily - Tours, Transfers & Services",
     "metadataDescription": "All you need in one place. Book excursions, airport transfers, car rental, hotel deliveries and VIP services in Hurghada."
@@ -1520,7 +1534,8 @@
     "ctaTransfer": "Check Transfer",
     "ctaServices": "Explore Service",
     "moreFilters": "More Filters",
-    "lessFilters": "Less Filters"
+    "lessFilters": "Less Filters",
+    "scrollForMore": "Scroll to explore"
   },
   "whatsappModal": {
     "title": "Chat on WhatsApp",

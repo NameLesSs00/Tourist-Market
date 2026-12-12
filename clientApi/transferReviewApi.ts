@@ -50,6 +50,17 @@ export async function createTransferReview(
   return data;
 }
 
+export async function uploadTransferReviewImage(
+  id: string,
+  file: File
+): Promise<void> {
+  const formData = new FormData();
+  formData.append("file", file);
+  await apiClient.post(`/transfer-reviews/${id}/upload-image`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+}
+
 export async function getAdminTransferReviews(
   params: TransferReviewQueryParams = {}
 ): Promise<PagedTransferReviewsResult> {

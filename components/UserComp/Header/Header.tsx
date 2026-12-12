@@ -108,8 +108,10 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
 
         {/* Right: Currency, Language Selectors & Mobile Hamburger Button */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
-          <CurrencySelector />
-          <LanguageSelector currentLocale={activeLocale} />
+          <div className="hidden items-center gap-1.5 sm:flex sm:gap-2.5">
+            <CurrencySelector />
+            <LanguageSelector currentLocale={activeLocale} />
+          </div>
           <HeaderCartButton locale={activeLocale} />
 
           {/* Mobile & Tablet Hamburger Menu Button (< 1150px) */}

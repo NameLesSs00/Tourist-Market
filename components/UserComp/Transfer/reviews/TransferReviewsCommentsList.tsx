@@ -6,6 +6,7 @@ import { FiStar, FiUser, FiMessageSquare, FiThumbsUp } from "react-icons/fi";
 import type { TransferReviewItem } from "@/models/transferReview";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
+import { ReviewImage } from "@/components/UserComp/Shared/ReviewImage";
 
 interface TransferReviewsCommentsListProps {
   items: TransferReviewItem[];
@@ -123,6 +124,11 @@ export function TransferReviewsCommentsList({
                 <p className="mt-3 text-[14px] sm:text-[15px] text-[#333333] leading-relaxed">
                   {comment.comment}
                 </p>
+
+                <ReviewImage
+                  imageUrl={comment.imageUrl}
+                  alt={`Review by ${comment.fullName || "Verified Traveler"}`}
+                />
 
                 <AdminReviewReply
                   reply={comment.ownerReply}

@@ -3,6 +3,20 @@
     "destinationName": "Hurghada",
     "detailTitlePattern": "{title} in Hurghada"
   },
+  "reviewImage": {
+    "label": "Bild hinzufügen (optional)",
+    "hint": "Wählen Sie ein Bild für Ihre Bewertung aus.",
+    "chooseImage": "Bild auswählen",
+    "changeImage": "Bild ändern",
+    "remove": "Bild entfernen",
+    "invalidImage": "Bitte wählen Sie eine gültige Bilddatei aus.",
+    "uploading": "Bild wird hochgeladen...",
+    "uploadFailed": "Ihre Bewertung wurde gespeichert, aber das Bild konnte nicht hochgeladen werden.",
+    "retryUpload": "Bild-Upload wiederholen",
+    "imageUploaded": "Das Bewertungsbild wurde hochgeladen.",
+    "reviewAndImageSubmitted": "Ihre Bewertung und das Bild wurden übermittelt.",
+    "missingReviewId": "Ihre Bewertung wurde gespeichert, aber der Server hat keine ID zum Anhängen des Bildes zurückgegeben."
+  },
   "home": {
     "metadataTitle": "Entdecke Ägypten einfach - Ausflüge & Services",
     "metadataDescription": "Alles an einem Ort. Buchen Sie Ausflüge, Transfers, Mietwagen, Hotel-Lieferungen und VIP-Services in Hurghada."
@@ -1520,7 +1534,8 @@
     "ctaTransfer": "Transfer prüfen",
     "ctaServices": "Service entdecken",
     "moreFilters": "Mehr Filter",
-    "lessFilters": "Weniger Filter"
+    "lessFilters": "Weniger Filter",
+    "scrollForMore": "Weiter entdecken"
   },
   "whatsappModal": {
     "title": "Auf WhatsApp chatten",

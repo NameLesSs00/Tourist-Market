@@ -2,9 +2,8 @@
 // Server-side resolution of an excursion detail URL, for both the group and the
 // private catalogue.
 //
-// Same contract as the service item loader: `generateMetadata` reads the entity the
-// URL points at, and the page wrapper raises a real 404 when nothing answers -
-// instead of the client component rendering its own "not found" card with HTTP 200.
+// `generateMetadata` reads the entity the URL points at, and the page wrapper raises
+// a real 404 only when the backend confirms the excursion does not exist.
 // A GUID segment is redirected onto the stored slug, so each excursion has exactly
 // one indexable URL.
 // ---------------------------------------------------------------------------
@@ -76,6 +75,19 @@ function excursionImages(entity: ExcursionEntity): string[] {
   return [...new Set([...singles, ...gallery])].filter(Boolean);
 }
 
+function isNotFoundResponse(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("response" in error)) {
+    return false;
+  }
+  const response = error.response;
+  return (
+    typeof response === "object" &&
+    response !== null &&
+    "status" in response &&
+    response.status === 404
+  );
+}
+
 async function fetchExcursion(
   kind: ExcursionKind,
   segment: string,
@@ -90,8 +102,9 @@ async function fetchExcursion(
     const excursion = (detail as { excursion: ExcursionEntity })?.excursion;
     if (!excursion?.id) return null;
     return { excursion, detail };
-  } catch {
-    return null;
+  } catch (error) {
+    if (isNotFoundResponse(error)) return null;
+    throw error;
   }
 }
 

@@ -83,7 +83,9 @@ function ViewAllFaqButton({ href, label }: { href: string; label: string }) {
 export function FaqSection({ locale = "en" }: FaqSectionProps) {
   const dict = useClientDictionary();
   const t = dict.faq;
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null | undefined>(
+    undefined
+  );
 
   // Fetch strictly 5 website questions for the homepage to minimize payload size
   const { items, isLoading, isError, refetch } = useClientFaqsQuery(
@@ -99,17 +101,26 @@ export function FaqSection({ locale = "en" }: FaqSectionProps) {
     [items]
   );
 
-  // The first question is the active one until the visitor picks another, and
-  // `activeItem` below derives that. Keeping it a derivation instead of a state
-  // write from an effect means the list renders once per data change.
+  // Undefined means the initial first-answer state; null means the visitor closed it.
   const activeItem = useMemo(() => {
-    if (!selectedId) return displayItems[0] ?? null;
+    if (selectedId === undefined) return displayItems[0] ?? null;
+    if (selectedId === null) return null;
     return (
       displayItems.find(
         (item) => (item.id || item.question) === selectedId
       ) ?? (displayItems[0] ?? null)
     );
   }, [displayItems, selectedId]);
+
+  const toggleQuestion = (questionId: string) => {
+    setSelectedId((previous) => {
+      const currentId =
+        previous === undefined
+          ? displayItems[0]?.id || displayItems[0]?.question
+          : previous;
+      return currentId === questionId ? null : questionId;
+    });
+  };
 
   return (
     <section className="relative w-full overflow-hidden bg-[#FFF2DF] font-poppins py-14 lg:py-20">
@@ -197,9 +208,7 @@ export function FaqSection({ locale = "en" }: FaqSectionProps) {
                         <FaqAccordionItem
                           item={item}
                           isOpen={isCurrentActive}
-                          onToggle={() =>
-                            setSelectedId(item.id || item.question)
-                          }
+                          onToggle={() => toggleQuestion(item.id || item.question)}
                           className={HOMEPAGE_STAGGER[index] ?? ""}
                           isDesktop
                         />
@@ -254,13 +263,7 @@ export function FaqSection({ locale = "en" }: FaqSectionProps) {
                       <FaqAccordionItem
                         item={item}
                         isOpen={isCurrentActive}
-                        onToggle={() => {
-                          setSelectedId((prev) =>
-                            prev === (item.id || item.question)
-                              ? null
-                              : item.id || item.question
-                          );
-                        }}
+                        onToggle={() => toggleQuestion(item.id || item.question)}
                         isDesktop={false}
                       />
                     </motion.div>

@@ -9,6 +9,7 @@ export interface ExcursionReviewItem {
   rating: number;
   title?: string;
   comment: string;
+  imageUrl?: string | null;
   helpfulCount: number;
   ownerReply?: string | null;
   ownerReplyAt?: string | null;

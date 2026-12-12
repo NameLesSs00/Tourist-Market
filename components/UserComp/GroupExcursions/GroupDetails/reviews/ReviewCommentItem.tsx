@@ -5,6 +5,7 @@ import { FiStar, FiThumbsUp, FiUser } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { ReviewComment } from "../../types";
 import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
+import { ReviewImage } from "@/components/UserComp/Shared/ReviewImage";
 
 interface ReviewCommentItemProps {
   comment: ReviewComment;
@@ -46,6 +47,8 @@ export function ReviewCommentItem({
       <p className="mt-2.5 sm:mt-3 text-xs sm:text-[14px] md:text-[15px] text-[#333333] leading-relaxed break-words">
         {comment.content}
       </p>
+
+      <ReviewImage imageUrl={comment.imageUrl} alt={`Review by ${comment.author}`} />
 
       <AdminReviewReply
         reply={comment.ownerReply}

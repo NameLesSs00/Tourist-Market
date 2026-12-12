@@ -259,6 +259,7 @@ export function mapPrivateExcursionFullDetail(
       content: sanitizeText(rev.comment),
       rating: rev.rating,
       likes: rev.helpfulCount,
+      imageUrl: rev.imageUrl,
       ownerReply: rev.ownerReply,
       ownerReplyAt: rev.ownerReplyAt,
     })),

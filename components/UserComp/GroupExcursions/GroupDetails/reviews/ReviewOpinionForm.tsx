@@ -4,9 +4,14 @@ import React, { useState } from "react";
 import { FiStar } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import {
+  uploadExcursionReviewImage,
+} from "@/clientApi/excursionReviewApi";
 import { useCreateExcursionReviewMutation } from "@/features/groupExcursions/useCreateExcursionReview";
 import { markReviewSubmitted } from "@/shared/utils/helpfulReviews";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { ReviewImageAttachment } from "@/components/UserComp/Shared/ReviewImageAttachment";
+import { extractErrorMessage } from "@/shared/utils/errorUtils";
 
 interface ReviewOpinionFormProps {
   excursionId: string;
@@ -28,15 +33,42 @@ export function ReviewOpinionForm({
   const [userEmail, setUserEmail] = useState<string>("");
   const [userTitle, setUserTitle] = useState<string>("");
   const [userReview, setUserReview] = useState<string>("");
+  const [reviewImage, setReviewImage] = useState<File | null>(null);
+  const [pendingImageReviewId, setPendingImageReviewId] = useState<string | null>(null);
+  const [imageUploadFailed, setImageUploadFailed] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const dict = useClientDictionary();
   const t = dict.groupExcursions.details.reviews;
 
-  const { mutate: submitReview, isPending: isSubmitting } =
-    useCreateExcursionReviewMutation();
+  const submitReviewMutation = useCreateExcursionReviewMutation();
+  const isSubmitting = submitReviewMutation.isPending || isUploadingImage;
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const uploadPendingImage = async () => {
+    if (!pendingImageReviewId || !reviewImage) return;
+    setIsUploadingImage(true);
+    try {
+      await uploadExcursionReviewImage(pendingImageReviewId, reviewImage);
+      setPendingImageReviewId(null);
+      setImageUploadFailed(false);
+      setReviewImage(null);
+      toast.success(dict.reviewImage.imageUploaded);
+    } catch (error: unknown) {
+      setImageUploadFailed(true);
+      toast.error(
+        `${dict.reviewImage.uploadFailed} ${extractErrorMessage(error, "")}`.trim()
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingImageReviewId) {
+      await uploadPendingImage();
+      return;
+    }
     if (!excursionId || alreadySubmitted) return;
 
     if (!userName.trim()) {
@@ -56,31 +88,60 @@ export function ReviewOpinionForm({
       return;
     }
 
-    submitReview(
-      {
+    try {
+      const response = await submitReviewMutation.mutateAsync({
         excursionId,
         customerName: userName.trim(),
         customerEmail: userEmail.trim(),
         rating: userRating || 5,
         title: userTitle.trim(),
         comment: userReview.trim(),
-      },
-      {
-        onSuccess: () => {
-          markReviewSubmitted(excursionId);
-          onSubmitted();
-          setUserRating(0);
-          setUserName("");
-          setUserEmail("");
-          setUserTitle("");
-          setUserReview("");
-          toast.success("Thanks! Your review has been submitted.");
-        },
-        onError: () => {
-          toast.error("We could not submit your review. Please try again.");
-        },
+      });
+      markReviewSubmitted(excursionId);
+      onSubmitted();
+      setUserRating(0);
+      setUserName("");
+      setUserEmail("");
+      setUserTitle("");
+      setUserReview("");
+
+      if (reviewImage) {
+        const reviewId = response.data?.id;
+        if (!reviewId) {
+          setImageUploadFailed(true);
+          toast.error(
+            dict.reviewImage.missingReviewId
+          );
+          return;
+        }
+        setPendingImageReviewId(reviewId);
+        await uploadPendingImageFor(reviewId, reviewImage);
+      } else {
+        toast.success("Thanks! Your review has been submitted.");
       }
-    );
+    } catch (error: unknown) {
+      toast.error(
+        extractErrorMessage(error, "We could not submit your review. Please try again.")
+      );
+    }
+  };
+
+  const uploadPendingImageFor = async (reviewId: string, file: File) => {
+    setIsUploadingImage(true);
+    try {
+      await uploadExcursionReviewImage(reviewId, file);
+      setPendingImageReviewId(null);
+      setImageUploadFailed(false);
+      setReviewImage(null);
+      toast.success(dict.reviewImage.reviewAndImageSubmitted);
+    } catch (error: unknown) {
+      setImageUploadFailed(true);
+      toast.error(
+        `${dict.reviewImage.uploadFailed} ${extractErrorMessage(error, "")}`.trim()
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
   return (
@@ -185,6 +246,17 @@ export function ReviewOpinionForm({
               className="w-full px-3.5 sm:px-4 py-2 rounded-lg border border-[#BBBBBB] text-base sm:text-[14px] text-[#083952] focus:outline-none focus:border-[#DE7423] resize-none disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
+
+            <ReviewImageAttachment
+              file={reviewImage}
+              onFileChange={setReviewImage}
+              disabled={alreadySubmitted}
+              isUploading={isUploadingImage}
+              uploadFailed={imageUploadFailed}
+              onRetryUpload={
+                pendingImageReviewId ? uploadPendingImage : undefined
+              }
+            />
 
           {/* Submit button */}
           {alreadySubmitted ? (

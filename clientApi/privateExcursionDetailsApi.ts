@@ -1,4 +1,5 @@
 import apiClient from "./apiConfig";
+import { getClientPrivateExcursions } from "./privateExcursionApi";
 import type { PrivateExcursionDetail } from "@/models/privateExcursion";
 import type {
   PrivateAttractionItem,
@@ -23,6 +24,30 @@ export type {
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EXCURSION_LOOKUP_PAGE_SIZE = 5;
+const MAX_EXCURSION_LOOKUP_PAGES = 50;
+
+async function findPrivateExcursionId(
+  slug: string,
+  lang: string
+): Promise<string | null> {
+  for (let page = 1; page <= MAX_EXCURSION_LOOKUP_PAGES; page += 1) {
+    const result = await getClientPrivateExcursions({
+      lang,
+      currency: "USD",
+      page,
+      pageSize: EXCURSION_LOOKUP_PAGE_SIZE,
+    });
+    const match = result.items.find(
+      (item) =>
+        item.slug?.toLowerCase() === slug.toLowerCase() ||
+        item.id === slug
+    );
+    if (match?.id) return match.id;
+    if (!result.hasNextPage || result.items.length === 0) return null;
+  }
+  return null;
+}
 
 export async function resolvePrivateExcursionId(
   idOrSlug: string,
@@ -34,39 +59,15 @@ export async function resolvePrivateExcursionId(
     return cleanSlug;
   }
 
-  try {
-    const { data } = await apiClient.get("/private-excursions", {
-      params: { lang, pageSize: 100 },
-    });
-    const payload = unwrap<{ items?: Array<{ id: string; slug: string }> }>(data);
-    const items = payload?.items || (Array.isArray(payload) ? payload : []);
-    const match = items.find(
-      (item) =>
-        item.slug === cleanSlug ||
-        item.slug?.toLowerCase() === cleanSlug.toLowerCase() ||
-        item.id === cleanSlug
-    );
-    if (match?.id) return match.id;
+  const localizedMatch = await findPrivateExcursionId(cleanSlug, lang);
+  if (localizedMatch) return localizedMatch;
 
-    if (lang !== "en") {
-      const { data: enData } = await apiClient.get("/private-excursions", {
-        params: { lang: "en", pageSize: 100 },
-      });
-      const enPayload = unwrap<{ items?: Array<{ id: string; slug: string }> }>(enData);
-      const enItems = enPayload?.items || (Array.isArray(enPayload) ? enPayload : []);
-      const enMatch = enItems.find(
-        (item) =>
-          item.slug === cleanSlug ||
-          item.slug?.toLowerCase() === cleanSlug.toLowerCase() ||
-          item.id === cleanSlug
-      );
-      if (enMatch?.id) return enMatch.id;
-    }
-
-    return cleanSlug;
-  } catch {
-    return cleanSlug;
+  if (lang !== "en") {
+    const englishMatch = await findPrivateExcursionId(cleanSlug, "en");
+    if (englishMatch) return englishMatch;
   }
+
+  return cleanSlug;
 }
 
 export async function getPrivateExcursionFullDetails(

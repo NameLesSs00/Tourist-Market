@@ -95,7 +95,10 @@ export function GroupDetailsGallery({
           </div>
 
           {/* Bottom Navigation Controls Overlay */}
-          <div className="absolute bottom-3 sm:bottom-4 inset-x-0 z-10 flex items-center justify-between px-3 sm:px-6 pointer-events-none">
+          <div
+            className="absolute bottom-3 sm:bottom-4 inset-x-0 z-10 flex items-center justify-between px-3 sm:px-6 pointer-events-none"
+            onClick={(event) => event.stopPropagation()}
+          >
             {/* Left Button */}
             <motion.button
               type="button"

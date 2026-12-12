@@ -74,7 +74,7 @@ export function GroupExcursionsCarousel({
   };
 
   return (
-    <div className="relative mx-10 sm:mx-14 lg:mx-16">
+    <div className="relative mx-0 sm:mx-14 lg:mx-16">
       <div
         ref={viewportRef}
         role="region"
@@ -129,7 +129,7 @@ export function GroupExcursionsCarousel({
           {excursions.map((excursion) => (
             <div
               key={excursion.id}
-              className="w-[86%] shrink-0 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+              className="w-full shrink-0 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
             >
               <GroupExcursionCard
                 excursion={excursion}
@@ -142,26 +142,48 @@ export function GroupExcursionsCarousel({
         </motion.div>
       </div>
 
-      <motion.button
-          type="button"
-          onClick={() => move(-1)}
-          aria-label="Previous excursions"
-          whileHover={{ scale: 1.04, x: -2 }}
-          whileTap={{ scale: 0.96 }}
-          className="absolute -left-10 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#0E4A68]/25 bg-white text-[#0E4A68] shadow-lg transition-colors hover:border-[#0E4A68] hover:bg-[#0E4A68] hover:text-white focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/25 sm:-left-14 sm:h-11 sm:w-11 lg:h-12 lg:w-12"
-        >
-          <FaChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
-      </motion.button>
-      <motion.button
-          type="button"
-          onClick={() => move(1)}
-          aria-label="Next excursions"
-          whileHover={{ scale: 1.04, x: 2 }}
-          whileTap={{ scale: 0.96 }}
-          className="absolute -right-10 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#0E4A68] text-white shadow-lg transition-colors hover:bg-[#083952] focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/35 sm:-right-14 sm:h-11 sm:w-11 lg:h-12 lg:w-12"
-        >
-          <FaChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
-      </motion.button>
+      {excursions.length > 1 && (
+        <>
+          <div className="mt-4 flex justify-center gap-3 sm:hidden">
+            <button
+              type="button"
+              onClick={() => move(-1)}
+              aria-label="Previous excursions"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0E4A68]/25 bg-white text-[#0E4A68] shadow-sm transition-colors hover:bg-[#0E4A68] hover:text-white focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/25"
+            >
+              <FaChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => move(1)}
+              aria-label="Next excursions"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0E4A68] text-white shadow-sm transition-colors hover:bg-[#083952] focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/35"
+            >
+              <FaChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <motion.button
+            type="button"
+            onClick={() => move(-1)}
+            aria-label="Previous excursions"
+            whileHover={{ scale: 1.04, x: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className="absolute -left-10 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#0E4A68]/25 bg-white text-[#0E4A68] shadow-lg transition-colors hover:border-[#0E4A68] hover:bg-[#0E4A68] hover:text-white focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/25 sm:flex sm:-left-14 sm:h-11 sm:w-11 lg:h-12 lg:w-12"
+          >
+            <FaChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
+          </motion.button>
+          <motion.button
+            type="button"
+            onClick={() => move(1)}
+            aria-label="Next excursions"
+            whileHover={{ scale: 1.04, x: 2 }}
+            whileTap={{ scale: 0.96 }}
+            className="absolute -right-10 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#0E4A68] text-white shadow-lg transition-colors hover:bg-[#083952] focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/35 sm:flex sm:-right-14 sm:h-11 sm:w-11 lg:h-12 lg:w-12"
+          >
+            <FaChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </motion.button>
+        </>
+      )}
     </div>
   );
 }

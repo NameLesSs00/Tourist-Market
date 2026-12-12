@@ -22,7 +22,9 @@ export function FaqCatalogSection({
   showSearch = true,
 }: FaqCatalogSectionProps) {
   const dict = getDictionary(locale);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null | undefined>(
+    undefined
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
@@ -50,17 +52,26 @@ export function FaqCatalogSection({
     );
   }, [items, searchQuery]);
 
-  // The first question of the current list is the active one until the visitor
-  // picks another: `activeItem` below derives that, so nothing has to be pushed
-  // into state from an effect (which would render this tree twice per keystroke).
+  // Undefined means the initial first-answer state; null means the visitor closed it.
   const activeItem = useMemo(() => {
-    if (!selectedId) return filteredItems[0] ?? null;
+    if (selectedId === undefined) return filteredItems[0] ?? null;
+    if (selectedId === null) return null;
     return (
       filteredItems.find(
         (item) => (item.id || item.question) === selectedId
       ) ?? (filteredItems[0] ?? null)
     );
   }, [filteredItems, selectedId]);
+
+  const toggleQuestion = (questionId: string) => {
+    setSelectedId((previous) => {
+      const currentId =
+        previous === undefined
+          ? filteredItems[0]?.id || filteredItems[0]?.question
+          : previous;
+      return currentId === questionId ? null : questionId;
+    });
+  };
 
   // Handle native scroll and update dynamic crescent contour
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -259,9 +270,7 @@ export function FaqCatalogSection({
                         <FaqAccordionItem
                           item={item}
                           isOpen={isCurrentActive}
-                          onToggle={() =>
-                            setSelectedId(item.id || item.question)
-                          }
+                          onToggle={() => toggleQuestion(item.id || item.question)}
                           isDesktop
                         />
                       </div>
@@ -289,13 +298,7 @@ export function FaqCatalogSection({
                       key={item.id || item.question || index}
                       item={item}
                       isOpen={isCurrentActive}
-                      onToggle={() => {
-                        setSelectedId((prev) =>
-                          prev === (item.id || item.question)
-                            ? null
-                            : item.id || item.question
-                        );
-                      }}
+                      onToggle={() => toggleQuestion(item.id || item.question)}
                       isDesktop={false}
                     />
                   );

@@ -15,6 +15,7 @@ import {
 } from "react-icons/fi";
 import { SlidePanel } from "@/components/adminComp/Shared/SlidePanel";
 import { ReviewReplyEditor } from "@/components/adminComp/Shared/ReviewReplyEditor";
+import { ReviewImagePreview } from "@/components/adminComp/Shared/ReviewImagePreview";
 import type { ProductReviewItem } from "@/models/productReview";
 
 interface ProductReviewDetailPanelProps {
@@ -154,14 +155,15 @@ export function ProductReviewDetailPanel({
         </div>
 
         {/* Customer Review Comment */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 [overflow-wrap:anywhere]">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
             Customer Comment
           </p>
-          <blockquote className="mt-2 text-sm leading-relaxed text-[#334155] italic whitespace-pre-wrap">
+          <blockquote className="mt-2 min-w-0 break-words text-sm leading-relaxed text-[#334155] italic whitespace-pre-wrap [overflow-wrap:anywhere]">
             &ldquo;{review.comment}&rdquo;
           </blockquote>
         </div>
+        <ReviewImagePreview imageUrl={review.imageUrl} />
 
         {/* Customer Contact Details */}
         <div className="rounded-xl border border-[#E2E8F0] p-4 space-y-2">

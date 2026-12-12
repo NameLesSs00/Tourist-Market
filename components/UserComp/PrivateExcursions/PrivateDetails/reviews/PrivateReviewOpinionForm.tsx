@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { FiStar } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { ReviewImageAttachment } from "@/components/UserComp/Shared/ReviewImageAttachment";
 
 interface PrivateReviewOpinionFormProps {
   userRating: number;
@@ -18,6 +19,10 @@ interface PrivateReviewOpinionFormProps {
   setUserReview: (val: string) => void;
   alreadySubmitted: boolean;
   isSubmitting: boolean;
+  reviewImage: File | null;
+  onReviewImageChange: (file: File | null) => void;
+  imageUploadFailed: boolean;
+  onRetryImageUpload?: () => void;
   onSubmit: (e: React.FormEvent) => void;
   locale?: string;
 }
@@ -35,6 +40,10 @@ export function PrivateReviewOpinionForm({
   setUserReview,
   alreadySubmitted,
   isSubmitting,
+  reviewImage,
+  onReviewImageChange,
+  imageUploadFailed,
+  onRetryImageUpload,
   onSubmit,
   locale = "en",
 }: PrivateReviewOpinionFormProps) {
@@ -85,6 +94,15 @@ export function PrivateReviewOpinionForm({
               ))}
             </div>
           </div>
+
+          <ReviewImageAttachment
+            file={reviewImage}
+            onFileChange={onReviewImageChange}
+            disabled={alreadySubmitted}
+            isUploading={isSubmitting}
+            uploadFailed={imageUploadFailed}
+            onRetryUpload={onRetryImageUpload}
+          />
 
           {/* Name */}
           <div>

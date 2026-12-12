@@ -5,8 +5,11 @@ import { motion } from "framer-motion";
 import { FiStar } from "react-icons/fi";
 import { toast } from "sonner";
 import { useCreateTransferReviewMutation } from "@/features/transferReviews";
+import { uploadTransferReviewImage } from "@/clientApi/transferReviewApi";
 import { isValidEmail, isValidPhoneNumber, sanitizePhoneNumber } from "@/shared/utils/phoneUtils";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { ReviewImageAttachment } from "@/components/UserComp/Shared/ReviewImageAttachment";
+import { extractErrorMessage } from "@/shared/utils/errorUtils";
 
 interface TransferReviewsShareOpinionProps {
   locale?: string;
@@ -21,6 +24,10 @@ export function TransferReviewsShareOpinion({ locale = "en" }: TransferReviewsSh
   const [userEmail, setUserEmail] = useState<string>("");
   const [userPhone, setUserPhone] = useState<string>("");
   const [userReview, setUserReview] = useState<string>("");
+  const [reviewImage, setReviewImage] = useState<File | null>(null);
+  const [pendingImageReviewId, setPendingImageReviewId] = useState<string | null>(null);
+  const [imageUploadFailed, setImageUploadFailed] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [alreadySubmitted, setAlreadySubmitted] = useState<boolean>(false);
 
   const createReviewMutation = useCreateTransferReviewMutation({
@@ -34,8 +41,36 @@ export function TransferReviewsShareOpinion({ locale = "en" }: TransferReviewsSh
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const uploadReviewImage = async (reviewId: string, file: File) => {
+    setIsUploadingImage(true);
+    try {
+      await uploadTransferReviewImage(reviewId, file);
+      setPendingImageReviewId(null);
+      setImageUploadFailed(false);
+      setReviewImage(null);
+      toast.success(dict.reviewImage.reviewAndImageSubmitted);
+    } catch (error: unknown) {
+      setImageUploadFailed(true);
+      toast.error(
+        `${dict.reviewImage.uploadFailed} ${extractErrorMessage(error, "")}`.trim()
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const retryImageUpload = async () => {
+    if (!pendingImageReviewId || !reviewImage) return;
+    await uploadReviewImage(pendingImageReviewId, reviewImage);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingImageReviewId) {
+      await retryImageUpload();
+      return;
+    }
+    if (alreadySubmitted || createReviewMutation.isPending) return;
 
     if (!userRating || userRating < 1) {
       toast.error(dict.transfer.reviews.yourRating);
@@ -58,13 +93,32 @@ export function TransferReviewsShareOpinion({ locale = "en" }: TransferReviewsSh
       return;
     }
 
-    createReviewMutation.mutate({
-      fullName: userName.trim(),
-      email: userEmail.trim(),
-      phone: sanitizePhoneNumber(userPhone),
-      rate: userRating,
-      comment: userReview.trim(),
-    });
+    try {
+      const response = await createReviewMutation.mutateAsync({
+        fullName: userName.trim(),
+        email: userEmail.trim(),
+        phone: sanitizePhoneNumber(userPhone),
+        rate: userRating,
+        comment: userReview.trim(),
+      });
+
+      if (reviewImage) {
+        const reviewId = response.data?.id;
+        if (!reviewId) {
+          setImageUploadFailed(true);
+          toast.error(
+            dict.reviewImage.missingReviewId
+          );
+          return;
+        }
+        setPendingImageReviewId(reviewId);
+        await uploadReviewImage(reviewId, reviewImage);
+      } else {
+        toast.success("Your review has been submitted.");
+      }
+    } catch {
+      // The mutation hook reports create failures to the user.
+    }
   };
 
   return (
@@ -85,6 +139,16 @@ export function TransferReviewsShareOpinion({ locale = "en" }: TransferReviewsSh
             <p>
               {t.alreadySubmitted}
             </p>
+            <ReviewImageAttachment
+              file={reviewImage}
+              onFileChange={setReviewImage}
+              disabled
+              isUploading={isUploadingImage}
+              uploadFailed={imageUploadFailed}
+              onRetryUpload={
+                pendingImageReviewId ? retryImageUpload : undefined
+              }
+            />
             <button
               type="button"
               onClick={() => setAlreadySubmitted(false)}
@@ -178,15 +242,25 @@ export function TransferReviewsShareOpinion({ locale = "en" }: TransferReviewsSh
             />
           </div>
 
+          <ReviewImageAttachment
+            file={reviewImage}
+            onFileChange={setReviewImage}
+            isUploading={isUploadingImage}
+            uploadFailed={imageUploadFailed}
+            onRetryUpload={
+              pendingImageReviewId ? retryImageUpload : undefined
+            }
+          />
+
           {/* Submit button */}
           <motion.button
             type="submit"
-            whileHover={{ scale: createReviewMutation.isPending ? 1 : 1.02 }}
-            whileTap={{ scale: createReviewMutation.isPending ? 1 : 0.98 }}
-            disabled={createReviewMutation.isPending}
+            whileHover={{ scale: createReviewMutation.isPending || isUploadingImage ? 1 : 1.02 }}
+            whileTap={{ scale: createReviewMutation.isPending || isUploadingImage ? 1 : 0.98 }}
+            disabled={createReviewMutation.isPending || isUploadingImage}
             className="w-full py-3 px-4 rounded-lg bg-[#0E4A68] text-white font-bold text-[15px] hover:bg-[#0c405b] transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {createReviewMutation.isPending ? t.submitting : t.submit}
+            {createReviewMutation.isPending || isUploadingImage ? t.submitting : t.submit}
           </motion.button>
         </form>
         )}

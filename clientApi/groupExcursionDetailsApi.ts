@@ -1,5 +1,6 @@
 import apiClient from "./apiConfig";
 import { getExcursionAvailability } from "./excursionAvailabilityApi";
+import { getGroupExcursions } from "./groupExcursionApi";
 import type { GroupExcursionDetailItem } from "@/models/groupExcursion";
 import type { ExcursionDetailsDto } from "@/models/excursionDetails";
 import type { ExcursionAvailabilityDay } from "@/models/excursionAvailability";
@@ -118,6 +119,25 @@ async function fetchAvailabilityDays(
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+async function findGroupExcursionId(
+  slug: string,
+  lang: string
+): Promise<string | null> {
+  const result = await getGroupExcursions({
+    lang,
+    currency: "USD",
+    page: 1,
+    pageSize: 10,
+    search: slug,
+  });
+  const match = result.items.find(
+    (item) =>
+      item.slug?.toLowerCase() === slug.toLowerCase() ||
+      item.id === slug
+  );
+  return match?.id ?? null;
+}
+
 export async function resolveGroupExcursionId(
   idOrSlug: string,
   lang: string = "en"
@@ -127,40 +147,16 @@ export async function resolveGroupExcursionId(
   if (UUID_REGEX.test(cleanSlug)) {
     return cleanSlug;
   }
-  try {
-    const { data } = await apiClient.get("/admin/excursions/group", {
-      params: { lang, currency: "USD", page: 1, pageSize: 100 },
-    });
-    const payload = unwrap<{ items?: Array<{ id: string; slug: string }> }>(data);
-    const items = payload?.items || (Array.isArray(payload) ? payload : []);
-    const match = items.find(
-      (item) =>
-        item.slug === cleanSlug ||
-        item.slug?.toLowerCase() === cleanSlug.toLowerCase() ||
-        item.id === cleanSlug
-    );
-    if (match?.id) return match.id;
+  const localizedMatch = await findGroupExcursionId(cleanSlug, lang);
+  if (localizedMatch) return localizedMatch;
 
-    // Fallback to English list if slug was generated in 'en' while browsing another locale
-    if (lang !== "en") {
-      const { data: enData } = await apiClient.get("/admin/excursions/group", {
-        params: { lang: "en", currency: "USD", page: 1, pageSize: 100 },
-      });
-      const enPayload = unwrap<{ items?: Array<{ id: string; slug: string }> }>(enData);
-      const enItems = enPayload?.items || (Array.isArray(enPayload) ? enPayload : []);
-      const enMatch = enItems.find(
-        (item) =>
-          item.slug === cleanSlug ||
-          item.slug?.toLowerCase() === cleanSlug.toLowerCase() ||
-          item.id === cleanSlug
-      );
-      if (enMatch?.id) return enMatch.id;
-    }
-
-    return cleanSlug;
-  } catch {
-    return cleanSlug;
+  // Slugs may be generated from English even when the visitor uses another locale.
+  if (lang !== "en") {
+    const englishMatch = await findGroupExcursionId(cleanSlug, "en");
+    if (englishMatch) return englishMatch;
   }
+
+  return cleanSlug;
 }
 
 /**

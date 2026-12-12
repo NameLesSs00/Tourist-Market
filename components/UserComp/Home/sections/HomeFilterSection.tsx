@@ -120,6 +120,26 @@ export function HomeFilterSection({ locale = "en" }: HomeFilterSectionProps) {
             </button>
           </div>
         </motion.div>
+        <a
+          href="#group-excursions"
+          onClick={(event) => {
+            const target = document.getElementById("group-excursions");
+            if (!target) return;
+
+            event.preventDefault();
+            const prefersReducedMotion = window.matchMedia(
+              "(prefers-reduced-motion: reduce)"
+            ).matches;
+            target.scrollIntoView({
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+              block: "start",
+            });
+          }}
+          className="mx-auto mt-3 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-[#0E4A68]/80 transition-colors hover:text-[#0E4A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D48C28] sm:hidden"
+        >
+          <span>{hf.scrollForMore}</span>
+          <FiChevronDown aria-hidden="true" className="h-4 w-4" />
+        </a>
       </div>
     </section>
   );

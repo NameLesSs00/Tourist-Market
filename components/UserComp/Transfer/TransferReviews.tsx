@@ -72,13 +72,13 @@ export function TransferReviews({ locale = "en" }: TransferReviewsProps) {
   return (
     <section className="w-full font-poppins pt-6 pb-12 sm:pb-16 md:pb-20 lg:pb-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* LEFT COLUMN: Rating Overview Card + Share Opinion Card (Total height ~774px on desktop) */}
+        {/* LEFT COLUMN: Rating Overview Card + Share Opinion Card (minimum height ~774px on desktop) */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.1 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
-          className="lg:col-span-5 flex flex-col gap-6 lg:h-[774px] justify-between"
+          className="lg:col-span-5 flex flex-col gap-6 lg:min-h-[774px] justify-between"
         >
           <TransferReviewsRatingOverview items={items} totalCount={totalCount} locale={locale} />
           <TransferReviewsShareOpinion locale={locale} />

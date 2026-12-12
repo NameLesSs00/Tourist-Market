@@ -6,6 +6,7 @@ import { FiStar, FiThumbsUp, FiUser } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import type { ServiceReviewItem } from "@/models/serviceReview";
 import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
+import { ReviewImage } from "@/components/UserComp/Shared/ReviewImage";
 
 interface ServiceReviewListProps {
   items: ServiceReviewItem[];
@@ -130,6 +131,11 @@ export function ServiceReviewList({
                 <p className="mt-3 text-xs sm:text-[14px] text-[#333333] leading-relaxed">
                   {review.comment}
                 </p>
+
+                <ReviewImage
+                  imageUrl={review.imageUrl}
+                  alt={`Review by ${review.fullName || t.customerDefaultName}`}
+                />
 
                 <AdminReviewReply
                   reply={review.ownerReply}

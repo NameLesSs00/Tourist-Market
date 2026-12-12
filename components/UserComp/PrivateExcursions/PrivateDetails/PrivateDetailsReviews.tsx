@@ -5,6 +5,7 @@ import { FiMessageSquare } from "react-icons/fi";
 import { PrivateExcursionDetail, RatingDistribution, ReviewComment } from "../types";
 import { useMarkPrivateReviewHelpfulMutation } from "@/features/privateExcursions/useMarkPrivateReviewHelpful";
 import { useCreatePrivateExcursionReviewMutation } from "@/features/privateExcursions/useCreatePrivateExcursionReview";
+import { uploadExcursionReviewImage } from "@/clientApi/excursionReviewApi";
 import {
   readHelpfulReviewIds,
   markReviewHelpfulInCookie,
@@ -16,6 +17,7 @@ import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext"
 import { PrivateReviewRatingOverview } from "./reviews/PrivateReviewRatingOverview";
 import { PrivateReviewOpinionForm } from "./reviews/PrivateReviewOpinionForm";
 import { PrivateReviewCommentItem } from "./reviews/PrivateReviewCommentItem";
+import { extractErrorMessage } from "@/shared/utils/errorUtils";
 
 export interface PrivateDetailsReviewsProps {
   detail?: PrivateExcursionDetail;
@@ -58,13 +60,17 @@ export function PrivateDetailsReviews({
   const [userEmail, setUserEmail] = useState<string>("");
   const [userTitle, setUserTitle] = useState<string>("");
   const [userReview, setUserReview] = useState<string>("");
+  const [reviewImage, setReviewImage] = useState<File | null>(null);
+  const [pendingImageReviewId, setPendingImageReviewId] = useState<string | null>(null);
+  const [imageUploadFailed, setImageUploadFailed] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [visibleCountMobile, setVisibleCountMobile] = useState<number>(3);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
   const [alreadySubmitted, setAlreadySubmitted] = useState<boolean>(false);
 
   const { mutate: markHelpful } = useMarkPrivateReviewHelpfulMutation();
-  const { mutate: submitReview, isPending: isSubmitting } =
-    useCreatePrivateExcursionReviewMutation();
+  const submitReviewMutation = useCreatePrivateExcursionReviewMutation();
+  const isSubmitting = submitReviewMutation.isPending || isUploadingImage;
 
   const excursionId = detail?.id ?? "";
 
@@ -103,8 +109,35 @@ export function PrivateDetailsReviews({
     });
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const uploadPendingImage = async () => {
+    if (!pendingImageReviewId || !reviewImage) return;
+    await uploadReviewImage(pendingImageReviewId, reviewImage);
+  };
+
+  const uploadReviewImage = async (reviewId: string, file: File) => {
+    setIsUploadingImage(true);
+    try {
+      await uploadExcursionReviewImage(reviewId, file);
+      setPendingImageReviewId(null);
+      setImageUploadFailed(false);
+      setReviewImage(null);
+      toast.success(dict.reviewImage.imageUploaded);
+    } catch (error: unknown) {
+      setImageUploadFailed(true);
+      toast.error(
+        `${dict.reviewImage.uploadFailed} ${extractErrorMessage(error, "")}`.trim()
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingImageReviewId) {
+      await uploadPendingImage();
+      return;
+    }
     if (!excursionId) {
       toast.error(t.toastMissingId || "Cannot submit review: missing excursion ID.");
       return;
@@ -130,41 +163,54 @@ export function PrivateDetailsReviews({
       return;
     }
 
-    submitReview(
-      {
+    try {
+      const response = await submitReviewMutation.mutateAsync({
         excursionId,
         customerName: userName.trim(),
         customerEmail: userEmail.trim(),
         rating: userRating,
         comment: userReview.trim(),
         title: userTitle.trim() || undefined,
-      },
-      {
-        onSuccess: (res) => {
-          toast.success(t.toastSuccess || "Thank you! Your review has been submitted.");
-          markReviewSubmitted(excursionId);
-          setAlreadySubmitted(true);
-          const reviewItem = res?.data;
-          const createdComment: ReviewComment = {
-            id: reviewItem?.id || String(Date.now()),
-            author: reviewItem?.customerName || userName.trim(),
-            rating: reviewItem?.rating || userRating,
-            date: t.justNow || "Just now",
-            content: reviewItem?.comment || userReview.trim(),
-            likes: reviewItem?.helpfulCount ?? 0,
-          };
-          setCommentsList((prev) => [createdComment, ...prev]);
-          setUserRating(0);
-          setUserName("");
-          setUserEmail("");
-          setUserTitle("");
-          setUserReview("");
-        },
-        onError: (err) => {
-          toast.error(err instanceof Error ? err.message : (t.toastFailed || "Failed to submit review."));
-        },
+      });
+      markReviewSubmitted(excursionId);
+      setAlreadySubmitted(true);
+      const reviewItem = response?.data;
+      const createdComment: ReviewComment = {
+        id: reviewItem?.id || String(Date.now()),
+        author: reviewItem?.customerName || userName.trim(),
+        rating: reviewItem?.rating || userRating,
+        date: t.justNow || "Just now",
+        content: reviewItem?.comment || userReview.trim(),
+        likes: reviewItem?.helpfulCount ?? 0,
+      };
+      setCommentsList((prev) => [createdComment, ...prev]);
+      setUserRating(0);
+      setUserName("");
+      setUserEmail("");
+      setUserTitle("");
+      setUserReview("");
+
+      if (reviewImage) {
+        if (!reviewItem?.id) {
+          setImageUploadFailed(true);
+          toast.error(
+            dict.reviewImage.missingReviewId
+          );
+          return;
+        }
+        setPendingImageReviewId(reviewItem.id);
+        await uploadReviewImage(reviewItem.id, reviewImage);
+      } else {
+        toast.success(t.toastSuccess || "Thank you! Your review has been submitted.");
       }
-    );
+    } catch (error: unknown) {
+      toast.error(
+        extractErrorMessage(
+          error,
+          t.toastFailed || "Failed to submit review."
+        )
+      );
+    }
   };
 
   const displayedComments = commentsList.slice(0, visibleCountMobile);
@@ -192,6 +238,12 @@ export function PrivateDetailsReviews({
           setUserReview={setUserReview}
           alreadySubmitted={alreadySubmitted}
           isSubmitting={isSubmitting}
+          reviewImage={reviewImage}
+          onReviewImageChange={setReviewImage}
+          imageUploadFailed={imageUploadFailed}
+          onRetryImageUpload={
+            pendingImageReviewId ? uploadPendingImage : undefined
+          }
           onSubmit={handleSubmitReview}
           locale={locale}
         />

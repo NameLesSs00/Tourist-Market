@@ -57,6 +57,17 @@ export async function createProductReview(
   return data;
 }
 
+export async function uploadProductReviewImage(
+  id: number,
+  file: File
+): Promise<void> {
+  const formData = new FormData();
+  formData.append("file", file);
+  await apiClient.post(`/reviews/${id}/upload-image`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+}
+
 export async function deleteProductReview(
   id: number
 ): Promise<ApiResponse<null>> {

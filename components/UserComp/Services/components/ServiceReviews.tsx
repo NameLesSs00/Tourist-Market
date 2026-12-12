@@ -16,6 +16,7 @@ import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import { isValidEmail, isValidPhoneNumber } from "@/shared/utils/phoneUtils";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import type { ServiceReviewItem } from "@/models/serviceReview";
+import { uploadServiceReviewImage } from "@/clientApi/serviceReviewApi";
 import {
   ServiceReviewRatingSummary,
   ServiceReviewForm,
@@ -35,8 +36,9 @@ export function ServiceReviews({ subServiceId, locale = "en" }: ServiceReviewsPr
   const { data: reviewsData, isLoading, isError, error: queryError } =
     useClientServiceReviewsQuery(subServiceId);
 
-  const { mutate: submitReview, isPending: isSubmitting } =
-    useCreateClientServiceReviewMutation();
+  const submitReviewMutation = useCreateClientServiceReviewMutation();
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const isSubmitting = submitReviewMutation.isPending || isUploadingImage;
 
   const { mutate: markHelpful } = useMarkClientServiceReviewHelpfulMutation();
 
@@ -49,6 +51,9 @@ export function ServiceReviews({ subServiceId, locale = "en" }: ServiceReviewsPr
   const [userEmail, setUserEmail] = useState<string>("");
   const [userPhone, setUserPhone] = useState<string>("");
   const [userReview, setUserReview] = useState<string>("");
+  const [reviewImage, setReviewImage] = useState<File | null>(null);
+  const [pendingImageReviewId, setPendingImageReviewId] = useState<string | null>(null);
+  const [imageUploadFailed, setImageUploadFailed] = useState(false);
 
   // Helpful likes and mobile count tracking
   const [likeOverrides, setLikeOverrides] = useState<Record<string, number>>({});
@@ -125,8 +130,35 @@ export function ServiceReviews({ subServiceId, locale = "en" }: ServiceReviewsPr
     });
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const uploadReviewImage = async (reviewId: string, file: File) => {
+    setIsUploadingImage(true);
+    try {
+      await uploadServiceReviewImage(reviewId, file);
+      setPendingImageReviewId(null);
+      setImageUploadFailed(false);
+      setReviewImage(null);
+      toast.success(dict.reviewImage.reviewAndImageSubmitted);
+    } catch (error: unknown) {
+      setImageUploadFailed(true);
+      toast.error(
+        `${dict.reviewImage.uploadFailed} ${extractErrorMessage(error, "")}`.trim()
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const retryImageUpload = async () => {
+    if (!pendingImageReviewId || !reviewImage) return;
+    await uploadReviewImage(pendingImageReviewId, reviewImage);
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingImageReviewId) {
+      await retryImageUpload();
+      return;
+    }
     if (!subServiceId || alreadySubmitted) return;
 
     if (!userRating || userRating < 1) {
@@ -150,35 +182,39 @@ export function ServiceReviews({ subServiceId, locale = "en" }: ServiceReviewsPr
       return;
     }
 
-    submitReview(
-      {
+    try {
+      const response = await submitReviewMutation.mutateAsync({
         subServiceId,
         fullName: userName.trim(),
         email: userEmail.trim(),
         phone: userPhone.trim(),
         rate: userRating,
         comment: userReview.trim(),
-      },
-      {
-        onSuccess: () => {
-          setAlreadySubmitted(true);
-          setUserRating(0);
-          setUserName("");
-          setUserEmail("");
-          setUserPhone("");
-          setUserReview("");
-          toast.success(t.toastReviewSuccess);
-        },
-        onError: (err: unknown) => {
+      });
+      setAlreadySubmitted(true);
+      setUserRating(0);
+      setUserName("");
+      setUserEmail("");
+      setUserPhone("");
+      setUserReview("");
+
+      if (reviewImage) {
+        const reviewId = response.data?.id;
+        if (!reviewId) {
+          setImageUploadFailed(true);
           toast.error(
-            extractErrorMessage(
-              err,
-              t.toastReviewError
-            )
+            dict.reviewImage.missingReviewId
           );
-        },
+          return;
+        }
+        setPendingImageReviewId(reviewId);
+        await uploadReviewImage(reviewId, reviewImage);
+      } else {
+        toast.success(t.toastReviewSuccess);
       }
-    );
+    } catch (error: unknown) {
+      toast.error(extractErrorMessage(error, t.toastReviewError));
+    }
   };
 
   return (
@@ -202,6 +238,12 @@ export function ServiceReviews({ subServiceId, locale = "en" }: ServiceReviewsPr
             userPhone={userPhone}
             userReview={userReview}
             isSubmitting={isSubmitting}
+            reviewImage={reviewImage}
+            onReviewImageChange={setReviewImage}
+            imageUploadFailed={imageUploadFailed}
+            onRetryImageUpload={
+              pendingImageReviewId ? retryImageUpload : undefined
+            }
             onRatingChange={setUserRating}
             onNameChange={setUserName}
             onEmailChange={setUserEmail}

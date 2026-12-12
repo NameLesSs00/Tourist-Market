@@ -93,7 +93,10 @@ export function PrivateDetailsGallery({
         </div>
 
         {/* Bottom Navigation Row: Prev Arrow + Counter Pill + Next Arrow */}
-        <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">
+        <div
+          className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none"
+          onClick={(event) => event.stopPropagation()}
+        >
           <motion.button
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.94 }}

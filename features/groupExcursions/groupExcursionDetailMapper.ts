@@ -203,6 +203,7 @@ export function mapGroupExcursionFullDetail(
       content: sanitizeText(review.comment),
       rating: review.rating,
       likes: review.helpfulCount,
+      imageUrl: review.imageUrl,
       ownerReply: review.ownerReply,
       ownerReplyAt: review.ownerReplyAt,
     })),

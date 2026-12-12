@@ -5,6 +5,7 @@ export interface TransferReviewItem {
   phone: string;
   rate: number; // 1 to 5
   comment: string;
+  imageUrl?: string | null;
   helpfulCount?: number;
   ownerReply?: string | null;
   ownerReplyAt?: string | null;

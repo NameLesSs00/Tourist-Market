@@ -59,6 +59,17 @@ export async function createExcursionReview(
   return data;
 }
 
+export async function uploadExcursionReviewImage(
+  id: string,
+  file: File
+): Promise<void> {
+  const formData = new FormData();
+  formData.append("file", file);
+  await apiClient.post(`/excursion-reviews/${id}/upload-image`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+}
+
 export async function deleteExcursionReview(
   id: string
 ): Promise<ApiResponse<null>> {

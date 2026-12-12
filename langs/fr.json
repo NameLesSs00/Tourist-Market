@@ -3,6 +3,20 @@
     "destinationName": "Hurghada",
     "detailTitlePattern": "{title} à Hurghada"
   },
+  "reviewImage": {
+    "label": "Ajouter une image (facultatif)",
+    "hint": "Choisissez une image à joindre à votre avis.",
+    "chooseImage": "Choisir une image",
+    "changeImage": "Changer l’image",
+    "remove": "Supprimer l’image",
+    "invalidImage": "Veuillez choisir un fichier image valide.",
+    "uploading": "Téléversement de l’image...",
+    "uploadFailed": "Votre avis a été envoyé, mais l’image n’a pas pu être téléversée.",
+    "retryUpload": "Réessayer le téléversement",
+    "imageUploaded": "L’image de votre avis a été téléversée.",
+    "reviewAndImageSubmitted": "Votre avis et son image ont été envoyés.",
+    "missingReviewId": "Votre avis a été enregistré, mais le serveur n’a pas renvoyé l’identifiant nécessaire pour joindre l’image."
+  },
   "home": {
     "metadataTitle": "Découvrez l'Égypte facilement - Excursions & Services",
     "metadataDescription": "Tout ce dont vous avez besoin en un seul endroit. Réservez excursions, transferts, location de voitures et livraisons à l'hôtel à Hurghada."
@@ -1520,7 +1534,8 @@
     "ctaTransfer": "Vérifier le transfert",
     "ctaServices": "Explorer le service",
     "moreFilters": "Plus de filtres",
-    "lessFilters": "Moins de filtres"
+    "lessFilters": "Moins de filtres",
+    "scrollForMore": "Défiler pour découvrir"
   },
   "whatsappModal": {
     "title": "Discuter sur WhatsApp",

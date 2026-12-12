@@ -73,15 +73,15 @@ export function FaqAccordionItem({
           isOpen ? "ring-2 ring-[#0E4A6826] bg-[#FFF8EF]" : ""
         }`}
       >
-        {/* Question badge: vertically centered on the left border */}
-        <span className="pointer-events-none select-none absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 sm:h-12 sm:w-12 xl:h-[52px] xl:w-[52px] items-center justify-center rounded-full border border-[#0E4A68] bg-[#FFF8EF] shadow-2xs">
+        {/* Keep the mobile badge inside the card; larger layouts center it on the border. */}
+        <span className="pointer-events-none select-none absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border border-[#0E4A68] bg-[#FFF8EF] shadow-2xs sm:left-0 sm:-translate-x-1/2 sm:h-12 sm:w-12 xl:h-[52px] xl:w-[52px]">
           <Image
             src="/homepage/Faq/mark.svg"
             alt=""
             width={16}
             height={26}
             draggable={false}
-            className="h-4.5 w-auto sm:h-5.5 xl:h-[25px] xl:w-auto pointer-events-none select-none"
+            className="h-4 w-auto pointer-events-none select-none sm:h-5.5 xl:h-[25px] xl:w-auto"
           />
         </span>
 
