@@ -16,8 +16,8 @@ Request body
 application/json
 {
   "customerName": "John Doe",
-  "phone": "+201234567890",
-  "whatsApp": "+201234567890",
+  "phone": "string",
+  "whatsApp": "string",
   "hotelName": "Sunrise Holidays Resort Hurghada",
   "roomNumber": "412",
   "paymentMethod": 1,
@@ -44,8 +44,8 @@ curl -X 'POST' \
   -H 'Content-Type: application/json' \
   -d '{
   "customerName": "John Doe",
-  "phone": "+201234567890",
-  "whatsApp": "+201234567890",
+  "phone": "string",
+  "whatsApp": "string",
   "hotelName": "Sunrise Holidays Resort Hurghada",
   "roomNumber": "412",
   "paymentMethod": 1,
@@ -200,8 +200,8 @@ Download
       "id": "1e8ecfd6-47a6-4682-af04-b8f4d4706fff",
       "bookingReference": "GRP-20261025-8EA29B",
       "customerName": "John Doe",
-      "customerPhone": "+201234567890",
-      "customerWhatsApp": "+201234567890",
+      "customerPhone": "string",
+      "customerWhatsApp": "string",
       "hotelName": "Sunrise Holidays Resort Hurghada",
       "roomNumber": "412",
       "bookingStatus": 1,
@@ -321,8 +321,8 @@ Download
   "id": "1e8ecfd6-47a6-4682-af04-b8f4d4706fff",
   "bookingReference": "GRP-20261025-8EA29B",
   "customerName": "John Doe",
-  "customerPhone": "+201234567890",
-  "customerWhatsApp": "+201234567890",
+  "customerPhone": "string",
+  "customerWhatsApp": "string",
   "hotelName": "Sunrise Holidays Resort Hurghada",
   "roomNumber": "412",
   "bookingStatus": 1,

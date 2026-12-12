@@ -6,7 +6,7 @@ import type { LangCode, LocalizedText } from "./localization";
 export interface CountryItem {
   id: string; // GUID, hidden in UI
   code: string; // e.g. "EG", "US", "123"
-  phoneCode: string; // e.g. "+20", "+1"
+  phoneCode: string;
   name: string; // Localized name in the queried language
 }
 

@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/UserComp/Shared/JsonLd";
 import { WhatsAppComposerModal } from "@/components/UserComp/Shared/WhatsAppComposerModal";
 import { BackToTopButton } from "@/components/UserComp/Shared/BackToTopButton";
 import { FloatingContactButton } from "@/components/UserComp/Shared/FloatingContactButton";
+import { SiteBrandTitleSync } from "@/components/UserComp/Shared/SiteBrandTitleSync";
 import { QueryProvider, ScrollToTop } from "@/shared/providers";
 import { ClientDictionaryProvider } from "@/shared/providers/ClientDictionaryProvider";
 import { BODY_FONT_CLASSES, HTML_FONT_CLASSES } from "@/shared/utils/fonts";
@@ -73,6 +74,7 @@ export default async function SiteLayout({
         */}
         <ClientDictionaryProvider locale={local}>
           <QueryProvider>
+            <SiteBrandTitleSync />
             <ScrollToTop />
             <Suspense fallback={<div className="h-20 w-full" />}>
               <Header />

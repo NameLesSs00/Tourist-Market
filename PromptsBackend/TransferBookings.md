@@ -102,7 +102,7 @@ application/json
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "email": "john.doe@example.com",
   "communicationMethod": 1,
-  "phoneNumber": "+201001234567",
+  "phoneNumber": "string",
   "luggageCount": 3,
   "notes": "Please arrange pickup at hotel lobby"
 }
@@ -128,7 +128,7 @@ curl -X 'POST' \
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "email": "john.doe@example.com",
   "communicationMethod": 1,
-  "phoneNumber": "+201001234567",
+  "phoneNumber": "string",
   "luggageCount": 3,
   "notes": "Please arrange pickup at hotel lobby"
 }'
@@ -207,7 +207,7 @@ Download
     "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
     "email": "john.doe@example.com",
     "communicationMethod": 1,
-    "phoneNumber": "+201001234567",
+    "phoneNumber": "string",
     "luggageCount": 3,
     "notes": "Please arrange pickup at hotel lobby",
     "totalPrice": 20,
@@ -297,7 +297,7 @@ Download
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "email": "john.doe@example.com",
   "communicationMethod": 1,
-  "phoneNumber": "+201001234567",
+  "phoneNumber": "string",
   "luggageCount": 3,
   "notes": "Please arrange pickup at hotel lobby",
   "totalPrice": 20,

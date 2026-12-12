@@ -24,7 +24,7 @@ application/json
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "email": "ahmed.hassan@example.com",
   "communicationMethod": 1,
-  "phoneNumber": "+201001234567",
+  "phoneNumber": "string",
   "luggageCount": 2,
   "notes": "Round-trip transfer test"
 }
@@ -52,7 +52,7 @@ curl -X 'POST' \
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "email": "ahmed.hassan@example.com",
   "communicationMethod": 1,
-  "phoneNumber": "+201001234567",
+  "phoneNumber": "string",
   "luggageCount": 2,
   "notes": "Round-trip transfer test"
 }'
@@ -154,7 +154,7 @@ Download
     "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
     "email": "test@example.com",
     "communicationMethod": 2,
-    "phoneNumber": "+201234567890",
+    "phoneNumber": "string",
     "luggageCount": 1,
     "notes": "Integration test",
     "totalPrice": 50,
@@ -200,7 +200,7 @@ Download
     "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
     "email": "rt@example.com",
     "communicationMethod": 1,
-    "phoneNumber": "+201234567890",
+    "phoneNumber": "string",
     "luggageCount": 2,
     "notes": null,
     "totalPrice": 100,
@@ -223,7 +223,7 @@ Download
     "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
     "email": "john.doe@example.com",
     "communicationMethod": 1,
-    "phoneNumber": "+201001234567",
+    "phoneNumber": "string",
     "luggageCount": 3,
     "notes": "Please arrange pickup at hotel lobby",
     "totalPrice": 20,
@@ -317,7 +317,7 @@ Download
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "email": "rt@example.com",
   "communicationMethod": 1,
-  "phoneNumber": "+201234567890",
+  "phoneNumber": "string",
   "luggageCount": 2,
   "notes": null,
   "totalPrice": 100,

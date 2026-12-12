@@ -10,6 +10,7 @@ import { LanguageSelector } from "./LanguageSelector";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
 import { HeaderCartButton } from "./HeaderCartButton";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface HeaderProps {
   currentLocale?: string;
@@ -17,6 +18,7 @@ interface HeaderProps {
 
 export function Header({ currentLocale = "en" }: HeaderProps) {
   const pathname = usePathname();
+  const { brandName } = usePublicContactSettings();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -92,7 +94,7 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
           <Link href={`/${activeLocale}`} className="flex items-center">
             <Image
               src="/shared/logoHeader.svg"
-              alt="Egypt Tourist Market"
+              alt={brandName}
               width={200}
               height={50}
               priority

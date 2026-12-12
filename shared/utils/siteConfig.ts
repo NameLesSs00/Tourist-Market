@@ -8,6 +8,7 @@
 // ---------------------------------------------------------------------------
 
 import type { LangCode } from "@/models/localization";
+import { getSiteSettingSeedValue } from "@/shared/utils/siteSettingsSeed";
 
 /** Production origin used for every canonical, hreflang, sitemap and @id. */
 const DEFAULT_SITE_ORIGIN = "https://touristmarket-egypt.com";
@@ -54,7 +55,7 @@ export const LOCALE_OG_LOCALE: Record<LangCode, string> = {
 /** hreflang values are the plain locale tags plus x-default. */
 export const X_DEFAULT_LOCALE = "x-default";
 
-export const BRAND = "Egypt Tourist Market";
+export const BRAND = getSiteSettingSeedValue("site_brand_name");
 export const TITLE_SUFFIX = ` | ${BRAND}`;
 
 /** Char budgets for authored metadata (Google truncates well before these). */
@@ -63,19 +64,25 @@ export const DESCRIPTION_MIN_LENGTH = 120;
 export const DESCRIPTION_MAX_LENGTH = 158;
 
 export const CONTACT = {
-  email: "info@touristmarket-egypt.com",
-  location: "Hurghada, Red Sea, Egypt",
+  email: getSiteSettingSeedValue("site_contact_email"),
+  location: getSiteSettingSeedValue("site_contact_location"),
+  phone: getSiteSettingSeedValue("site_contact_phone"),
+  whatsapp: getSiteSettingSeedValue("site_contact_whatsapp"),
+  workingHours: getSiteSettingSeedValue("site_working_hours"),
+} as const;
+
+/** Default social profiles loaded from the seed and overridable in Site Settings. */
+export const SOCIAL_LINKS = {
+  facebook: getSiteSettingSeedValue("site_social_facebook"),
+  instagram: getSiteSettingSeedValue("site_social_instagram"),
+  x: getSiteSettingSeedValue("site_social_x"),
+  youtube: getSiteSettingSeedValue("site_social_youtube"),
+  telegram: getSiteSettingSeedValue("site_social_telegram"),
+  tiktok: getSiteSettingSeedValue("site_social_tiktok"),
 } as const;
 
 /** Brand profiles, emitted as Organization.sameAs. */
-export const SOCIAL_PROFILES: string[] = [
-  "https://www.facebook.com/touristmarketegypt",
-  "https://www.instagram.com/touristmarketegypt/",
-  "https://x.com/touristmarketeg",
-  "https://www.youtube.com/@touristmarketegypt",
-  "https://t.me/Touristmarketegypt",
-  "https://www.tiktok.com/@touristmarketegypt",
-];
+export const SOCIAL_PROFILES: string[] = Object.values(SOCIAL_LINKS);
 
 /** Region the business serves, reused by Service and Organization schema. */
 export const AREA_SERVED = ["Hurghada", "Red Sea Riviera", "Egypt"] as const;

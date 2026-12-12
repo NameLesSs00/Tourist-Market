@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { FaWhatsapp, FaViber, FaTelegramPlane } from "react-icons/fa";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
-import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface ServiceContactUsProps {
   locale?: string;
@@ -15,7 +16,15 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
   const dict = useClientDictionary();
   const t = dict.serviceDetail;
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
-  const phone = useWhatsAppPhone();
+  const contactSettings = usePublicContactSettings();
+  const phone = cleanWhatsAppPhone(contactSettings.phone);
+  const whatsapp = cleanWhatsAppPhone(contactSettings.whatsapp);
+  const contactLine = [
+    phone ? `+${phone}` : "",
+    contactSettings.workingHours,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="w-full max-w-[1200px] mx-auto my-8 sm:my-10 font-poppins">
@@ -27,7 +36,7 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
         {/* Action Buttons Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 w-full max-w-lg mx-auto">
           {/* WhatsApp */}
-          {phone && <motion.button
+          {whatsapp && <motion.button
             type="button"
             onClick={() => openWhatsAppModal({ itemType: "service" })}
             whileHover={{ y: -2, scale: 1.02 }}
@@ -43,8 +52,8 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
           </motion.button>}
 
           {/* Viber */}
-          {phone && <motion.a
-            href={`viber://chat?number=${encodeURIComponent(`+${phone}`)}`}
+          {whatsapp && <motion.a
+            href={`viber://chat?number=${encodeURIComponent(`+${whatsapp}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ y: -2, scale: 1.02 }}
@@ -60,8 +69,8 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
           </motion.a>}
 
           {/* Telegram */}
-          {phone && <motion.a
-            href={`https://t.me/+${phone}`}
+          {contactSettings.socials.telegram && <motion.a
+            href={contactSettings.socials.telegram}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ y: -2, scale: 1.02 }}
@@ -78,9 +87,11 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
         </div>
 
         {/* Working Hours & Phone Info */}
-        <p className="text-xs sm:text-sm font-medium text-[#646464] mt-1">
-          {phone ? `+${phone} · ${t.workingHours}` : t.workingHours}
-        </p>
+        {contactLine && (
+          <p className="text-xs sm:text-sm font-medium text-[#646464] mt-1">
+            {contactLine}
+          </p>
+        )}
       </div>
     </div>
   );

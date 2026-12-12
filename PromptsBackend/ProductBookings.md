@@ -24,7 +24,7 @@ Request body
 application/json
 {
   "customerName": "pola",
-  "phoneNumber": "012364547852",
+  "phoneNumber": "string",
   "email": "pola@123.com",
   "hotelName": "ttetttest",
   "address": "abo el 3 amle ",
@@ -57,7 +57,7 @@ curl -X 'POST' \
   -H 'Content-Type: application/json' \
   -d '{
   "customerName": "pola",
-  "phoneNumber": "012364547852",
+  "phoneNumber": "string",
   "email": "pola@123.com",
   "hotelName": "ttetttest",
   "address": "abo el 3 amle ",
@@ -90,7 +90,7 @@ Download
   "bookingReference": "PRD-20261022-AB5CF1",
   "bookingType": "Product",
   "customerName": "pola",
-  "phoneNumber": "012364547852",
+  "phoneNumber": "string",
   "email": "pola@123.com",
   "hotelName": "ttetttest",
   "address": "abo el 3 amle",
@@ -310,7 +310,7 @@ Download
       "bookingReference": "PRD-20261022-AB5CF1",
       "bookingType": "Product",
       "customerName": "pola",
-      "phoneNumber": "012364547852",
+      "phoneNumber": "string",
       "email": "pola@123.com",
       "hotelName": "ttetttest",
       "address": "abo el 3 amle",
@@ -492,7 +492,7 @@ Download
   "bookingReference": "PRD-20261022-AB5CF1",
   "bookingType": "Product",
   "customerName": "pola",
-  "phoneNumber": "012364547852",
+  "phoneNumber": "string",
   "email": "pola@123.com",
   "hotelName": "ttetttest",
   "address": "abo el 3 amle",

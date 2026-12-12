@@ -22,7 +22,8 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
-import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface PrivacyPageSectionProps {
   locale?: string;
@@ -32,7 +33,8 @@ export function PrivacyPageSection({ locale = "en" }: PrivacyPageSectionProps) {
   // the heading is the same string the <title> is built from; the body copy below
   // is still English-only and tracked as follow-up content work
   const dict = useClientDictionary();
-  const phone = useWhatsAppPhone();
+  const contactSettings = usePublicContactSettings();
+  const phone = cleanWhatsAppPhone(contactSettings.phone);
   return (
     <div className="w-full min-h-screen bg-[#FFF8ED] py-10 sm:py-16 font-poppins text-[#1E293B]">
       <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
@@ -58,7 +60,7 @@ export function PrivacyPageSection({ locale = "en" }: PrivacyPageSectionProps) {
         >
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <span className="inline-block px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-[#0E4A68]/10 text-[#0E4A68]">
-              Tourist Market Egypt
+              {contactSettings.brandName}
             </span>
           </div>
 
@@ -478,20 +480,22 @@ export function PrivacyPageSection({ locale = "en" }: PrivacyPageSectionProps) {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <a
-              href="mailto:info@touristmarket-egypt.com"
-              className="flex items-center gap-3 p-4 rounded-[8px] border border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#0E4A68] transition-colors group"
-            >
-              <div className="w-10 h-10 rounded-full bg-[#0E4A68]/10 text-[#0E4A68] flex items-center justify-center shrink-0 group-hover:bg-[#0E4A68] group-hover:text-white transition-colors">
-                <FiMail size={18} />
-              </div>
-              <div>
-                <span className="text-xs text-[#64748B] block">Email</span>
-                <span className="text-sm font-semibold text-[#083952]">
-                  info@touristmarket-egypt.com
-                </span>
-              </div>
-            </a>
+            {contactSettings.email && (
+              <a
+                href={`mailto:${contactSettings.email}`}
+                className="flex items-center gap-3 p-4 rounded-[8px] border border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#0E4A68] transition-colors group"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#0E4A68]/10 text-[#0E4A68] flex items-center justify-center shrink-0 group-hover:bg-[#0E4A68] group-hover:text-white transition-colors">
+                  <FiMail size={18} />
+                </div>
+                <div>
+                  <span className="text-xs text-[#64748B] block">Email</span>
+                  <span className="text-sm font-semibold text-[#083952]">
+                    {contactSettings.email}
+                  </span>
+                </div>
+              </a>
+            )}
 
             {phone && (
               <a

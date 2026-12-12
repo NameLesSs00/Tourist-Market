@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { FiUser, FiLock, FiEye, FiEyeOff, FiAlertCircle } from "react-icons/fi";
 import { useLoginMutation, extractErrorMessage } from "@/features/auth/useAuth";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 export function AdminLoginForm() {
+  const { brandName } = usePublicContactSettings();
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -47,7 +49,7 @@ export function AdminLoginForm() {
         <div className="lg:hidden flex flex-col items-center text-center space-y-3 mb-6">
           <Image
             src="/homepage/hero/HeroLogo.webp"
-            alt="Egypt Tourist Market"
+            alt={brandName}
             width={160}
             height={55}
             priority

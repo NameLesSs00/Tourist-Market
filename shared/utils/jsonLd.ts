@@ -100,6 +100,8 @@ function areaServed() {
  * page-scoped) because every page references the same entity.
  */
 export function organization(): JsonLdObject {
+  const socialProfiles = SOCIAL_PROFILES.filter(Boolean);
+
   return {
     "@context": CONTEXT,
     "@type": "Organization",
@@ -112,15 +114,18 @@ export function organization(): JsonLdObject {
       url: `${SITE_ORIGIN}/icon.svg`,
       inLanguage: "en",
     },
-    email: CONTACT.email,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Hurghada",
-      addressRegion: "Red Sea",
-      addressCountry: "EG",
-    },
+    ...(CONTACT.email ? { email: CONTACT.email } : {}),
+    ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
+    ...(CONTACT.location
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: CONTACT.location,
+          },
+        }
+      : {}),
     areaServed: areaServed(),
-    sameAs: [...SOCIAL_PROFILES],
+    ...(socialProfiles.length > 0 ? { sameAs: socialProfiles } : {}),
   };
 }
 

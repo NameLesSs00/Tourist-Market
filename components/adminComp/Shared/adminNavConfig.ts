@@ -24,6 +24,7 @@ import {
   FiShoppingBag,
   FiSliders,
   FiStar,
+  FiSettings,
   FiTag,
   FiUsers,
 } from "react-icons/fi";
@@ -120,6 +121,7 @@ export const NAV_CATEGORIES: NavCategory[] = [
     label: "Settings & System",
     icon: FiSliders,
     children: [
+      { label: "Site Settings", href: "/admin/dashboard/site-settings", icon: FiSettings },
       { label: "Site Images", href: "/admin/dashboard/site-images", icon: FiImage },
       { label: "Age Settings", href: "/admin/dashboard/age-settings", icon: FiUsers },
       { label: "Countries", href: "/admin/dashboard/countries", icon: FiGlobe },

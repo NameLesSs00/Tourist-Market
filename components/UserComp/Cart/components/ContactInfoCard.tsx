@@ -6,17 +6,6 @@ import type { CartContactFormData } from "../types";
 import type { CountryItem } from "@/models/country";
 import { getDictionary } from "@/shared/utils/getDictionary";
 
-const FALLBACK_COUNTRIES: { id: string; name: string; phoneCode: string }[] = [
-  { id: "142b2b3b-2235-4001-9376-f059c3f8290f", name: "Egypt", phoneCode: "+20" },
-  { id: "242b2b3b-2235-4001-9376-f059c3f8290f", name: "Germany", phoneCode: "+49" },
-  { id: "342b2b3b-2235-4001-9376-f059c3f8290f", name: "Russia", phoneCode: "+7" },
-  { id: "442b2b3b-2235-4001-9376-f059c3f8290f", name: "United Kingdom", phoneCode: "+44" },
-  { id: "542b2b3b-2235-4001-9376-f059c3f8290f", name: "France", phoneCode: "+33" },
-  { id: "642b2b3b-2235-4001-9376-f059c3f8290f", name: "Italy", phoneCode: "+39" },
-  { id: "742b2b3b-2235-4001-9376-f059c3f8290f", name: "Poland", phoneCode: "+48" },
-  { id: "842b2b3b-2235-4001-9376-f059c3f8290f", name: "Ukraine", phoneCode: "+380" },
-];
-
 function sanitizePhoneNumber(raw: string): string {
   // Allow leading '+' if present, followed strictly by digits 0-9
   const hasLeadingPlus = raw.startsWith("+");
@@ -40,8 +29,7 @@ export function ContactInfoCard({
   locale = "en",
 }: ContactInfoCardProps) {
   const t = getDictionary(locale).cartPage.contact;
-  const activeCountries =
-    countries && countries.length > 0 ? countries : FALLBACK_COUNTRIES;
+  const activeCountries = countries ?? [];
 
   const handleCountrySelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountryId = e.target.value;

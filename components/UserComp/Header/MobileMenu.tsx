@@ -9,6 +9,7 @@ import { FiChevronDown, FiX } from "react-icons/fi";
 import { MobileMenuSelectors } from "./MobileMenuSelectors";
 import { getHeaderServicesData } from "./headerServicesData";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -97,6 +98,7 @@ export function MobileMenu({ isOpen, onClose, currentLocale = "en" }: MobileMenu
   const [isExcursionsOpen, setIsExcursionsOpen] = useState(false);
 
   const dict = useClientDictionary();
+  const { brandName } = usePublicContactSettings();
   const nav = dict.nav;
   const categories = getHeaderServicesData(currentLocale);
 
@@ -157,7 +159,7 @@ export function MobileMenu({ isOpen, onClose, currentLocale = "en" }: MobileMenu
             <Link href={`/${currentLocale}`} onClick={onClose} className="flex items-center">
               <Image
                 src="/shared/logoHeader.svg"
-                alt="Egypt Tourist Market"
+                alt={brandName}
                 width={190}
                 height={46}
                 className="h-10 w-auto min-w-[140px] sm:min-w-[160px] object-contain sm:h-11"

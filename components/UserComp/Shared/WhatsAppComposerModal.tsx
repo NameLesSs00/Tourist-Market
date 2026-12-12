@@ -9,10 +9,12 @@ import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
 import { buildWhatsAppUrl, useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
 import { buildWhatsAppPrefill } from "@/shared/utils/whatsappContext";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 export function WhatsAppComposerModal() {
   const { isOpen, context, closeWhatsAppModal } = useWhatsAppModalStore();
   const phone = useWhatsAppPhone();
+  const { brandName } = usePublicContactSettings();
   const pathname = usePathname();
   const params = useParams();
   const locale = (params?.local as string) || "en";
@@ -42,6 +44,7 @@ export function WhatsAppComposerModal() {
       pageTitle,
       url: currentUrl,
       locale,
+      brandName,
       context,
     });
     setMessage(prefill);
@@ -56,7 +59,7 @@ export function WhatsAppComposerModal() {
     }, 50);
 
     return () => clearTimeout(timer);
-  }, [isOpen, pathname, locale, context]);
+  }, [isOpen, pathname, locale, brandName, context]);
 
   useEffect(() => {
     if (!isOpen) return;

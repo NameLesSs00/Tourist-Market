@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface AdminReviewReplyProps {
   reply?: string | null;
@@ -8,6 +9,7 @@ interface AdminReviewReplyProps {
 }
 
 export function AdminReviewReply({ reply, repliedAt }: AdminReviewReplyProps) {
+  const { brandName } = usePublicContactSettings();
   if (!reply?.trim()) return null;
 
   const formattedDate = repliedAt
@@ -23,14 +25,14 @@ export function AdminReviewReply({ reply, repliedAt }: AdminReviewReplyProps) {
       <div className="flex items-center gap-2.5">
         <Image
           src="/icon.svg"
-          alt="Egypt Tourist Market"
+          alt={brandName}
           width={28}
           height={28}
           className="h-7 w-7 rounded-full"
         />
         <div>
           <p className="text-xs font-semibold text-[#083952]">
-            Egypt Tourist Market Admin
+            {brandName} Admin
           </p>
           {formattedDate && (
             <time

@@ -73,7 +73,7 @@ Download
         "id": 1,
         "name": "Pola samy",
         "email": "Pola@email.com",
-        "phone": "0122154854",
+        "phone": "string",
         "comment": "key key key",
         "rate": 5,
         "productId": 3,
@@ -117,7 +117,7 @@ application/json
 {
   "name": "Pola samy",
   "email": "Pola@email.com",
-  "phone": "0122154854",
+  "phone": "string",
   "comment": "key key key",
   "rate": 5,
   "productId": 3
@@ -135,7 +135,7 @@ curl -X 'POST' \
   -d '{
   "name": "Pola samy",
   "email": "Pola@email.com",
-  "phone": "0122154854",
+  "phone": "string",
   "comment": "key key key",
   "rate": 5,
   "productId": 3
@@ -156,7 +156,7 @@ Download
     "id": 1,
     "name": "Pola samy",
     "email": "Pola@email.com",
-    "phone": "0122154854",
+    "phone": "string",
     "comment": "key key key",
     "rate": 5,
     "productId": 3,
@@ -214,7 +214,7 @@ Download
     "id": 1,
     "name": "Pola samy",
     "email": "Pola@email.com",
-    "phone": "0122154854",
+    "phone": "string",
     "comment": "key key key",
     "rate": 5,
     "productId": 3,
@@ -288,7 +288,7 @@ Download
     "id": 1,
     "name": "Pola samy",
     "email": "Pola@email.com",
-    "phone": "0122154854",
+    "phone": "string",
     "comment": "key key key",
     "rate": 5,
     "productId": 3,

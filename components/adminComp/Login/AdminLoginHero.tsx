@@ -2,8 +2,11 @@
 
 import React from "react";
 import Image from "next/image";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 export function AdminLoginHero() {
+  const { brandName, workingHours } = usePublicContactSettings();
+
   return (
     <div className="relative hidden lg:flex lg:w-1/2 xl:w-7/12 min-h-screen flex-col justify-between p-12 xl:p-16 overflow-hidden select-none">
       {/* 1. Full-Bleed Background Pyramids Image */}
@@ -22,7 +25,7 @@ export function AdminLoginHero() {
       <div className="relative z-10 flex items-center gap-4">
         <Image
           src="/shared/LogoFooter.svg"
-          alt="Egypt Tourist Market"
+          alt={brandName}
           width={180}
           height={65}
           priority
@@ -43,7 +46,7 @@ export function AdminLoginHero() {
         </div>
 
         <h1 className="font-['Montserrat'] text-4xl xl:text-5xl font-bold tracking-tight text-white leading-[115%]">
-          Empowering Egypt&apos;s Premier Tourism Market
+          Empowering {brandName}&apos;s Premier Tourism Market
         </h1>
 
         <p className="font-['Poppins'] text-base xl:text-lg text-white/80 leading-relaxed font-light">
@@ -54,10 +57,10 @@ export function AdminLoginHero() {
         <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/15">
           <div>
             <div className="text-xl font-bold text-[#D48C28] font-['Montserrat']">
-              24/7
+              {workingHours}
             </div>
             <div className="text-xs text-white/70 font-['Poppins']">
-              System Availability
+              Working Hours
             </div>
           </div>
           <div>
@@ -81,7 +84,7 @@ export function AdminLoginHero() {
 
       {/* 5. Bottom Copyright Notice */}
       <div className="relative z-10 flex flex-wrap items-center gap-1.5 text-xs text-white/60 font-['Poppins']">
-        <span>© 2026 Egypt Tourist Market. All rights reserved.</span>
+        <span>© 2026 {brandName}. All rights reserved.</span>
         <span>·</span>
         <span>
           Powered by{" "}

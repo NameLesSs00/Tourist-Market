@@ -15,7 +15,7 @@ Request body
 application/json
 {
   "customerName": "John Doe",
-  "phoneNumber": "+1234567890",
+  "phoneNumber": "string",
   "email": "john.doe@example.com",
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "communicationMethod": "WhatsApp",
@@ -44,7 +44,7 @@ curl -X 'POST' \
   -H 'Content-Type: application/json' \
   -d '{
   "customerName": "John Doe",
-  "phoneNumber": "+1234567890",
+  "phoneNumber": "string",
   "email": "john.doe@example.com",
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "communicationMethod": "WhatsApp",
@@ -73,7 +73,7 @@ Download
   "bookingReference": "PRD-20261101-C759DA",
   "bookingType": "Product",
   "customerName": "John Doe",
-  "phoneNumber": "+1234567890",
+  "phoneNumber": "string",
   "email": "john.doe@example.com",
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "communicationMethod": "WhatsApp",
@@ -285,7 +285,7 @@ Download
       "bookingReference": "PRD-20261101-C759DA",
       "bookingType": "Product",
       "customerName": "John Doe",
-      "phoneNumber": "+1234567890",
+      "phoneNumber": "string",
       "email": "john.doe@example.com",
       "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
       "communicationMethod": "WhatsApp",
@@ -329,7 +329,7 @@ Download
       "bookingReference": "PRD-20261031-5E7548",
       "bookingType": "Product",
       "customerName": "John Doe",
-      "phoneNumber": "+201234567890",
+      "phoneNumber": "string",
       "email": "johndoe@example.com",
       "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
       "communicationMethod": "WhatsApp",
@@ -503,7 +503,7 @@ Download
   "bookingReference": "PRD-20261101-C759DA",
   "bookingType": "Product",
   "customerName": "John Doe",
-  "phoneNumber": "+1234567890",
+  "phoneNumber": "string",
   "email": "john.doe@example.com",
   "countryId": "142b2b3b-2235-4001-9376-f059c3f8290f",
   "communicationMethod": "WhatsApp",

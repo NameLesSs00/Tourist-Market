@@ -5,12 +5,12 @@ import { FiChevronRight, FiHeadphones } from "react-icons/fi";
 import { FaTelegramPlane, FaViber, FaWhatsapp } from "react-icons/fa";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
+import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface NeedHelpCardProps {
   className?: string;
-  whatsappNumber?: string;
   telegramLink?: string;
-  viberNumber?: string;
   locale?: string;
   title?: string;
   subtitle?: string;
@@ -18,9 +18,7 @@ interface NeedHelpCardProps {
 
 export function NeedHelpCard({
   className = "",
-  whatsappNumber = "201036232021",
-  telegramLink = "https://t.me/Touristmarketegypt",
-  viberNumber = "201036232021",
+  telegramLink,
   locale = "en",
   title,
   subtitle,
@@ -31,13 +29,12 @@ export function NeedHelpCard({
   const headerTitle = title || defaultTitle;
   const headerSubtitle = subtitle || defaultSubtitle;
 
-  const cleanViber = viberNumber.replace(/[^0-9]/g, "");
+  const contactSettings = usePublicContactSettings();
+  const phone = cleanWhatsAppPhone(contactSettings.whatsapp);
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
 
-  const tgHref = telegramLink || "https://t.me/";
-  const vbHref = cleanViber
-    ? `viber://chat?number=%2B${cleanViber}`
-    : "viber://chat";
+  const tgHref = telegramLink || contactSettings.socials.telegram;
+  const vbHref = `viber://chat?number=${encodeURIComponent(`+${phone}`)}`;
 
   return (
     <div
@@ -69,39 +66,45 @@ export function NeedHelpCard({
       {/* ─── Action Buttons ─── */}
       <div className="flex flex-col gap-2.5 mt-3.5">
         {/* WhatsApp Button */}
-        <button
-          type="button"
-          onClick={() => openWhatsAppModal()}
-          className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-medium text-[13px] sm:text-[14px] hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer shadow-sm"
-          style={{ background: "#17DB55" }}
-        >
-          <FaWhatsapp size={17} />
-          <span>WhatsApp</span>
-        </button>
+        {phone && (
+          <button
+            type="button"
+            onClick={() => openWhatsAppModal()}
+            className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-medium text-[13px] sm:text-[14px] hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+            style={{ background: "#17DB55" }}
+          >
+            <FaWhatsapp size={17} />
+            <span>WhatsApp</span>
+          </button>
+        )}
 
         {/* Telegram Button */}
-        <a
-          href={tgHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-medium text-[13px] sm:text-[14px] hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer shadow-sm"
-          style={{ background: "#0E4A68" }}
-        >
-          <FaTelegramPlane size={17} />
-          <span>Telegram</span>
-        </a>
+        {tgHref && (
+          <a
+            href={tgHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-medium text-[13px] sm:text-[14px] hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+            style={{ background: "#0E4A68" }}
+          >
+            <FaTelegramPlane size={17} />
+            <span>Telegram</span>
+          </a>
+        )}
 
         {/* Viber Button */}
-        <a
-          href={vbHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 font-medium text-[13px] sm:text-[14px] hover:bg-[#EBEBEB] active:scale-[0.99] transition-all cursor-pointer border border-[#DDD]"
-          style={{ background: "#F4F4F4", color: "#083043" }}
-        >
-          <FaViber size={17} className="text-[#7360F2]" />
-          <span>Viber</span>
-        </a>
+        {phone && (
+          <a
+            href={vbHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 font-medium text-[13px] sm:text-[14px] hover:bg-[#EBEBEB] active:scale-[0.99] transition-all cursor-pointer border border-[#DDD]"
+            style={{ background: "#F4F4F4", color: "#083043" }}
+          >
+            <FaViber size={17} className="text-[#7360F2]" />
+            <span>Viber</span>
+          </a>
+        )}
       </div>
     </div>
   );

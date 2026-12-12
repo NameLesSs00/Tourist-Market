@@ -20,6 +20,9 @@ const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = (process.env.API_BASE_URL || "https://touristtt.runasp.net/api").replace(/\/+$/, "");
 
 const LANGS = ["en", "fr", "de", "ru"];
+const GENERAL_SITE_SETTINGS = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "site-settings.seed.json"), "utf8")
+);
 
 export const SITE_SETTING_KEYS = {
   // Page Content Settings
@@ -113,21 +116,8 @@ export function buildSiteSettingsSeed() {
       },
     },
 
-    // 2. General Site & Contact Settings
-    { key: SITE_SETTING_KEYS.BRAND_NAME, value: "Egypt Tourist Market" },
-    { key: SITE_SETTING_KEYS.CONTACT_EMAIL, value: "info@touristmarket-egypt.com" },
-    { key: SITE_SETTING_KEYS.CONTACT_PHONE, value: "+201036234030" },
-    { key: SITE_SETTING_KEYS.CONTACT_WHATSAPP, value: "+201289494715" },
-    { key: SITE_SETTING_KEYS.CONTACT_LOCATION, value: "Hurghada, Red Sea, Egypt" },
-    { key: SITE_SETTING_KEYS.WORKING_HOURS, value: "24/7" },
-
-    // 3. Social Media Links
-    { key: SITE_SETTING_KEYS.SOCIAL_FACEBOOK, value: "https://www.facebook.com/touristmarketegypt" },
-    { key: SITE_SETTING_KEYS.SOCIAL_INSTAGRAM, value: "https://www.instagram.com/touristmarketegypt/" },
-    { key: SITE_SETTING_KEYS.SOCIAL_X, value: "https://x.com/touristmarketeg" },
-    { key: SITE_SETTING_KEYS.SOCIAL_YOUTUBE, value: "https://www.youtube.com/@touristmarketegypt" },
-    { key: SITE_SETTING_KEYS.SOCIAL_TELEGRAM, value: "https://t.me/Touristmarketegypt" },
-    { key: SITE_SETTING_KEYS.SOCIAL_TIKTOK, value: "https://www.tiktok.com/@touristmarketegypt" },
+    // General site settings are maintained in one seed file for reuse.
+    ...GENERAL_SITE_SETTINGS,
   ];
 }
 
@@ -155,6 +145,20 @@ async function seed() {
   const byKey = Object.fromEntries(
     (existingJson?.data?.items || []).map((item) => [item.key, item])
   );
+
+  const placeholder = (existingJson?.data?.items || []).find(
+    (item) => item.key === "string" && item.value === "string"
+  );
+  if (placeholder) {
+    const res = await fetch(`${BASE_URL}/Settings/${placeholder.id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to remove placeholder setting: HTTP ${res.status}`);
+    }
+    console.log(`DELETE placeholder setting (id=${placeholder.id}) -> ${res.status}`);
+  }
 
   for (const entry of entries) {
     const payload = {

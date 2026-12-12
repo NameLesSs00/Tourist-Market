@@ -4,7 +4,8 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { getDictionary } from "@/shared/utils/getDictionary";
-import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface ContactInfoItem {
   id: string;
@@ -20,7 +21,8 @@ interface ContactInfoCardsProps {
 export function ContactInfoCards({ locale = "en" }: ContactInfoCardsProps) {
   const dict = getDictionary(locale);
   const t = dict.contact.cards;
-  const phone = useWhatsAppPhone();
+  const contactSettings = usePublicContactSettings();
+  const phone = cleanWhatsAppPhone(contactSettings.phone);
 
   const infoItems: ContactInfoItem[] = [
     ...(phone
@@ -38,40 +40,45 @@ export function ContactInfoCards({ locale = "en" }: ContactInfoCardsProps) {
           ),
         }]
       : []),
-    {
+    ...(contactSettings.email
+      ? [{
       id: "email-us",
       title: t.emailUs,
       icon: "/contact/Frame 388 (1).svg",
       content: (
         <a
-          href={`mailto:${t.email}`}
+          href={`mailto:${contactSettings.email}`}
           className="font-['Poppins'] text-sm sm:text-base font-semibold text-[#0E4A68] hover:text-[#D48C28] transition-colors break-all"
         >
-          {t.email}
+          {contactSettings.email}
         </a>
       ),
-    },
-    {
+    }]
+      : []),
+    ...(contactSettings.location
+      ? [{
       id: "visit-us",
       title: t.visitUs,
       icon: "/contact/Frame 387.svg",
       content: (
         <p className="font-['Poppins'] text-sm sm:text-base font-semibold text-[#0E4A68]">
-          {t.address}
+          {contactSettings.location}
         </p>
       ),
-    },
-    {
+    }]
+      : []),
+    ...(contactSettings.workingHours
+      ? [{
       id: "working-hours",
       title: t.workingHours,
       icon: "/contact/Frame 387 (1).svg",
       content: (
-        <div className="font-['Poppins'] text-sm sm:text-base font-semibold text-[#0E4A68] leading-snug">
-          <p>{t.workingDays}</p>
-          <p>{t.workingTime}</p>
-        </div>
+        <p className="font-['Poppins'] text-sm sm:text-base font-semibold text-[#0E4A68] leading-snug">
+          {contactSettings.workingHours}
+        </p>
       ),
-    },
+    }]
+      : []),
   ];
 
   return (

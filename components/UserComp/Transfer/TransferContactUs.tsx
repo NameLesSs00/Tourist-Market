@@ -5,7 +5,8 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
-import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface TransferContactUsProps {
   locale?: string;
@@ -15,7 +16,15 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
   const dict = getDictionary(locale);
   const t = dict.transfer.contact;
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
-  const phone = useWhatsAppPhone();
+  const contactSettings = usePublicContactSettings();
+  const phone = cleanWhatsAppPhone(contactSettings.phone);
+  const whatsapp = cleanWhatsAppPhone(contactSettings.whatsapp);
+  const contactLine = [
+    phone ? `+${phone}` : "",
+    contactSettings.workingHours,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <motion.div
@@ -32,7 +41,7 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
       {/* Social / Direct chat buttons */}
       <div className="flex flex-wrap items-center justify-center gap-3">
         {/* WhatsApp */}
-        {phone && <motion.button
+        {whatsapp && <motion.button
           type="button"
           onClick={() => openWhatsAppModal({ itemType: "transfer" })}
           whileHover={{ scale: 1.05, y: -2 }}
@@ -52,8 +61,8 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
         </motion.button>}
 
         {/* Viber */}
-        {phone && <motion.a
-          href={`viber://chat?number=${encodeURIComponent(`+${phone}`)}`}
+        {whatsapp && <motion.a
+          href={`viber://chat?number=${encodeURIComponent(`+${whatsapp}`)}`}
           target="_blank"
           rel="noopener noreferrer"
           whileHover={{ scale: 1.05, y: -2 }}
@@ -73,8 +82,8 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
         </motion.a>}
 
         {/* Telegram */}
-        {phone && <motion.a
-          href={`https://t.me/+${phone}`}
+        {contactSettings.socials.telegram && <motion.a
+          href={contactSettings.socials.telegram}
           target="_blank"
           rel="noopener noreferrer"
           whileHover={{ scale: 1.05, y: -2 }}
@@ -95,9 +104,11 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
       </div>
 
       {/* Contact info subtitle */}
-      <div className="text-xs font-semibold text-[#52646B]">
-        {phone ? `+${phone} · ${t.hours}` : t.hours}
-      </div>
+      {contactLine && (
+        <div className="text-xs font-semibold text-[#52646B]">
+          {contactLine}
+        </div>
+      )}
     </motion.div>
   );
 }

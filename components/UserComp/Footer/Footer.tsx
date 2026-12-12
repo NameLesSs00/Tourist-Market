@@ -15,7 +15,8 @@ import {
 import { FaXTwitter } from "react-icons/fa6";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
-import { useWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface FooterProps {
   currentLocale?: string;
@@ -48,7 +49,9 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
   const pathname = usePathname();
   const dict = useClientDictionary();
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
-  const phone = useWhatsAppPhone();
+  const contactSettings = usePublicContactSettings();
+  const phone = cleanWhatsAppPhone(contactSettings.phone);
+  const whatsapp = cleanWhatsAppPhone(contactSettings.whatsapp);
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -85,45 +88,52 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
   // to the page it is already on.
   const contactItems: Array<{ label: string; href: string | null; isWhatsApp?: boolean }> = [
     ...(phone ? [{ label: `+${phone}`, href: `tel:+${phone}` }] : []),
-    ...(phone
+    ...(whatsapp
       ? [{ label: t.contact.whatsAppChat, href: "#whatsapp", isWhatsApp: true }]
       : []),
-    { label: "info@touristmarket-egypt.com", href: "mailto:info@touristmarket-egypt.com" },
-    { label: t.contact.location, href: null },
+    ...(contactSettings.email
+      ? [{
+          label: contactSettings.email,
+          href: `mailto:${contactSettings.email}`,
+        }]
+      : []),
+    ...(contactSettings.location
+      ? [{ label: contactSettings.location, href: null }]
+      : []),
   ];
 
   const socialLinks = [
     {
       icon: <FaFacebookF className="h-4 w-4" />,
-      href: "https://www.facebook.com/touristmarketegypt",
+      href: contactSettings.socials.facebook,
       label: "Facebook",
     },
     {
       icon: <FaInstagram className="h-4 w-4" />,
-      href: "https://www.instagram.com/touristmarketegypt/",
+      href: contactSettings.socials.instagram,
       label: "Instagram",
     },
     {
       icon: <FaXTwitter className="h-4 w-4" />,
-      href: "https://x.com/touristmarketeg",
+      href: contactSettings.socials.x,
       label: "X",
     },
     {
       icon: <FaYoutube className="h-4 w-4" />,
-      href: "https://www.youtube.com/@touristmarketegypt",
+      href: contactSettings.socials.youtube,
       label: "YouTube",
     },
     {
       icon: <FaTelegramPlane className="h-4 w-4" />,
-      href: "https://t.me/Touristmarketegypt",
+      href: contactSettings.socials.telegram,
       label: "Telegram",
     },
     {
       icon: <FaTiktok className="h-4 w-4" />,
-      href: "https://www.tiktok.com/@touristmarketegypt",
+      href: contactSettings.socials.tiktok,
       label: "TikTok",
     },
-  ];
+  ].filter((link) => Boolean(link.href));
 
   return (
     <footer
@@ -144,7 +154,7 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
               <Link href={`/${activeLocale}`} className="mb-6 block">
                 <Image
                   src="/shared/LogoFooter.svg"
-                  alt="Egypt Tourist Market"
+                  alt={contactSettings.brandName}
                   width={160}
                   height={50}
                   className="h-auto w-[160px]"

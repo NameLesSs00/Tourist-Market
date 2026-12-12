@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 import "../globals.css";
 import { QueryProvider } from "@/shared/providers";
 import { BODY_FONT_CLASSES, HTML_FONT_CLASSES } from "@/shared/utils/fonts";
+import { BRAND } from "@/shared/utils/siteConfig";
 
 // ---------------------------------------------------------------------------
 // Root layout of the admin area. The public tree has its own root layout
@@ -11,8 +12,8 @@ import { BODY_FONT_CLASSES, HTML_FONT_CLASSES } from "@/shared/utils/fonts";
 // ---------------------------------------------------------------------------
 
 export const metadata: Metadata = {
-  title: "Admin Portal | Egypt Tourist Market",
-  description: "Administrative control center for Egypt Tourist Market",
+  title: `Admin Portal | ${BRAND}`,
+  description: `Administrative control center for ${BRAND}`,
   robots: { index: false, follow: false, nocache: true },
 };
 

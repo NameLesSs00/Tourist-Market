@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NotFoundComp } from "@/components/UserComp/NotFound";
+import { BRAND } from "@/shared/utils/siteConfig";
 
 // ---------------------------------------------------------------------------
 // 404 boundary of the public locale tree. It renders inside app/[local]/layout.tsx,
@@ -12,7 +13,7 @@ import { NotFoundComp } from "@/components/UserComp/NotFound";
 // ---------------------------------------------------------------------------
 
 export const metadata: Metadata = {
-  title: { absolute: "Page Not Found | Egypt Tourist Market" },
+  title: { absolute: `Page Not Found | ${BRAND}` },
   description:
     "The requested page could not be found. Discover Egypt tours, excursions, transfers and services in Hurghada.",
   robots: { index: false, follow: true },

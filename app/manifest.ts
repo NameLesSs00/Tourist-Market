@@ -12,7 +12,7 @@ import { BRAND, BRAND_COLORS, CONTACT, DEFAULT_LOCALE } from "@/shared/utils/sit
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: BRAND,
-    short_name: "Tourist Market",
+    short_name: BRAND,
     description: `Excursions, transfers, car rental and VIP airport assistance in ${CONTACT.location}.`,
     id: "/",
     start_url: `/${DEFAULT_LOCALE}`,

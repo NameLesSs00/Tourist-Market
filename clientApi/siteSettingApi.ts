@@ -21,6 +21,19 @@ export async function getSiteSettings(params?: {
   return unwrap<PagedSiteSettingsResult>(data);
 }
 
+export async function getAllSiteSettings(): Promise<SiteSettingItem[]> {
+  const firstPage = await getSiteSettings({ pageNumber: 1, pageSize: 100 });
+  const remainingPages = await Promise.all(
+    Array.from({ length: Math.max(0, firstPage.totalPages - 1) }, (_, index) =>
+      getSiteSettings({ pageNumber: index + 2, pageSize: 100 })
+    )
+  );
+  return [
+    ...firstPage.items,
+    ...remainingPages.flatMap((page) => page.items),
+  ];
+}
+
 export async function getSiteSettingByKey(
   key: string
 ): Promise<SiteSettingItem | null> {

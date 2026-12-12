@@ -9,6 +9,7 @@ import { isSuperAdmin } from "@/models/admin";
 import type { AdminUser } from "@/models/auth";
 import { AdminNavSection } from "./AdminNavSection";
 import { NAV_CATEGORIES, STANDALONE_NAV_ITEMS } from "./adminNavConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface AdminSidebarProps {
   user: AdminUser | null;
@@ -28,6 +29,7 @@ export function AdminSidebar({
   showCloseButton = false,
 }: AdminSidebarProps) {
   const pathname = usePathname() || "";
+  const { brandName } = usePublicContactSettings();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export function AdminSidebar({
         >
           <Image
             src="/shared/LogoFooter.svg"
-            alt="Egypt Tourist Market"
+            alt={brandName}
             width={140}
             height={44}
             priority
