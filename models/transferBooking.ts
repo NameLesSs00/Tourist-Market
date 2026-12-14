@@ -26,8 +26,6 @@ export interface TransferBookingItem {
   vehicleTypeTransferId?: string | null;
   tripDate: string;
   tripTime: string;
-  returnDate?: string;
-  returnTime?: string;
   customerName: string;
   countryId: string;
   email: string;

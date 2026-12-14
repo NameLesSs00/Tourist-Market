@@ -70,8 +70,6 @@ export function useTransferBookingForm(locale: string = "en") {
 
   const [tripDate, setTripDate] = useState<string>("");
   const [tripTime, setTripTime] = useState<string>("");
-  const [returnDate, setReturnDate] = useState<string>("");
-  const [returnTime, setReturnTime] = useState<string>("");
 
   const [customerName, setCustomerName] = useState<string>("");
   const [countryId, setCountryId] = useState<string>("");
@@ -177,7 +175,6 @@ export function useTransferBookingForm(locale: string = "en") {
     setConfirmedBooking(null);
     setFromLocationId(""); setToLocationId("");
     setTripDate(""); setTripTime("");
-    setReturnDate(""); setReturnTime("");
     setAdditionalHours(0); setCustomerName("");
     setEmail(""); setPhoneNumber(""); setNotes("");
   };
@@ -194,9 +191,6 @@ export function useTransferBookingForm(locale: string = "en") {
         toLocationId,
         tripDate,
         tripTime,
-        tripType,
-        returnDate,
-        returnTime,
         customerName,
         countryId,
         email,
@@ -214,8 +208,6 @@ export function useTransferBookingForm(locale: string = "en") {
       tripType,
       tripDate,
       tripTime,
-      returnDate,
-      returnTime,
       customerName,
       countryId,
       email,
@@ -238,8 +230,6 @@ export function useTransferBookingForm(locale: string = "en") {
         tripType,
         tripDate,
         tripTime,
-        returnDate: isRoundTrip ? returnDate : undefined,
-        returnTime: isRoundTrip ? returnTime : undefined,
         additionalHours: isRoundTrip ? additionalHours : 0,
         additionalHourRate,
         customerName: customerName.trim(),
@@ -286,8 +276,6 @@ export function useTransferBookingForm(locale: string = "en") {
     additionalHours,
     tripDate,
     tripTime,
-    returnDate,
-    returnTime,
     customerName,
     countryId,
     email,
@@ -301,7 +289,7 @@ export function useTransferBookingForm(locale: string = "en") {
     isSubmitting: createBookingMutation.isPending,
     setFromLocationId, setToLocationId, setAdults, setChildrenCount,
     setTripType: handleTripTypeChange, setAdditionalHours, setTripDate, setTripTime,
-    setReturnDate, setReturnTime, setCustomerName, handleCountryChange,
+    setCustomerName, handleCountryChange,
     setEmail, setCommunicationMethod,
     setPhoneNumber: (val: string) => setPhoneNumber(sanitizePhoneNumber(val)),
     setLuggageCount, setNotes, handleSubmitBooking, handleReset,

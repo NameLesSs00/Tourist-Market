@@ -102,15 +102,9 @@ export function TransferBookingConfirmationCard({
           </div>
           <div className="space-y-1 text-[#0E4A68]">
             <div>
-              <span className="font-semibold text-gray-500">{t.outbound} </span>
-              <span className="font-medium">{booking.tripDate} {t.at} {booking.tripTime}</span>
+              <span className="font-semibold text-gray-500">{t.trip} </span>
+              <span className="font-medium">{booking.tripDate} {booking.tripTime}</span>
             </div>
-            {isRoundTrip && booking.returnDate && (
-              <div>
-                <span className="font-semibold text-gray-500">{t.return} </span>
-                <span className="font-medium">{booking.returnDate} {t.at} {booking.returnTime}</span>
-              </div>
-            )}
             {booking.additionalHours ? (
               <div>
                 <span className="font-semibold text-gray-500">{t.extraWaiting} </span>

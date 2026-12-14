@@ -23,8 +23,6 @@ export interface ConfirmedTransferBooking extends CreateTransferBookingResponse 
   tripType: TransferTripType;
   tripDate: string;
   tripTime: string;
-  returnDate?: string;
-  returnTime?: string;
   additionalHours?: number;
   additionalHourRate?: number;
   customerName: string;
@@ -48,9 +46,6 @@ export interface ValidateTransferParams {
   toLocationId: string;
   tripDate: string;
   tripTime: string;
-  tripType: TransferTripType;
-  returnDate?: string;
-  returnTime?: string;
   customerName: string;
   countryId: string;
   email: string;
@@ -88,21 +83,6 @@ export function validateTransferBookingFields(
   if (!params.tripTime) {
     toast.error(v.timeRequired);
     return false;
-  }
-
-  if (params.tripType === TransferTripType.RoundTrip) {
-    if (!params.returnDate) {
-      toast.error(v.returnDateRequired);
-      return false;
-    }
-    if (params.returnDate < params.tripDate) {
-      toast.error(v.returnDateBefore);
-      return false;
-    }
-    if (!params.returnTime) {
-      toast.error(v.returnTimeRequired);
-      return false;
-    }
   }
 
   if (!params.customerName.trim() || params.customerName.trim().length < 2) {
@@ -167,8 +147,6 @@ export interface BuildPayloadParams {
   tripType: TransferTripType;
   tripDate: string;
   tripTime: string;
-  returnDate?: string;
-  returnTime?: string;
   customerName: string;
   countryId: string;
   email: string;
@@ -183,11 +161,6 @@ export function buildTransferBookingPayload(params: BuildPayloadParams): CreateT
   const isRoundTrip = params.tripType === TransferTripType.RoundTrip;
   const noteSegments: string[] = [];
   if (params.notes.trim()) noteSegments.push(params.notes.trim());
-  if (isRoundTrip && params.returnDate && params.returnTime) {
-    noteSegments.push(
-      `Return trip: ${params.returnDate} at ${formatTimeToSeconds(params.returnTime)}`
-    );
-  }
   if (isRoundTrip && params.additionalHours > 0) {
     noteSegments.push(`Additional waiting hours: ${params.additionalHours} hr(s)`);
   }

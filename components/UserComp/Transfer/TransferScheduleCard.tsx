@@ -11,15 +11,11 @@ interface TransferScheduleCardProps {
   tripType: TransferTripType;
   tripDate: string;
   tripTime: string;
-  returnDate?: string;
-  returnTime?: string;
   additionalHours: number;
   additionalHourRate: number;
   vehicleName?: string;
   onTripDateChange: (date: string) => void;
   onTripTimeChange: (time: string) => void;
-  onReturnDateChange?: (date: string) => void;
-  onReturnTimeChange?: (time: string) => void;
   onAdditionalHoursChange: (hours: number) => void;
   locale?: string;
   currencySymbol?: string;
@@ -29,15 +25,11 @@ export function TransferScheduleCard({
   tripType,
   tripDate,
   tripTime,
-  returnDate = "",
-  returnTime = "",
   additionalHours = 0,
   additionalHourRate = 10,
   vehicleName,
   onTripDateChange,
   onTripTimeChange,
-  onReturnDateChange,
-  onReturnTimeChange,
   onAdditionalHoursChange,
   locale = "en",
   currencySymbol = "$",
@@ -70,10 +62,10 @@ export function TransferScheduleCard({
         )}
       </div>
 
-      {/* Outbound Trip Schedule */}
+      {/* Pickup Schedule */}
       <div className="space-y-2">
         <div className="text-xs font-bold text-[#0E4A68] uppercase tracking-wider">
-          {isRoundTrip ? t.outboundSchedule : t.pickupSchedule}
+          {t.pickupSchedule}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -101,46 +93,6 @@ export function TransferScheduleCard({
           </div>
         </div>
       </div>
-
-      {/* Return Trip Schedule (if Round-Trip) */}
-      {isRoundTrip && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="pt-4 border-t border-[#00000015] space-y-2"
-        >
-          <div className="text-xs font-bold text-[#0E4A68] uppercase tracking-wider">
-            {t.returnSchedule}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
-                {t.returnDate}
-              </label>
-              <input
-                type="date"
-                min={tripDate || todayStr}
-                value={returnDate}
-                onChange={(e) => onReturnDateChange?.(e.target.value)}
-                className="w-full h-11 px-3 py-2 text-sm text-[#0E4A68] font-medium bg-[#FFFFFF] border-[0.42px] border-[#00000066] rounded-[5.24px] focus:outline-none focus:ring-1 focus:ring-[#0E4A68] transition cursor-pointer"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
-                {t.returnTime}
-              </label>
-              <Time24Select
-                value={returnTime}
-                onChange={(val) => onReturnTimeChange?.(val)}
-                ariaLabel={t.returnTime}
-              />
-            </div>
-          </div>
-        </motion.div>
-      )}
 
       {isRoundTrip && (
         <div className="pt-4 border-t border-[#00000015] space-y-3">
