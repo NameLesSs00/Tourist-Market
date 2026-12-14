@@ -183,6 +183,11 @@ export function buildTransferBookingPayload(params: BuildPayloadParams): CreateT
   const isRoundTrip = params.tripType === TransferTripType.RoundTrip;
   const noteSegments: string[] = [];
   if (params.notes.trim()) noteSegments.push(params.notes.trim());
+  if (isRoundTrip && params.returnDate && params.returnTime) {
+    noteSegments.push(
+      `Return trip: ${params.returnDate} at ${formatTimeToSeconds(params.returnTime)}`
+    );
+  }
   if (isRoundTrip && params.additionalHours > 0) {
     noteSegments.push(`Additional waiting hours: ${params.additionalHours} hr(s)`);
   }
@@ -195,8 +200,6 @@ export function buildTransferBookingPayload(params: BuildPayloadParams): CreateT
     tripType: params.tripType,
     tripDate: params.tripDate,
     tripTime: formatTimeToSeconds(params.tripTime),
-    returnDate: isRoundTrip && params.returnDate ? params.returnDate : undefined,
-    returnTime: isRoundTrip && params.returnTime ? formatTimeToSeconds(params.returnTime) : undefined,
     customerName: params.customerName.trim(),
     countryId: params.countryId,
     email: params.email.trim(),
@@ -206,6 +209,6 @@ export function buildTransferBookingPayload(params: BuildPayloadParams): CreateT
         : TransferCommunicationMethod.WhatsApp,
     phoneNumber: sanitizePhoneNumber(params.phoneNumber),
     luggageCount: Number(params.luggageCount) || 0,
-    notes: noteSegments.join(" | ") || undefined,
+    notes: noteSegments.join(" | "),
   };
 }

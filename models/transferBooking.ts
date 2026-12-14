@@ -157,15 +157,13 @@ export interface CreateTransferBookingRequest {
   tripType: TransferTripType;
   tripDate: string;
   tripTime: string;
-  returnDate?: string;
-  returnTime?: string;
   customerName: string;
   countryId: string;
   email: string;
   communicationMethod: TransferCommunicationMethod;
   phoneNumber: string;
   luggageCount: number;
-  notes?: string;
+  notes: string;
 }
 
 export interface CreateTransferBookingResponse {
