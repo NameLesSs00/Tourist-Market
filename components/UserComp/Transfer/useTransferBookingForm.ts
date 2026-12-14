@@ -104,6 +104,8 @@ export function useTransferBookingForm(locale: string = "en") {
     return toLocations.find((l: TransferLocationItem) => l.id === toLocationId)?.name || "";
   }, [toLocations, toLocationId]);
 
+  const isRoundTrip = tripType === TransferTripType.RoundTrip;
+
   // Dynamic Matching & Calculation via API /api/transfer-bookings/match
   const {
     data: matchData,
@@ -116,7 +118,7 @@ export function useTransferBookingForm(locale: string = "en") {
     adults,
     children: childrenCount,
     tripType,
-    additionalHours,
+    additionalHours: isRoundTrip ? additionalHours : 0,
     currency: selectedCurrency.code,
     lang: locale,
   });
@@ -139,15 +141,13 @@ export function useTransferBookingForm(locale: string = "en") {
       return resolveVehiclePerks(matchData, vehicleTypesResult?.items);
     }, [matchData, vehicleTypesResult]);
 
-  const isRoundTrip = tripType === TransferTripType.RoundTrip;
-
   const currentPrice = hasRouteSelected && matchData?.price?.finalPrice
     ? matchData.price.finalPrice
     : 0;
 
-  const basePrice = hasRouteSelected && matchData?.price?.oneWayPrice
+  const basePrice = hasRouteSelected && matchData?.price
     ? isRoundTrip
-      ? matchData.price.oneWayPrice * 2
+      ? matchData.price.roundTripPrice
       : matchData.price.oneWayPrice
     : 0;
 
@@ -163,6 +163,13 @@ export function useTransferBookingForm(locale: string = "en") {
     const found = countries.find((c) => c.id === id);
     if (found?.phoneCode && (!phoneNumber || /^\+\d{1,4}$/.test(phoneNumber.trim()))) {
       setPhoneNumber(sanitizePhoneNumber(found.phoneCode));
+    }
+  };
+
+  const handleTripTypeChange = (type: TransferTripType) => {
+    setTripType(type);
+    if (type === TransferTripType.OneWay) {
+      setAdditionalHours(0);
     }
   };
 
@@ -216,7 +223,7 @@ export function useTransferBookingForm(locale: string = "en") {
       phoneNumber,
       luggageCount,
       notes,
-      additionalHours,
+      additionalHours: isRoundTrip ? additionalHours : 0,
     });
 
     try {
@@ -233,7 +240,7 @@ export function useTransferBookingForm(locale: string = "en") {
         tripTime,
         returnDate: isRoundTrip ? returnDate : undefined,
         returnTime: isRoundTrip ? returnTime : undefined,
-        additionalHours,
+        additionalHours: isRoundTrip ? additionalHours : 0,
         additionalHourRate,
         customerName: customerName.trim(),
         email: email.trim(),
@@ -293,7 +300,7 @@ export function useTransferBookingForm(locale: string = "en") {
     confirmedBooking,
     isSubmitting: createBookingMutation.isPending,
     setFromLocationId, setToLocationId, setAdults, setChildrenCount,
-    setTripType, setAdditionalHours, setTripDate, setTripTime,
+    setTripType: handleTripTypeChange, setAdditionalHours, setTripDate, setTripTime,
     setReturnDate, setReturnTime, setCustomerName, handleCountryChange,
     setEmail, setCommunicationMethod,
     setPhoneNumber: (val: string) => setPhoneNumber(sanitizePhoneNumber(val)),

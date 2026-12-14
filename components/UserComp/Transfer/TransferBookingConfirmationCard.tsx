@@ -155,7 +155,7 @@ export function TransferBookingConfirmationCard({
           </div>
         </div>
         <div className="text-2xl font-bold text-[#0E4A68]">
-          {booking.currencySymbol || "$"}{typeof booking.totalPrice === "number" ? booking.totalPrice.toFixed(2) : "0.00"}
+          {booking.currencySymbol || "$"}{booking.totalPrice.toFixed(2)}
         </div>
       </div>
 

@@ -176,17 +176,18 @@ export function TransferVehicleCard({
           </div>
         </div>
 
-        {/* Middle: Additional Hour Rate related to the matched car */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white/80 rounded-[6px] p-2.5 border border-[#0E4A68]/15">
-          <div className="flex items-center gap-1.5 text-[#0E4A68] font-medium">
-            <FaClock className="w-3.5 h-3.5 text-[#0E4A68]" />
-            <span>{t.additionalHour}</span>
-            <span className="font-bold">{currencySymbol}{hourlyRate.toFixed(2)} {t.perHour}</span>
+        {isRoundTrip && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white/80 rounded-[6px] p-2.5 border border-[#0E4A68]/15">
+            <div className="flex items-center gap-1.5 text-[#0E4A68] font-medium">
+              <FaClock className="w-3.5 h-3.5 text-[#0E4A68]" />
+              <span>{t.additionalHour}</span>
+              <span className="font-bold">{currencySymbol}{hourlyRate.toFixed(2)} {t.perHour}</span>
+            </div>
+            <div className="text-[11px] text-[#0E4A68]/70">
+              {t.rateSpecific} {vehicleType || "matched vehicle"}
+            </div>
           </div>
-          <div className="text-[11px] text-[#0E4A68]/70">
-            {t.rateSpecific} {vehicleType || "matched vehicle"}
-          </div>
-        </div>
+        )}
 
         {/* Bottom Info: Route & People count, plus round-trip breakdown */}
         <div className="text-xs space-y-1.5 pt-2 border-t border-[#00000015]">

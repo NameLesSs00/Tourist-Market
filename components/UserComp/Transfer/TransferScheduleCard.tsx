@@ -142,53 +142,54 @@ export function TransferScheduleCard({
         </motion.div>
       )}
 
-      {/* Additional Waiting Hours (Related to Car) */}
-      <div className="pt-4 border-t border-[#00000015] space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-          <div className="flex items-center gap-2">
-            <FaClock className="w-4 h-4 text-[#0E4A68]" />
-            <span className="text-xs sm:text-sm font-bold text-[#0E4A68]">
-              {t.additionalHours}
+      {isRoundTrip && (
+        <div className="pt-4 border-t border-[#00000015] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+            <div className="flex items-center gap-2">
+              <FaClock className="w-4 h-4 text-[#0E4A68]" />
+              <span className="text-xs sm:text-sm font-bold text-[#0E4A68]">
+                {t.additionalHours}
+              </span>
+            </div>
+            <span className="text-xs font-semibold text-[#0E4A68]/80 bg-[#EBF5FA] px-2.5 py-0.5 rounded-full border border-[#0E4A68]/20 self-start sm:self-auto">
+              {currencySymbol}{additionalHourRate.toFixed(2)}{vehicleT.perHour} {vehicleName ? `(${discountT.specificTo} ${vehicleName})` : ""}
             </span>
           </div>
-          <span className="text-xs font-semibold text-[#0E4A68]/80 bg-[#EBF5FA] px-2.5 py-0.5 rounded-full border border-[#0E4A68]/20 self-start sm:self-auto">
-            {currencySymbol}{additionalHourRate.toFixed(2)}{vehicleT.perHour} {vehicleName ? `(${discountT.specificTo} ${vehicleName})` : ""}
-          </span>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center border border-[#00000030] rounded-[6px] overflow-hidden bg-white">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.88 }}
-              onClick={() => onAdditionalHoursChange(Math.max(0, additionalHours - 1))}
-              disabled={additionalHours <= 0}
-              className="w-10 h-10 flex items-center justify-center text-[#0E4A68] hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              aria-label="Decrease additional hours"
-            >
-              <FaMinus className="w-3 h-3" />
-            </motion.button>
-            <span className="w-12 text-center text-sm font-bold text-[#0E4A68]">
-              {additionalHours}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center border border-[#00000030] rounded-[6px] overflow-hidden bg-white">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.88 }}
+                onClick={() => onAdditionalHoursChange(Math.max(0, additionalHours - 1))}
+                disabled={additionalHours <= 0}
+                className="w-10 h-10 flex items-center justify-center text-[#0E4A68] hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                aria-label="Decrease additional hours"
+              >
+                <FaMinus className="w-3 h-3" />
+              </motion.button>
+              <span className="w-12 text-center text-sm font-bold text-[#0E4A68]">
+                {additionalHours}
+              </span>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.88 }}
+                onClick={() => onAdditionalHoursChange(Math.min(10, additionalHours + 1))}
+                disabled={additionalHours >= 10}
+                className="w-10 h-10 flex items-center justify-center text-[#0E4A68] hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                aria-label="Increase additional hours"
+              >
+                <FaPlus className="w-3 h-3" />
+              </motion.button>
+            </div>
+            <span className="text-xs text-[#0E4A68]/70">
+              {additionalHours === 0
+                ? t.noExtraHours
+                : `+${additionalHours} ${confirmT.hours} (+${currencySymbol}${(additionalHours * additionalHourRate).toFixed(2)})`}
             </span>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.88 }}
-              onClick={() => onAdditionalHoursChange(Math.min(10, additionalHours + 1))}
-              disabled={additionalHours >= 10}
-              className="w-10 h-10 flex items-center justify-center text-[#0E4A68] hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              aria-label="Increase additional hours"
-            >
-              <FaPlus className="w-3 h-3" />
-            </motion.button>
           </div>
-          <span className="text-xs text-[#0E4A68]/70">
-            {additionalHours === 0
-              ? t.noExtraHours
-              : `+${additionalHours} ${confirmT.hours} (+${currencySymbol}${(additionalHours * additionalHourRate).toFixed(2)})`}
-          </span>
         </div>
-      </div>
+      )}
     </motion.div>
   );
 }

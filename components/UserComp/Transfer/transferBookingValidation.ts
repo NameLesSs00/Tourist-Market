@@ -183,7 +183,7 @@ export function buildTransferBookingPayload(params: BuildPayloadParams): CreateT
   const isRoundTrip = params.tripType === TransferTripType.RoundTrip;
   const noteSegments: string[] = [];
   if (params.notes.trim()) noteSegments.push(params.notes.trim());
-  if (params.additionalHours > 0) {
+  if (isRoundTrip && params.additionalHours > 0) {
     noteSegments.push(`Additional waiting hours: ${params.additionalHours} hr(s)`);
   }
 

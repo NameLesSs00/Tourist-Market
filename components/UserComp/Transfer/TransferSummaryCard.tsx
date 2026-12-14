@@ -96,7 +96,7 @@ export function TransferSummaryCard({
         )}
 
         {/* Additional Hours Line Item */}
-        {!isMatchError && additionalHours > 0 && (
+        {!isMatchError && isRoundTrip && additionalHours > 0 && (
           <div className="flex items-center justify-between text-xs sm:text-sm text-amber-200">
             <span>{t.extraWaiting} ({additionalHours} {confirmT.hours} @ {currencySymbol}{additionalHourRate}{vehicleT.perHour}):</span>
             <span>+{currencySymbol}{extraHoursPrice.toFixed(2)}</span>

@@ -169,7 +169,7 @@ export interface CreateTransferBookingRequest {
 }
 
 export interface CreateTransferBookingResponse {
-  message?: string;
-  totalPrice?: number;
-  paymentMessage?: string;
+  message: string;
+  totalPrice: number;
+  paymentMessage: string;
 }
