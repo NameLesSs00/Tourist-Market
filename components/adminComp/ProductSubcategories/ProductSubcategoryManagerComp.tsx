@@ -45,13 +45,9 @@ export function ProductSubcategoryManagerComp() {
 
   // Fetch parent product categories for dropdown filter and name resolution
   const categoriesQuery = useAllProductCategoriesQuery();
-  const rawCategories = categoriesQuery.data as any;
   const categories: ProductCategoryItem[] = useMemo(() => {
-    if (Array.isArray(rawCategories)) return rawCategories;
-    if (Array.isArray(rawCategories?.items)) return rawCategories.items;
-    if (Array.isArray(rawCategories?.data?.items)) return rawCategories.data.items;
-    return [];
-  }, [rawCategories]);
+    return categoriesQuery.data ?? [];
+  }, [categoriesQuery.data]);
 
   // Map category ID to human-readable Category Name
   const categoryMap = useMemo(() => {

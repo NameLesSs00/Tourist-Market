@@ -15,6 +15,24 @@ import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 
 const REVIEWS_PAGE_SIZE = 50;
 
+interface PrivateExcursionRelatedApiItem {
+  id: string;
+  title?: string;
+  description?: string;
+  heroImage?: string | null;
+  images?: string[];
+  imageUrls?: string[];
+  displayOrder?: number;
+  adultPrice?: number;
+  adultPriceUsd?: number;
+  childPrice?: number;
+  childPriceUsd?: number;
+  infantPrice?: number;
+  infantPriceUsd?: number;
+  currency?: string;
+  prices?: Array<{ currencyCode?: string }>;
+}
+
 export function unwrap<T>(payload: unknown): T {
   const raw = payload as { data?: T } | T;
   return ((raw as { data?: T })?.data ?? raw) as T;
@@ -29,7 +47,7 @@ export function normalizePrivateExcursionImages(
   }));
 
   const rawPrimary =
-    excursion.primaryImageUrl || excursion.heroImageUrl || (excursion as any).heroImage;
+    excursion.primaryImageUrl || excursion.heroImageUrl || excursion.heroImage;
   const absolutePrimary = getBackendImageUrl(rawPrimary);
   const matchedPrimary =
     imageList.find((img) => img.imageUrl === absolutePrimary)?.imageUrl ||
@@ -43,7 +61,7 @@ export function normalizePrivateExcursionImages(
     imageList,
     primaryImageUrl: matchedPrimary,
     heroImageUrl:
-      getBackendImageUrl(excursion.heroImageUrl || (excursion as any).heroImage) || null,
+      getBackendImageUrl(excursion.heroImageUrl || excursion.heroImage) || null,
   };
 }
 
@@ -94,7 +112,7 @@ export async function fetchPrivateAttractions(
       `/private-excursions/${excursionId}/attractions`,
       { params: { lang, currency } }
     );
-    const rawList = unwrap<any[]>(data);
+    const rawList = unwrap<PrivateExcursionRelatedApiItem[]>(data);
     if (!Array.isArray(rawList)) return [];
 
     return rawList.map((item) => {
@@ -105,8 +123,8 @@ export async function fetchPrivateAttractions(
         ? item.imageUrls
         : [];
       const normalizedImages = rawImages
-        .map((img: string) => getBackendImageUrl(img))
-        .filter(Boolean) as string[];
+        .map((img) => getBackendImageUrl(img))
+        .filter((img): img is string => Boolean(img));
 
       if (hero && !normalizedImages.includes(hero)) {
         normalizedImages.unshift(hero);
@@ -140,7 +158,7 @@ export async function fetchPrivateServices(
       `/private-excursions/${excursionId}/services`,
       { params: { lang, currency } }
     );
-    const rawList = unwrap<any[]>(data);
+    const rawList = unwrap<PrivateExcursionRelatedApiItem[]>(data);
     if (!Array.isArray(rawList)) return [];
 
     return rawList.map((item) => {
@@ -151,8 +169,8 @@ export async function fetchPrivateServices(
         ? item.imageUrls
         : [];
       const normalizedImages = rawImages
-        .map((img: string) => getBackendImageUrl(img))
-        .filter(Boolean) as string[];
+        .map((img) => getBackendImageUrl(img))
+        .filter((img): img is string => Boolean(img));
 
       if (hero && !normalizedImages.includes(hero)) {
         normalizedImages.unshift(hero);

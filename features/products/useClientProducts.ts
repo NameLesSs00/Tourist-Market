@@ -86,8 +86,8 @@ export function useClientRelatedProductsQuery(
         pageSize: 8,
       });
 
-      let items = res.data?.items ?? [];
-      let candidates = items.filter((p) => p.id !== currentProductId);
+      const items = res.data?.items ?? [];
+      const candidates = items.filter((p) => p.id !== currentProductId);
 
       if (candidates.length < 4 && subCategoryId && subCategoryId > 0) {
         const fallbackRes = await getProducts({

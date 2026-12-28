@@ -47,7 +47,7 @@ export function TransferReviewsCommentsList({
 
   return (
     <div
-      className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 lg:h-[775px] flex flex-col font-poppins"
+      className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 flex-1 h-full min-h-0 flex flex-col font-poppins"
       style={{
         border: "0.8px solid #BBBBBB",
         boxShadow: "0px 2px 10px 0px rgba(0, 0, 0, 0.05)",
@@ -72,21 +72,6 @@ export function TransferReviewsCommentsList({
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-sm text-[#083952]/60">
           <div className="w-8 h-8 rounded-full border-2 border-[#0E4A68] border-t-transparent animate-spin mb-2" />
           <span>{t.loading}</span>
-        </div>
-      )}
-
-      {/* Empty state */}
-      {!isLoading && items.length === 0 && (
-        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#EBF5FA] text-[#0E4A68] flex items-center justify-center text-xl">
-            <FiMessageSquare className="w-5 h-5" />
-          </div>
-          <div className="text-[16px] font-bold text-[#083952]">
-            {t.noReviews}
-          </div>
-          <p className="text-[13px] text-gray-500 max-w-sm">
-            {t.emptyMessage}
-          </p>
         </div>
       )}
 

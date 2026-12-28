@@ -107,31 +107,46 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
       icon: <FaFacebookF className="h-4 w-4" />,
       href: contactSettings.socials.facebook,
       label: "Facebook",
+      style: { backgroundColor: "#1877F2" } as React.CSSProperties,
+      ringClass: "",
     },
     {
       icon: <FaInstagram className="h-4 w-4" />,
       href: contactSettings.socials.instagram,
       label: "Instagram",
+      style: {
+        background:
+          "linear-gradient(45deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%)",
+      } as React.CSSProperties,
+      ringClass: "",
     },
     {
       icon: <FaXTwitter className="h-4 w-4" />,
       href: contactSettings.socials.x,
       label: "X",
+      style: { backgroundColor: "#000000" } as React.CSSProperties,
+      ringClass: "ring-1 ring-white/25",
     },
     {
       icon: <FaYoutube className="h-4 w-4" />,
       href: contactSettings.socials.youtube,
       label: "YouTube",
+      style: { backgroundColor: "#FF0000" } as React.CSSProperties,
+      ringClass: "",
     },
     {
       icon: <FaTelegramPlane className="h-4 w-4" />,
       href: contactSettings.socials.telegram,
       label: "Telegram",
+      style: { backgroundColor: "#229ED9" } as React.CSSProperties,
+      ringClass: "",
     },
     {
       icon: <FaTiktok className="h-4 w-4" />,
       href: contactSettings.socials.tiktok,
       label: "TikTok",
+      style: { backgroundColor: "#000000" } as React.CSSProperties,
+      ringClass: "ring-1 ring-white/25",
     },
   ].filter((link) => Boolean(link.href));
 
@@ -259,7 +274,8 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
                   whileHover={{ scale: 1.15, y: -2 }}
                   whileTap={{ scale: 0.92 }}
                   transition={{ duration: 0.18 }}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white text-white transition-colors hover:bg-white hover:text-[#0E4A68]"
+                  style={social.style}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white shadow-sm transition-all hover:brightness-110 ${social.ringClass}`}
                 >
                   {social.icon}
                 </motion.a>

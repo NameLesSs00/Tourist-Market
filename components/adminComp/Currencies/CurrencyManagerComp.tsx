@@ -41,7 +41,7 @@ export function CurrencyManagerComp() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const queryParams = useMemo(() => {
-    const p: Record<string, any> = {
+    const p: Record<string, string | number | boolean> = {
       pageNumber: page,
       pageSize: PAGE_SIZE,
     };

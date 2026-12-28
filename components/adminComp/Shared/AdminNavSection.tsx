@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { FiChevronDown } from "react-icons/fi";
 import type { NavCategory } from "./adminNavConfig";
@@ -18,7 +18,6 @@ export function AdminNavSection({
   isSuper,
   onNavigate,
 }: AdminNavSectionProps) {
-  // Filter children based on permissions
   const visibleChildren = category.children.filter(
     (item) => !item.superAdminOnly || isSuper
   );
@@ -32,15 +31,30 @@ export function AdminNavSection({
     return pathname.startsWith(child.href);
   });
 
+  return (
+    <AdminNavSectionContent
+      key={hasActiveChild ? "active" : "inactive"}
+      category={category}
+      pathname={pathname}
+      isSuper={isSuper}
+      onNavigate={onNavigate}
+      visibleChildren={visibleChildren}
+      hasActiveChild={hasActiveChild}
+    />
+  );
+}
+
+function AdminNavSectionContent({
+  category,
+  pathname,
+  onNavigate,
+  visibleChildren,
+  hasActiveChild,
+}: AdminNavSectionProps & {
+  visibleChildren: NavCategory["children"];
+  hasActiveChild: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(hasActiveChild);
-
-  // Auto-expand when navigating into a child of this category
-  useEffect(() => {
-    if (hasActiveChild) {
-      setIsOpen(true);
-    }
-  }, [hasActiveChild]);
-
   const CategoryIcon = category.icon;
 
   return (

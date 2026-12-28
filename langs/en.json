@@ -236,9 +236,9 @@
         "dateLabel": "Excursion Date *",
         "adultsLabel": "Adults",
         "perPerson": "/person",
-        "childrenLabel": "Children 5-11.99",
+        "childrenLabel": "Children",
         "perChild": "/child",
-        "infantsLabel": "Infants 0-4.99",
+        "infantsLabel": "Infants",
         "perInfant": "/infant",
         "maxGuests": "Max",
         "guests": "guests",
@@ -285,6 +285,7 @@
         "valWhatsApp": "Please enter a valid WhatsApp number (7 to 15 digits).",
         "valHotel": "Please enter your hotel or pickup location (at least 2 characters).",
         "valRoom": "Please enter your hotel room number.",
+        "valDate": "Please select a trip date at least one day from today.",
         "valMaxGuests": "Total guests cannot exceed the maximum allowed",
         "successToast": "Booking request received! Check your confirmation below.",
         "errorToast": "Failed to submit booking. Please try again."
@@ -923,7 +924,8 @@
       "title": "Hotel Deliveries",
       "tagline": "ALL YOU NEED, DELIVERED TO YOUR DOOR",
       "description": "Order fresh food, Egyptian sweets, fruits, pharmacy essentials, and local souvenirs delivered straight to your hotel room in Hurghada.",
-      "imageAlt": "Hotel deliveries preview"
+      "imageAlt": "Hotel deliveries preview",
+      "exploreAll": "Explore All Products"
     },
     "categories": {
       "title": "Categories",

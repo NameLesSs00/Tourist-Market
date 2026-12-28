@@ -26,7 +26,7 @@ import type {
   TransferVehiclePriceItem,
 } from "@/models/transferVehiclePrice";
 import { TransferVehiclePriceFormPanel } from "./TransferVehiclePriceFormPanel";
-import { getVehicleTypeIcon } from "./vehicleIconHelper";
+import { VehicleTypeIcon } from "./VehicleTypeIcon";
 
 const PAGE_SIZE = 10;
 
@@ -57,10 +57,10 @@ export function TransferVehiclePriceList() {
   const updateMutation = useUpdateTransferVehiclePriceMutation();
   const deleteMutation = useDeleteTransferVehiclePriceMutation();
 
-  const allItems = vehiclePricesData?.items || [];
+  const allItems = vehiclePricesData?.items;
 
   const filteredItems = useMemo(() => {
-    return allItems.filter((item) => {
+    return (allItems ?? []).filter((item) => {
       if (selectedFrom && item.fromId !== selectedFrom) return false;
       if (selectedTo && item.toId !== selectedTo) return false;
       return true;
@@ -139,10 +139,9 @@ export function TransferVehiclePriceList() {
       header: "Vehicle Type",
       className: "w-[20%]",
       render: (row) => {
-        const VehicleIcon = getVehicleTypeIcon(row.vehicleTypeName);
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0E4A6820] bg-[#0E4A6810] px-2.5 py-1 text-xs font-semibold text-[#0E4A68]">
-            <VehicleIcon className="h-3 w-3" />
+            <VehicleTypeIcon name={row.vehicleTypeName} className="h-3 w-3" />
             <span>{row.vehicleTypeName || "Vehicle"}</span>
           </span>
         );

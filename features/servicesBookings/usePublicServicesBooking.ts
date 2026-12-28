@@ -31,7 +31,7 @@ export interface VipHurghadaBookingPayload extends BaseServiceBookingPayload {
   destinationTo: string;
 }
 
-export interface RealEstateBookingPayload extends BaseServiceBookingPayload {}
+export type RealEstateBookingPayload = BaseServiceBookingPayload;
 
 export interface TouristServiceBookingPayload extends BaseServiceBookingPayload {
   guideLanguage: ServicesGuideLanguage;

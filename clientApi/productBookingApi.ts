@@ -25,15 +25,18 @@ export async function getProductBookings(
   queryParams.PageNumber = params.pageNumber ?? 1;
   queryParams.PageSize = params.pageSize ?? 10;
 
-  const { data } = await apiClient.get<PagedProductBookingsResult>(
+  const { data } = await apiClient.get<
+    PagedProductBookingsResult | { data: PagedProductBookingsResult }
+  >(
     "/product-bookings",
     { params: queryParams }
   );
 
-  const raw = data as any;
-  if (raw?.items) return raw as PagedProductBookingsResult;
-  if (raw?.data?.items) return raw.data as PagedProductBookingsResult;
-  return raw as PagedProductBookingsResult;
+  const result = "data" in data ? data.data : data;
+  if (!Array.isArray(result.items)) {
+    throw new Error("Invalid product bookings response.");
+  }
+  return result;
 }
 
 export async function getProductBookingById(
@@ -43,26 +46,34 @@ export async function getProductBookingById(
   const params: Record<string, string> = {};
   if (currency?.trim()) params.currency = currency.trim();
 
-  const { data } = await apiClient.get<ProductBookingItem>(
+  const { data } = await apiClient.get<
+    ProductBookingItem | { data: ProductBookingItem }
+  >(
     `/product-bookings/${id}`,
     { params }
   );
 
-  const raw = data as any;
-  if (raw?.bookingId) return raw as ProductBookingItem;
-  if (raw?.data?.bookingId) return raw.data as ProductBookingItem;
-  return raw as ProductBookingItem;
+  const booking = "data" in data ? data.data : data;
+  if (typeof booking.bookingId !== "string") {
+    throw new Error("Invalid product booking response.");
+  }
+  return booking;
 }
 
 export async function createProductBooking(
   payload: CreateProductBookingRequest
 ): Promise<ProductBookingItem> {
-  const { data } = await apiClient.post<ProductBookingItem>(
+  const { data } = await apiClient.post<
+    ProductBookingItem | { data: ProductBookingItem }
+  >(
     "/product-bookings",
     payload
   );
-  const raw = data as any;
-  return (raw?.data || raw) as ProductBookingItem;
+  const booking = "data" in data ? data.data : data;
+  if (typeof booking.bookingId !== "string") {
+    throw new Error("Invalid product booking response.");
+  }
+  return booking;
 }
 
 export async function updateProductBookingStatus(

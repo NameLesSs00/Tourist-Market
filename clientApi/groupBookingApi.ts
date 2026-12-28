@@ -11,12 +11,13 @@ import type {
 export async function createGroupBooking(
   body: CreateGroupBookingRequest
 ): Promise<CreateGroupBookingResponse> {
-  const { data } = await apiClient.post<CreateGroupBookingResponse>(
+  const { data } = await apiClient.post<
+    CreateGroupBookingResponse | { data: CreateGroupBookingResponse }
+  >(
     "/bookings/excursions/group",
     body
   );
-  const raw = data as any;
-  return (raw?.data || raw) as CreateGroupBookingResponse;
+  return "data" in data ? data.data : data;
 }
 
 export async function getGroupBookings(

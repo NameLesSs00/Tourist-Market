@@ -5,9 +5,11 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { FiCheck, FiChevronDown } from "react-icons/fi";
 import { useClientCurrencies } from "@/features/currencies";
+import type { LangCode } from "@/models/localization";
+import { setLocaleCookie } from "@/shared/utils/localeCookie";
 
 interface LanguageOption {
-  code: string;
+  code: LangCode;
   name: string;
   flagSrc: string;
 }
@@ -37,16 +39,11 @@ export function MobileMenuSelectors({
   const [languageOpen, setLanguageOpen] = useState(false);
   const { currencies, selectedCurrency, setCurrency } = useClientCurrencies();
 
-  const initialLang = LANGUAGES.find((l) => l.code === currentLocale) || LANGUAGES[0];
-  const [selectedLanguage, setSelectedLanguage] = useState<LanguageOption>(initialLang);
+  const selectedLanguage =
+    LANGUAGES.find((language) => language.code === currentLocale) || LANGUAGES[0];
 
   const currencyRef = useRef<HTMLDivElement>(null);
   const languageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const match = LANGUAGES.find((l) => l.code === currentLocale);
-    if (match) setSelectedLanguage(match);
-  }, [currentLocale]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -62,16 +59,14 @@ export function MobileMenuSelectors({
   }, []);
 
   const handleLanguageChange = (item: LanguageOption) => {
-    setSelectedLanguage(item);
     setLanguageOpen(false);
     onSelectLocale?.();
 
-    document.cookie = `NEXT_LOCALE=${item.code}; path=/; max-age=31536000; SameSite=Lax`;
+    setLocaleCookie(item.code);
 
     const segments = pathname?.split("/").filter(Boolean) || [];
     if (segments.length > 0 && ["en", "fr", "de", "ru"].includes(segments[0])) {
-      segments[0] = item.code;
-      router.push("/" + segments.join("/"));
+      router.push(`/${[item.code, ...segments.slice(1)].join("/")}`);
     } else {
       router.push(`/${item.code}${pathname === "/" ? "" : pathname}`);
     }

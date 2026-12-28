@@ -37,19 +37,7 @@ export function TransferReviewList({ items, isLoading = false }: TransferReviewL
   }
 
   if (items.length === 0) {
-    return (
-      <div className="bg-[#FFFFFF] rounded-[8.38px] border-[0.52px] border-[#888888] shadow-[0px_1.05px_8.38px_1.05px_rgba(0,0,0,0.2)] p-8 text-center space-y-3 font-poppins">
-        <div className="w-12 h-12 rounded-full bg-[#EBF5FA] text-[#0E4A68] flex items-center justify-center mx-auto text-xl">
-          <FiMessageSquare className="w-5 h-5" />
-        </div>
-        <div className="text-sm sm:text-base font-bold text-[#0E4A68]">
-          No Reviews Yet
-        </div>
-        <p className="text-xs text-[#0E4A68]/70 max-w-sm mx-auto">
-          Be the first customer to share your transfer journey with us using the review form above!
-        </p>
-      </div>
-    );
+    return null;
   }
 
   const visibleItems = items.slice(0, visibleCount);

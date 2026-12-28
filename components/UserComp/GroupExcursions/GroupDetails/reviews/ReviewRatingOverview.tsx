@@ -29,7 +29,7 @@ export function ReviewRatingOverview({
   const reviewCountLabel =
     totalReviewsVal > 0
       ? `${totalReviewsVal} ${totalReviewsVal === 1 ? t.reviewSingle : t.reviewPlural}`
-      : t.noReviews;
+      : "";
 
   return (
     <div

@@ -30,6 +30,7 @@ export function GroupDetailsSection({
   const dict = useClientDictionary();
   const heroT = dict.groupExcursions.details.hero;
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [minBookingDate, setMinBookingDate] = useState("");
 
   const { data, isLoading, isError, error } = useGroupExcursionDetailsQuery(
     excursionId,
@@ -88,6 +89,9 @@ export function GroupDetailsSection({
   }
 
   const handleOpenBooking = () => {
+    setMinBookingDate(
+      new Date(Date.now() + 86400000).toISOString().split("T")[0]
+    );
     setIsBookingOpen(true);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -140,6 +144,7 @@ export function GroupDetailsSection({
                   <GroupBookingForm
                     detail={detail}
                     locale={locale}
+                    minDate={minBookingDate}
                     onBack={handleCloseBooking}
                   />
                 </motion.div>

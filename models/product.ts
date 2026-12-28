@@ -44,7 +44,7 @@ export interface DeletedProductQueryParams {
   pageSize?: number;
 }
 
-export interface ProductDetail extends ProductListItem {}
+export type ProductDetail = ProductListItem;
 
 /** Value object for a key in POST/PUT request */
 export interface ProductKeyUpsertValue {

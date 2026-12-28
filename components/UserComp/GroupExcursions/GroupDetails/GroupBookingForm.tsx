@@ -17,12 +17,14 @@ import {
   BookingPickupFields,
 } from "./booking";
 import { isValidPhoneNumber, sanitizePhoneNumber } from "@/shared/utils/phoneUtils";
+import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { formatGroupDuration } from "../utils/groupDetailLocalization";
 
 interface GroupBookingFormProps {
   detail: GroupExcursionDetail;
   onBack: () => void;
+  minDate: string;
   locale?: string;
   initialDate?: string;
   initialAdults?: number;
@@ -33,6 +35,7 @@ interface GroupBookingFormProps {
 export function GroupBookingForm({
   detail,
   onBack,
+  minDate,
   locale = "en",
   initialDate = "",
   initialAdults = 1,
@@ -43,8 +46,7 @@ export function GroupBookingForm({
   const t = dict.groupExcursions.details.bookingForm;
   const heroT = dict.groupExcursions.details.hero;
 
-  const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split("T")[0];
-  const [date, setDate] = useState<string>(initialDate || tomorrowStr);
+  const [date, setDate] = useState<string>(initialDate || minDate);
   const [adults, setAdults] = useState<number>(Math.max(1, initialAdults));
   const [children, setChildren] = useState<number>(initialChildren);
   const [infants, setInfants] = useState<number>(initialInfants);
@@ -104,6 +106,10 @@ export function GroupBookingForm({
       toast.error(t.valRoom);
       return;
     }
+    if (!date || date < minDate) {
+      toast.error(t.valDate);
+      return;
+    }
 
     const totalGuests = adults + children + infants;
     if (detail.maxParticipants && detail.maxParticipants > 0 && totalGuests > detail.maxParticipants) {
@@ -136,8 +142,8 @@ export function GroupBookingForm({
           setConfirmedBooking(res);
           toast.success(t.successToast);
         },
-        onError: (err: any) => {
-          toast.error(err?.response?.data?.message || err?.message || t.errorToast);
+        onError: (err) => {
+          toast.error(extractErrorMessage(err, t.errorToast));
         },
       }
     );
@@ -160,12 +166,11 @@ export function GroupBookingForm({
         hotelName={hotelName}
         roomNumber={roomNumber}
         adults={adults}
-        children={children}
+        childrenCount={children}
         infants={infants}
         paymentMethod={paymentMethod}
         contactNumber={sameAsPhone ? phone : whatsApp}
         onBack={onBack}
-        locale={locale}
       />
     );
   }
@@ -207,11 +212,11 @@ export function GroupBookingForm({
         <BookingGuestsSelector
           date={date}
           onDateChange={setDate}
-          minDate={tomorrowStr}
+          minDate={minDate}
           adults={adults}
           onAdultsChange={setAdults}
           adultPrice={detail.adultPrice}
-          children={children}
+          childrenCount={children}
           onChildrenChange={setChildren}
           childPrice={detail.childPrice}
           infants={infants}

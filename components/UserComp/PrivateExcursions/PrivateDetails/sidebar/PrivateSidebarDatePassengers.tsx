@@ -3,6 +3,9 @@
 import React from "react";
 import { FiMinus, FiPlus } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
+import { DatePicker } from "@/components/UserComp/Shared/DatePicker";
 
 interface PrivateSidebarDatePassengersProps {
   tomorrowStr: string;
@@ -11,7 +14,7 @@ interface PrivateSidebarDatePassengersProps {
   dateError?: string;
   adults: number;
   setAdults: (fn: (prev: number) => number) => void;
-  children: number;
+  childrenCount: number;
   setChildren: (fn: (prev: number) => number) => void;
   infants: number;
   setInfants: (fn: (prev: number) => number) => void;
@@ -33,7 +36,7 @@ export function PrivateSidebarDatePassengers({
   dateError,
   adults,
   setAdults,
-  children,
+  childrenCount,
   setChildren,
   infants,
   setInfants,
@@ -43,26 +46,25 @@ export function PrivateSidebarDatePassengers({
 }: PrivateSidebarDatePassengersProps) {
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.sidebar;
+  const ageRanges = usePublicAgeRanges(InfoModule.Excursion, locale);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {/* Booking Date */}
       <div>
-        <label className="block text-[14px] font-semibold text-[#083952] mb-1.5">
+        <label className="block text-[13px] font-semibold text-[#083952] mb-1">
           {t.bookingDate || "Booking Date"}
         </label>
         <div className="relative">
-          <input
+          <DatePicker
             id="private-booking-date-input"
-            type="date"
             min={tomorrowStr}
             value={bookingDate}
-            onChange={(e) => setBookingDate(e.target.value)}
-            className={`w-full px-4 py-2.5 rounded-lg border text-[14px] text-[#083952] focus:outline-none bg-white cursor-pointer transition-colors ${
-              dateError
-                ? "border-red-500 focus:border-red-500"
-                : "border-[#BBBBBB] focus:border-[#DE7423]"
-            }`}
+            onChange={setBookingDate}
+            locale={locale}
+            accent="orange"
+            hasError={Boolean(dateError)}
+            inputClassName="px-3 py-2 text-[13px]"
           />
         </div>
         {dateError && (
@@ -73,24 +75,27 @@ export function PrivateSidebarDatePassengers({
       </div>
 
       {/* Passenger Steppers */}
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-3 gap-2">
         {/* Adult */}
         <div
-          className="flex flex-col items-center p-2.5 rounded-lg bg-white"
+          className="flex flex-col items-center p-2 rounded-lg bg-white"
           style={{ border: "0.8px solid #CCCCCC" }}
         >
-          <div className="w-5 h-5 mb-1 flex items-center justify-center text-[#DE7423]">
-            <svg width="14" height="18" viewBox="0 0 14 18" fill="none">
+          <div className="w-4 h-4 mb-0.5 flex items-center justify-center text-[#DE7423]">
+            <svg width="12" height="16" viewBox="0 0 14 18" fill="none">
               <path
                 d="M7 0C8.65685 0 10 1.34315 10 3C10 4.65685 8.65685 6 7 6C5.34315 6 4 4.65685 4 3C4 1.34315 5.34315 0 7 0ZM7 8C10.866 8 14 9.567 14 12V18H0V12C0 9.567 3.13401 8 7 8Z"
                 fill="#DE7423"
               />
             </svg>
           </div>
-          <span className="text-[13px] font-semibold text-[#0E4A68]">
+          <span className="text-[12px] font-semibold text-[#0E4A68] leading-tight">
             {t.adult || "Adult"}
           </span>
-          <div className="flex items-center gap-2 mt-2">
+          {ageRanges.adult && (
+            <span className="text-[10px] text-[#64748B] leading-tight">({ageRanges.adult})</span>
+          )}
+          <div className="flex items-center gap-1.5 mt-1.5">
             <button
               type="button"
               onClick={() => setAdults((prev) => Math.max(1, prev - 1))}
@@ -113,21 +118,24 @@ export function PrivateSidebarDatePassengers({
 
         {/* Child */}
         <div
-          className="flex flex-col items-center p-2.5 rounded-lg bg-white"
+          className="flex flex-col items-center p-2 rounded-lg bg-white"
           style={{ border: "0.8px solid #CCCCCC" }}
         >
-          <div className="w-5 h-5 mb-1 flex items-center justify-center text-[#DE7423]">
-            <svg width="12" height="15" viewBox="0 0 14 18" fill="none">
+          <div className="w-4 h-4 mb-0.5 flex items-center justify-center text-[#DE7423]">
+            <svg width="11" height="14" viewBox="0 0 14 18" fill="none">
               <path
                 d="M7 0C8.65685 0 10 1.34315 10 3C10 4.65685 8.65685 6 7 6C5.34315 6 4 4.65685 4 3C4 1.34315 5.34315 0 7 0ZM7 8C10.866 8 14 9.567 14 12V18H0V12C0 9.567 3.13401 8 7 8Z"
                 fill="#DE7423"
               />
             </svg>
           </div>
-          <span className="text-[13px] font-semibold text-[#0E4A68]">
+          <span className="text-[12px] font-semibold text-[#0E4A68] leading-tight">
             {t.child || "Child"}
           </span>
-          <div className="flex items-center gap-2 mt-2">
+          {ageRanges.child && (
+            <span className="text-[10px] text-[#64748B] leading-tight">({ageRanges.child})</span>
+          )}
+          <div className="flex items-center gap-1.5 mt-1.5">
             <button
               type="button"
               onClick={() => setChildren((prev) => Math.max(0, prev - 1))}
@@ -136,7 +144,7 @@ export function PrivateSidebarDatePassengers({
               <FiMinus size={12} />
             </button>
             <span className="text-[14px] font-bold text-[#083952] min-w-[16px] text-center">
-              {children}
+              {childrenCount}
             </span>
             <button
               type="button"
@@ -150,21 +158,24 @@ export function PrivateSidebarDatePassengers({
 
         {/* Infant */}
         <div
-          className="flex flex-col items-center p-2.5 rounded-lg bg-white"
+          className="flex flex-col items-center p-2 rounded-lg bg-white"
           style={{ border: "0.8px solid #CCCCCC" }}
         >
-          <div className="w-5 h-5 mb-1 flex items-center justify-center text-[#DE7423]">
-            <svg width="10" height="13" viewBox="0 0 14 18" fill="none">
+          <div className="w-4 h-4 mb-0.5 flex items-center justify-center text-[#DE7423]">
+            <svg width="10" height="12" viewBox="0 0 14 18" fill="none">
               <path
                 d="M7 0C8.65685 0 10 1.34315 10 3C10 4.65685 8.65685 6 7 6C5.34315 6 4 4.65685 4 3C4 1.34315 5.34315 0 7 0ZM7 8C10.866 8 14 9.567 14 12V18H0V12C0 9.567 3.13401 8 7 8Z"
                 fill="#DE7423"
               />
             </svg>
           </div>
-          <span className="text-[13px] font-semibold text-[#0E4A68]">
+          <span className="text-[12px] font-semibold text-[#0E4A68] leading-tight">
             {t.infant || "Infant"}
           </span>
-          <div className="flex items-center gap-2 mt-2">
+          {ageRanges.infant && (
+            <span className="text-[10px] text-[#64748B] leading-tight">({ageRanges.infant})</span>
+          )}
+          <div className="flex items-center gap-1.5 mt-1.5">
             <button
               type="button"
               onClick={() => setInfants((prev) => Math.max(0, prev - 1))}
@@ -188,11 +199,11 @@ export function PrivateSidebarDatePassengers({
 
       {/* Vehicle Row */}
       <div>
-        <label className="block text-[14px] font-semibold text-[#083952] mb-1.5">
+        <label className="block text-[13px] font-semibold text-[#083952] mb-1">
           {t.vehicleType || "Vehicle Type"}
         </label>
         <div
-          className="flex items-center justify-between px-4 py-3 rounded-lg bg-white min-h-[52px]"
+          className="flex items-center justify-between px-3 py-2 rounded-lg bg-white min-h-[42px]"
           style={{ border: "0.8px solid #BBBBBB" }}
         >
           {isVehicleLoading ? (

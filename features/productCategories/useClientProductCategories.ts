@@ -29,12 +29,7 @@ export function useClientProductCategoriesQuery(locale: string = "en") {
         lang: locale,
         language: locale,
       });
-      const raw: any = res;
-      if (Array.isArray(raw?.data?.items)) return raw.data.items;
-      if (Array.isArray(raw?.items)) return raw.items;
-      if (Array.isArray(raw?.data)) return raw.data;
-      if (Array.isArray(raw)) return raw;
-      return [];
+      return res.data.items;
     },
     staleTime: 60 * 1000,
   });
@@ -57,12 +52,7 @@ export function useClientProductSubcategoriesQuery(
         lang: locale,
         language: locale,
       });
-      const raw: any = res;
-      if (Array.isArray(raw?.data?.items)) return raw.data.items;
-      if (Array.isArray(raw?.items)) return raw.items;
-      if (Array.isArray(raw?.data)) return raw.data;
-      if (Array.isArray(raw)) return raw;
-      return [];
+      return res.data.items;
     },
     staleTime: 60 * 1000,
   });

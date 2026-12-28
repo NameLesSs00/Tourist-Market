@@ -12,7 +12,9 @@ import type {
 export async function getGroupExcursions(
   params: GroupExcursionQueryParams = {}
 ): Promise<GroupExcursionListResponse> {
-  const { data } = await apiClient.get<GroupExcursionListResponse>(
+  const { data } = await apiClient.get<
+    GroupExcursionListResponse | { data: GroupExcursionListResponse }
+  >(
     "/admin/excursions/group",
     {
       params: {
@@ -23,8 +25,7 @@ export async function getGroupExcursions(
       },
     }
   );
-  const raw = data as any;
-  return (raw?.data || raw) as GroupExcursionListResponse;
+  return "data" in data ? data.data : data;
 }
 
 export async function getGroupExcursionById(
@@ -32,12 +33,13 @@ export async function getGroupExcursionById(
   lang: string = "en",
   currency: string = "USD"
 ): Promise<GroupExcursionDetailItem> {
-  const { data } = await apiClient.get<GroupExcursionDetailItem>(
+  const { data } = await apiClient.get<
+    GroupExcursionDetailItem | { data: GroupExcursionDetailItem }
+  >(
     `/admin/excursions/${id}`,
     { params: { lang, currency } }
   );
-  const raw = data as any;
-  return (raw?.data || raw) as GroupExcursionDetailItem;
+  return "data" in data ? data.data : data;
 }
 
 export async function getGroupExcursionAllLanguages(
@@ -76,7 +78,7 @@ export async function getGroupExcursionAllLanguages(
   const categoryId =
     baseItem.category?.id ||
     baseItem.categoryId ||
-    (baseItem as any)?.categorySlug ||
+    baseItem.categorySlug ||
     "";
 
   return {
@@ -94,13 +96,14 @@ export async function createGroupExcursion(
   body: GroupExcursionCreateRequest,
   lang: string = "en"
 ): Promise<{ id: string; success?: boolean }> {
-  const { data } = await apiClient.post<{ id: string; success?: boolean }>(
+  const { data } = await apiClient.post<
+    { id: string; success?: boolean } | { data: { id: string; success?: boolean } }
+  >(
     "/admin/excursions/group",
     body,
     { params: { lang } }
   );
-  const raw = data as any;
-  return raw?.data || raw;
+  return "data" in data ? data.data : data;
 }
 
 export async function updateGroupExcursion(
@@ -112,13 +115,14 @@ export async function updateGroupExcursion(
     ...body,
     excursionType: body.excursionType || body.translations?.excursionType?.en || "",
   };
-  const { data } = await apiClient.put<{ success?: boolean }>(
+  const { data } = await apiClient.put<
+    { success?: boolean } | { data: { success?: boolean } }
+  >(
     `/admin/excursions/${id}`,
     payload,
     { params: { lang } }
   );
-  const raw = data as any;
-  return raw?.data || raw;
+  return "data" in data ? data.data : data;
 }
 
 export async function deleteGroupExcursion(

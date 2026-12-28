@@ -4,6 +4,7 @@ import React from "react";
 import { FiChevronDown } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { Time24Select } from "@/components/UserComp/Shared/Time24Select";
+import { DatePicker } from "@/components/UserComp/Shared/DatePicker";
 import {
   ServiceBookingFormData,
   ServiceFieldErrors,
@@ -37,15 +38,16 @@ export function TouristServiceFields({
         <label className="text-xs sm:text-sm font-semibold text-[#0E4A68]">
           {t.serviceDateLabel} <span className="text-red-500">*</span>
         </label>
-        <input
-          type="date"
-          name="tourDate"
+        <DatePicker
           min={todayStr}
-          required
           value={formData.tourDate}
-          onChange={onChange}
-          onClick={triggerPicker}
-          className={getPickerInputClass(Boolean(fieldErrors.tourDate))}
+          onChange={(val) =>
+            onChange({
+              target: { name: "tourDate", value: val },
+            } as React.ChangeEvent<HTMLInputElement>)
+          }
+          locale={locale}
+          hasError={Boolean(fieldErrors.tourDate)}
         />
         {fieldErrors.tourDate && (
           <span className="text-[11px] sm:text-xs text-rose-500 font-medium">

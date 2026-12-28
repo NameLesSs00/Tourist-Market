@@ -121,7 +121,7 @@ export function PrivateExcursionCard({
           </div>
 
           {/* Star Rating */}
-          {hasRating ? (
+          {hasRating && (
             <div className="flex items-center gap-1">
               <span className="font-bold text-[#0E4A68] text-sm">
                 {rating.toFixed(1)}
@@ -156,10 +156,6 @@ export function PrivateExcursionCard({
                 })}
               </div>
             </div>
-          ) : (
-            <span className="inline-flex items-center rounded-full bg-[#0E4A68]/5 px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
-              {dict.privateExcursions.details.reviews.noReviews}
-            </span>
           )}
         </div>
 

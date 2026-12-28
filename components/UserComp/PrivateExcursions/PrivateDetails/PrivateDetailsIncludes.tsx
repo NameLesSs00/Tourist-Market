@@ -8,19 +8,17 @@ import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext"
 interface PrivateDetailsIncludesProps {
   includes?: string[];
   excludes?: string[];
-  locale?: string;
 }
 
 export function PrivateDetailsIncludes({
   includes,
   excludes,
-  locale = "en",
 }: PrivateDetailsIncludesProps) {
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.includes;
 
-  const fallbackIncludes = ((t as any).defaultIncludes as string[]) || [];
-  const fallbackExcludes = ((t as any).defaultExcludes as string[]) || [];
+  const fallbackIncludes = t.defaultIncludes || [];
+  const fallbackExcludes = t.defaultExcludes || [];
 
   const displayIncludes = includes && includes.length > 0 ? includes : fallbackIncludes;
   const displayExcludes = excludes && excludes.length > 0 ? excludes : fallbackExcludes;

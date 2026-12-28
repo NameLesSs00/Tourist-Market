@@ -80,7 +80,7 @@ export function useCreatePrivateExcursionMutation() {
     }) => {
       const sanitized = fillMissingPrivateExcursionLanguages(body);
       const res = await createPrivateExcursion(sanitized);
-      const createdId = res.data?.id || (res as any)?.id || (res as any)?.data?.id;
+      const createdId = res.data?.id;
 
       if (createdId) {
         if (attractionIds && attractionIds.length > 0) {

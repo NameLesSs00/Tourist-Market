@@ -18,12 +18,13 @@ export async function getAdminExcursionById(
   lang: string = "en",
   currency: string = "USD"
 ): Promise<ExcursionAdminDetailResponse> {
-  const { data } = await apiClient.get<ExcursionAdminDetailResponse>(
+  const { data } = await apiClient.get<
+    ExcursionAdminDetailResponse | { data: ExcursionAdminDetailResponse }
+  >(
     `/admin/excursions/${id}`,
     { params: { lang, currency } }
   );
-  const raw = data as any;
-  return (raw?.data || raw) as ExcursionAdminDetailResponse;
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -32,11 +33,12 @@ export async function getAdminExcursionById(
 export async function getExcursionImages(
   excursionId: string
 ): Promise<ExcursionImageItem[]> {
-  const { data } = await apiClient.get<ExcursionImageItem[]>(
+  const { data } = await apiClient.get<
+    ExcursionImageItem[] | { data: ExcursionImageItem[] }
+  >(
     `/admin/excursions/${excursionId}/images`
   );
-  const raw = data as any;
-  return (raw?.data || raw || []) as ExcursionImageItem[];
+  return Array.isArray(data) ? data : data.data;
 }
 
 /**
@@ -50,7 +52,9 @@ export async function uploadExcursionImage(
   const formData = new FormData();
   formData.append("file", file);
 
-  const { data } = await apiClient.post<ExcursionImageItem>(
+  const { data } = await apiClient.post<
+    ExcursionImageItem | { data: ExcursionImageItem }
+  >(
     `/admin/excursions/${excursionId}/images`,
     formData,
     {
@@ -58,8 +62,7 @@ export async function uploadExcursionImage(
       headers: { "Content-Type": "multipart/form-data" },
     }
   );
-  const raw = data as any;
-  return (raw?.data || raw) as ExcursionImageItem;
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -69,12 +72,13 @@ export async function setExcursionPrimaryImage(
   excursionId: string,
   imageId: string
 ): Promise<SetPrimaryImageResponse> {
-  const { data } = await apiClient.put<SetPrimaryImageResponse>(
+  const { data } = await apiClient.put<
+    SetPrimaryImageResponse | { data: SetPrimaryImageResponse }
+  >(
     `/admin/excursions/${excursionId}/primary-image`,
     { imageId }
   );
-  const raw = data as any;
-  return (raw?.data || raw) as SetPrimaryImageResponse;
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -100,15 +104,17 @@ export async function uploadExcursionHeroImage(
   const formData = new FormData();
   formData.append("file", file);
 
-  const { data } = await apiClient.post<{ success?: boolean; message?: string; heroImageUrl?: string }>(
+  const { data } = await apiClient.post<
+    | { success?: boolean; message?: string; heroImageUrl?: string }
+    | { data: { success?: boolean; message?: string; heroImageUrl?: string } }
+  >(
     `/admin/excursions/${excursionId}/hero-image`,
     formData,
     {
       headers: { "Content-Type": "multipart/form-data" },
     }
   );
-  const raw = data as any;
-  return raw?.data || raw;
+  return "data" in data ? data.data : data;
 }
 
 /**

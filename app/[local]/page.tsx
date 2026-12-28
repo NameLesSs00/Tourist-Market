@@ -5,6 +5,7 @@ import {
   HomeFilterSection,
   GroupExcursionsHomeSection,
   PrivateExcursionsHomeSection,
+  HotelDeliveriesHomeSection,
   Services,
   BlogsHomeSection,
   FaqSection,
@@ -44,6 +45,7 @@ async function HomeResolved({ params }: PageProps) {
       <HomeFilterSection locale={local} />
       <GroupExcursionsHomeSection locale={local} />
       <PrivateExcursionsHomeSection locale={local} />
+      <HotelDeliveriesHomeSection locale={local} />
       <Services locale={local} />
       <BlogsHomeSection locale={local} />
       <FaqSection locale={local} />

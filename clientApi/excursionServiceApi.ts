@@ -30,8 +30,10 @@ export async function getExcursionServices(
   };
   if (params.excursionId?.trim()) queryParams.excursionId = params.excursionId.trim();
 
-  const { data } = await apiClient.get<any>("/ExcursionServices/options", { params: queryParams });
-  return (data?.data ?? data) as ExcursionServiceListResponse;
+  const { data } = await apiClient.get<
+    ExcursionServiceListResponse | { data: ExcursionServiceListResponse }
+  >("/ExcursionServices/options", { params: queryParams });
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -42,10 +44,12 @@ export async function getExcursionServiceById(
   lang: string = "en",
   currency: string = "USD"
 ): Promise<ExcursionServiceItem> {
-  const { data } = await apiClient.get<any>(`/ExcursionServices/options/${id}`, {
+  const { data } = await apiClient.get<
+    ExcursionServiceItem | { data: ExcursionServiceItem }
+  >(`/ExcursionServices/options/${id}`, {
     params: { lang, currency },
   });
-  return (data?.data ?? data) as ExcursionServiceItem;
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -92,8 +96,10 @@ export async function createExcursionService(
     title: fillMissingExcursionServiceLanguages(body.title),
     description: fillMissingExcursionServiceLanguages(body.description),
   };
-  const { data } = await apiClient.post<any>("/ExcursionServices/options", payload);
-  return (data?.data ?? data) as ExcursionServiceItem;
+  const { data } = await apiClient.post<
+    ExcursionServiceItem | { data: ExcursionServiceItem }
+  >("/ExcursionServices/options", payload);
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -108,8 +114,10 @@ export async function updateExcursionService(
     title: fillMissingExcursionServiceLanguages(body.title),
     description: fillMissingExcursionServiceLanguages(body.description),
   };
-  const { data } = await apiClient.put<any>(`/ExcursionServices/options/${id}`, payload);
-  return (data?.data ?? data) as ExcursionServiceItem;
+  const { data } = await apiClient.put<
+    ExcursionServiceItem | { data: ExcursionServiceItem }
+  >(`/ExcursionServices/options/${id}`, payload);
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -129,18 +137,22 @@ export async function uploadExcursionServiceHero(
 ): Promise<ExcursionServiceHeroUploadResponse> {
   const formData = new FormData();
   formData.append("file", file);
-  const { data } = await apiClient.post<any>(`/ExcursionServices/options/${optionId}/hero`, formData, {
+  const { data } = await apiClient.post<
+    ExcursionServiceHeroUploadResponse | { data: ExcursionServiceHeroUploadResponse }
+  >(`/ExcursionServices/options/${optionId}/hero`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
-  return (data?.data ?? data) as ExcursionServiceHeroUploadResponse;
+  return "data" in data ? data.data : data;
 }
 
 /**
  * Gets the hero image URL of a service option.
  */
 export async function getExcursionServiceHero(optionId: string): Promise<ExcursionServiceHeroUploadResponse> {
-  const { data } = await apiClient.get<any>(`/ExcursionServices/options/${optionId}/hero`);
-  return (data?.data ?? data) as ExcursionServiceHeroUploadResponse;
+  const { data } = await apiClient.get<
+    ExcursionServiceHeroUploadResponse | { data: ExcursionServiceHeroUploadResponse }
+  >(`/ExcursionServices/options/${optionId}/hero`);
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -167,8 +179,10 @@ export async function uploadExcursionServiceImages(optionId: string, files: File
  * Gets the gallery images list of a service option.
  */
 export async function getExcursionServiceImages(optionId: string): Promise<ExcursionServiceImage[]> {
-  const { data } = await apiClient.get<any>(`/ExcursionServices/options/${optionId}/images`);
-  return Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
+  const { data } = await apiClient.get<
+    ExcursionServiceImage[] | { data: ExcursionServiceImage[] }
+  >(`/ExcursionServices/options/${optionId}/images`);
+  return Array.isArray(data) ? data : data.data;
 }
 
 /**

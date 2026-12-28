@@ -8,6 +8,7 @@ import type { DeliveryProductItem } from "@/models/deliveryProduct";
 import { useCurrencyFormat } from "@/features/currencies/useFormattedPrice";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { Time24Select } from "@/components/UserComp/Shared/Time24Select";
+import { DatePicker } from "@/components/UserComp/Shared/DatePicker";
 
 interface DeliveryInfoCardProps {
   formData: CartDeliveryFormData;
@@ -133,19 +134,11 @@ export function DeliveryInfoCard({
             <label className="text-[14px] font-medium text-[#0E4A68]">
               {t.deliveryDate} <span className="text-red-500">*</span>
             </label>
-            <input
-              type="date"
-              required
+            <DatePicker
               value={formData.deliveryDate}
-              onChange={(e) => onChange("deliveryDate", e.target.value)}
-              onClick={(e) => {
-                try {
-                  (e.currentTarget as HTMLInputElement).showPicker?.();
-                } catch {
-                  // Fallback for browsers without showPicker support
-                }
-              }}
-              className="w-full px-4 py-2.5 rounded-[5px] border border-[#888888]/60 text-sm text-[#0E4A68] bg-white focus:outline-none focus:border-[#0E4A68] transition-colors cursor-pointer"
+              onChange={(val) => onChange("deliveryDate", val)}
+              locale={locale}
+              inputClassName="px-4 py-2.5 rounded-[5px] border-[#888888]/60 text-sm"
             />
           </div>
         </div>

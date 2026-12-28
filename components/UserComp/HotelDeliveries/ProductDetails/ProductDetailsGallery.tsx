@@ -5,6 +5,7 @@ import Image from "next/image";
 import { FiChevronLeft, FiChevronRight, FiCamera } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface ProductDetailsGalleryProps {
   images?: string[];
@@ -58,6 +59,14 @@ export function ProductDetailsGallery({
         }}
         onClick={() => setLightboxOpen(true)}
       >
+        {/* Share Button Overlay */}
+        <div
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ShareButton title={title} />
+        </div>
+
         {/* Left Arrow Button */}
         <button
           type="button"

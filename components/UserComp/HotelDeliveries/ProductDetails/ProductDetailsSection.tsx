@@ -46,9 +46,10 @@ export function ProductDetailsSection({
     locale
   );
 
+  const productImages = product?.images;
   const galleryImages = useMemo(() => {
-    if (product?.images && product.images.length > 0) {
-      const urls = product.images
+    if (productImages && productImages.length > 0) {
+      const urls = productImages
         .slice()
         .sort((a, b) => a.displayOrder - b.displayOrder)
         .map((img) => getBackendImageUrl(img.imageUrl))
@@ -56,7 +57,7 @@ export function ProductDetailsSection({
       return urls.length > 0 ? urls : undefined;
     }
     return undefined;
-  }, [product?.images]);
+  }, [productImages]);
 
   // Show dedicated skeleton while product data is being fetched
   if (isProductLoading) {

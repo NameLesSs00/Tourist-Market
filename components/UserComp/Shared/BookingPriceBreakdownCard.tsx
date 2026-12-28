@@ -8,6 +8,8 @@ import type {
   PreviewPrivatePriceResponse,
 } from "@/models/excursionPricePreview";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { formatAgeLabel, usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
 
 export interface BookingPriceBreakdownCardProps {
   privateResult?: PreviewPrivatePriceResponse | null;
@@ -15,6 +17,7 @@ export interface BookingPriceBreakdownCardProps {
   isLoading?: boolean;
   className?: string;
   locale?: string;
+  module?: InfoModule;
 }
 
 export function BookingPriceBreakdownCard({
@@ -23,8 +26,10 @@ export function BookingPriceBreakdownCard({
   isLoading = false,
   className = "",
   locale = "en",
+  module = InfoModule.Excursion,
 }: BookingPriceBreakdownCardProps) {
   const dict = getDictionary(locale);
+  const ageRanges = usePublicAgeRanges(module, locale);
   const tGroup = dict.groupExcursions.details.bookingForm;
   const tPrivSidebar = dict.privateExcursions.details.sidebar;
 
@@ -125,14 +130,14 @@ export function BookingPriceBreakdownCard({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[#475569]">
-            <span>{tGroup.adultsLabel} ({groupResult.adults} x {groupResult.adultPricePerPerson} {curr})</span>
+            <span>{formatAgeLabel(tGroup.adultsLabel, ageRanges.adult)} ({groupResult.adults} x {groupResult.adultPricePerPerson} {curr})</span>
             <span className="font-semibold text-[#083952]">
               {groupResult.adults * groupResult.adultPricePerPerson} {curr}
             </span>
           </div>
           {groupResult.children > 0 && (
             <div className="flex items-center justify-between text-[#475569]">
-              <span>{tGroup.childrenLabel} ({groupResult.children} x {groupResult.childPricePerPerson} {curr})</span>
+              <span>{formatAgeLabel(tGroup.childrenLabel, ageRanges.child)} ({groupResult.children} x {groupResult.childPricePerPerson} {curr})</span>
               <span className="font-semibold text-[#083952]">
                 {groupResult.children * groupResult.childPricePerPerson} {curr}
               </span>
@@ -140,7 +145,7 @@ export function BookingPriceBreakdownCard({
           )}
           {groupResult.infants > 0 && (
             <div className="flex items-center justify-between text-[#475569]">
-              <span>{tGroup.infantsLabel} ({groupResult.infants} x {groupResult.infantPricePerPerson} {curr})</span>
+              <span>{formatAgeLabel(tGroup.infantsLabel, ageRanges.infant)} ({groupResult.infants} x {groupResult.infantPricePerPerson} {curr})</span>
               <span className="font-semibold text-[#083952]">
                 {groupResult.infants * groupResult.infantPricePerPerson} {curr}
               </span>

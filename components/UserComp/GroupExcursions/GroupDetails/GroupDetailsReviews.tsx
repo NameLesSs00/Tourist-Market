@@ -17,6 +17,7 @@ import {
 } from "./reviews/ReviewRatingOverview";
 import { ReviewOpinionForm } from "./reviews/ReviewOpinionForm";
 import { ReviewCommentItem } from "./reviews/ReviewCommentItem";
+import { FirstReviewInviteCard } from "@/components/UserComp/Shared/FirstReviewInviteCard";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
 export type { RatingDistributionItem };
@@ -109,56 +110,58 @@ export function GroupDetailsReviews({
       className="w-full font-poppins"
     >
       <Toaster richColors closeButton position="top-center" toastOptions={{ className: "font-poppins" }} />
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* LEFT COLUMN: Rating Breakdown Card + Share Opinion Card */}
-        <div className="lg:col-span-5 flex flex-col gap-6 justify-between">
-          <ReviewRatingOverview
-            ratingVal={ratingVal}
-            totalReviewsVal={totalReviewsVal}
-            distList={distList}
-            locale={locale}
-          />
-
-          <ReviewOpinionForm
-            excursionId={excursionId}
-            alreadySubmitted={alreadySubmitted}
-            onSubmitted={() => setAlreadySubmitted(true)}
-            locale={locale}
-          />
+      {commentsList.length === 0 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-5">
+            <FirstReviewInviteCard />
+          </div>
+          <div className="lg:col-span-7">
+            <ReviewOpinionForm
+              excursionId={excursionId}
+              alreadySubmitted={alreadySubmitted}
+              onSubmitted={() => setAlreadySubmitted(true)}
+              locale={locale}
+            />
+          </div>
         </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* LEFT COLUMN: Rating Breakdown Card + Share Opinion Card */}
+          <div className="lg:col-span-5 flex flex-col gap-6 justify-between">
+            <ReviewRatingOverview
+              ratingVal={ratingVal}
+              totalReviewsVal={totalReviewsVal}
+              distList={distList}
+              locale={locale}
+            />
 
-        {/* RIGHT COLUMN: Reviews & Comments */}
-        <div
-          className="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-6 lg:p-7 lg:h-[774px] flex flex-col"
-          style={{
-            border: "0.8px solid #BBBBBB",
-            boxShadow: "0px 2px 10px 0px rgba(0, 0, 0, 0.05)",
-          }}
-        >
-          {/* Header */}
-          <div className="flex items-center gap-2.5 pb-3.5 sm:pb-4 border-b border-[#E5E5E5] shrink-0">
-            <FiMessageSquare className="text-[#083952]" size={22} />
-            <h3 className="text-lg sm:text-[20px] font-bold text-[#083952]">
-              {t.commentsTitle}
-            </h3>
+            <ReviewOpinionForm
+              excursionId={excursionId}
+              alreadySubmitted={alreadySubmitted}
+              onSubmitted={() => setAlreadySubmitted(true)}
+              locale={locale}
+            />
           </div>
 
-          {/* Comments List */}
-          <div className="mt-4 sm:mt-5 flex-1 overflow-y-auto pr-1 sm:pr-2 space-y-5 sm:space-y-6 divide-y divide-gray-100 scroll-smooth">
-            {commentsList.length === 0 ? (
-              <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center px-4 py-12">
-                <div className="w-14 h-14 rounded-full bg-[#FFF8ED] border border-[#DE7423]/30 flex items-center justify-center text-[#DE7423] mb-3">
-                  <FiMessageSquare size={24} />
-                </div>
-                <h4 className="text-[17px] font-bold text-[#083952]">
-                  {t.noReviews}
-                </h4>
-                <p className="text-[13px] text-gray-500 mt-1.5 max-w-sm leading-relaxed">
-                  {t.noReviewsDesc}
-                </p>
-              </div>
-            ) : (
-              commentsList.map((comment, index) => (
+          {/* RIGHT COLUMN: Reviews & Comments */}
+          <div
+            className="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col h-full min-h-0"
+            style={{
+              border: "0.8px solid #BBBBBB",
+              boxShadow: "0px 2px 10px 0px rgba(0, 0, 0, 0.05)",
+            }}
+          >
+            {/* Header */}
+            <div className="flex items-center gap-2.5 pb-3.5 sm:pb-4 border-b border-[#E5E5E5] shrink-0">
+              <FiMessageSquare className="text-[#083952]" size={22} />
+              <h3 className="text-lg sm:text-[20px] font-bold text-[#083952]">
+                {t.commentsTitle}
+              </h3>
+            </div>
+
+            {/* Comments List */}
+            <div className="mt-4 sm:mt-5 flex-1 overflow-y-auto pr-1 sm:pr-2 space-y-5 sm:space-y-6 divide-y divide-gray-100 scroll-smooth">
+              {commentsList.map((comment, index) => (
                 <ReviewCommentItem
                   key={comment.id}
                   comment={comment}
@@ -166,9 +169,8 @@ export function GroupDetailsReviews({
                   onLike={handleLike}
                   isHiddenOnMobile={index >= visibleCountMobile}
                 />
-              ))
-            )}
-          </div>
+              ))}
+            </div>
 
           {/* Mobile "View More" toggle button */}
           {commentsList.length > visibleCountMobile && (
@@ -190,6 +192,7 @@ export function GroupDetailsReviews({
           )}
         </div>
       </div>
+      )}
     </motion.section>
   );
 }

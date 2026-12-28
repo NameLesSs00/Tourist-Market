@@ -20,7 +20,7 @@ interface BookingConfirmationCardProps {
   hotelName: string;
   roomNumber: string;
   adults: number;
-  children: number;
+  childrenCount: number;
   infants: number;
   selectedAttractionsCount: number;
   selectedServicesCount: number;
@@ -38,7 +38,7 @@ export function BookingConfirmationCard({
   hotelName,
   roomNumber,
   adults,
-  children,
+  childrenCount,
   infants,
   selectedAttractionsCount,
   selectedServicesCount,
@@ -114,7 +114,7 @@ export function BookingConfirmationCard({
           <div>
             <span className="font-semibold text-[#0E4A68]">{t.passengersLabel || "Passengers:"}</span>{" "}
             {adults} {adults > 1 ? (t.adults || "Adults") : (tGrid.adult || "Adult")}
-            {children > 0 ? `, ${children} ${children > 1 ? (t.children || "Children") : (tGrid.child || "Child")}` : ""}
+            {childrenCount > 0 ? `, ${childrenCount} ${childrenCount > 1 ? (t.children || "Children") : (tGrid.child || "Child")}` : ""}
             {infants > 0 ? `, ${infants} ${infants > 1 ? (t.infants || "Infants") : (tGrid.infant || "Infant")}` : ""}
           </div>
           <div>

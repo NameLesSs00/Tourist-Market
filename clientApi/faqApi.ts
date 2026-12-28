@@ -36,7 +36,7 @@ function buildFaqsQuery(params: FaqQueryParams = {}): string {
 export async function getClientFaqs(
   params: FaqQueryParams = {}
 ): Promise<FaqPage> {
-  const { data } = await apiClient.get<ApiResponse<FaqPage>>("/faqs", {
+  const { data } = await apiClient.get<ApiResponse<FaqPage> | FaqPage>("/faqs", {
     params: {
       language: params.language || undefined,
       entityType: params.entityType || undefined,
@@ -48,9 +48,7 @@ export async function getClientFaqs(
     },
   });
 
-  const raw = data as any;
-  const page = (raw?.data || raw) as FaqPage;
-  return page;
+  return "data" in data ? data.data : data;
 }
 
 /**

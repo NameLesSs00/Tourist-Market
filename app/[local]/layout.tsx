@@ -58,7 +58,7 @@ export default async function SiteLayout({
   if (!isLocale(local)) notFound();
 
   return (
-    <html lang={local} className={HTML_FONT_CLASSES}>
+    <html lang={local} className={HTML_FONT_CLASSES} suppressHydrationWarning>
       <body className={BODY_FONT_CLASSES}>
         {/*
           The two site-wide JSON-LD nodes, rendered once for the whole locale tree:

@@ -23,6 +23,7 @@ import {
   ServiceReviewList,
   RatingDistributionItem,
 } from "./reviews";
+import { FirstReviewInviteCard } from "@/components/UserComp/Shared/FirstReviewInviteCard";
 
 export interface ServiceReviewsProps {
   subServiceId: string;
@@ -217,58 +218,93 @@ export function ServiceReviews({ subServiceId, locale = "en" }: ServiceReviewsPr
     }
   };
 
+  const hasReviews = isLoading || items.length > 0;
+
   return (
     <section className="w-full font-poppins my-8 sm:my-12 md:my-16">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Rating Overview & Review Submission Form */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          <ServiceReviewRatingSummary
-            averageRating={averageRating}
-            totalReviews={totalReviews}
-            distribution={distribution}
-            locale={locale}
-          />
-
-          <ServiceReviewForm
-            alreadySubmitted={alreadySubmitted}
-            onResetSubmitted={() => setAlreadySubmitted(false)}
-            userRating={userRating}
-            userName={userName}
-            userEmail={userEmail}
-            userPhone={userPhone}
-            userReview={userReview}
-            isSubmitting={isSubmitting}
-            reviewImage={reviewImage}
-            onReviewImageChange={setReviewImage}
-            imageUploadFailed={imageUploadFailed}
-            onRetryImageUpload={
-              pendingImageReviewId ? retryImageUpload : undefined
-            }
-            onRatingChange={setUserRating}
-            onNameChange={setUserName}
-            onEmailChange={setUserEmail}
-            onPhoneChange={setUserPhone}
-            onReviewChange={setUserReview}
-            onSubmit={handleSubmitReview}
-            locale={locale}
-          />
+      {!hasReviews ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-5">
+            <FirstReviewInviteCard />
+          </div>
+          <div className="lg:col-span-7">
+            <ServiceReviewForm
+              alreadySubmitted={alreadySubmitted}
+              onResetSubmitted={() => setAlreadySubmitted(false)}
+              userRating={userRating}
+              userName={userName}
+              userEmail={userEmail}
+              userPhone={userPhone}
+              userReview={userReview}
+              isSubmitting={isSubmitting}
+              reviewImage={reviewImage}
+              onReviewImageChange={setReviewImage}
+              imageUploadFailed={imageUploadFailed}
+              onRetryImageUpload={
+                pendingImageReviewId ? retryImageUpload : undefined
+              }
+              onRatingChange={setUserRating}
+              onNameChange={setUserName}
+              onEmailChange={setUserEmail}
+              onPhoneChange={setUserPhone}
+              onReviewChange={setUserReview}
+              onSubmit={handleSubmitReview}
+              locale={locale}
+            />
+          </div>
         </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Column: Rating Overview & Review Submission Form */}
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <ServiceReviewRatingSummary
+              averageRating={averageRating}
+              totalReviews={totalReviews}
+              distribution={distribution}
+              locale={locale}
+            />
 
-        {/* Right Column: Reviews List */}
-        <div className="lg:col-span-7">
-          <ServiceReviewList
-            items={items}
-            totalReviews={totalReviews}
-            isLoading={isLoading}
-            likedMap={likedMap}
-            likeOverrides={likeOverrides}
-            visibleCountMobile={visibleCountMobile}
-            onHelpful={handleHelpful}
-            onLoadMoreMobile={() => setVisibleCountMobile((prev) => prev + 5)}
-            locale={locale}
-          />
+            <ServiceReviewForm
+              alreadySubmitted={alreadySubmitted}
+              onResetSubmitted={() => setAlreadySubmitted(false)}
+              userRating={userRating}
+              userName={userName}
+              userEmail={userEmail}
+              userPhone={userPhone}
+              userReview={userReview}
+              isSubmitting={isSubmitting}
+              reviewImage={reviewImage}
+              onReviewImageChange={setReviewImage}
+              imageUploadFailed={imageUploadFailed}
+              onRetryImageUpload={
+                pendingImageReviewId ? retryImageUpload : undefined
+              }
+              onRatingChange={setUserRating}
+              onNameChange={setUserName}
+              onEmailChange={setUserEmail}
+              onPhoneChange={setUserPhone}
+              onReviewChange={setUserReview}
+              onSubmit={handleSubmitReview}
+              locale={locale}
+            />
+          </div>
+
+          {/* Right Column: Reviews List */}
+          <div className="lg:col-span-7 flex flex-col min-h-0">
+            <ServiceReviewList
+              items={items}
+              totalReviews={totalReviews}
+              isLoading={isLoading}
+              likedMap={likedMap}
+              likeOverrides={likeOverrides}
+              visibleCountMobile={visibleCountMobile}
+              onHelpful={handleHelpful}
+              onLoadMoreMobile={() => setVisibleCountMobile((prev) => prev + 5)}
+              locale={locale}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

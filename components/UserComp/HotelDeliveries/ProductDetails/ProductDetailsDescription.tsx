@@ -7,7 +7,6 @@ import {
   useDestinationTitle,
 } from "@/shared/providers/ClientDictionaryContext";
 import { ContentHeading } from "@/components/UserComp/Shared/ContentHeading";
-import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface ProductDetailsDescriptionProps {
   title?: string;
@@ -53,7 +52,6 @@ export function ProductDetailsDescription({
           >
             {withPlace(displayTitle)}
           </ContentHeading>
-          <ShareButton title={withPlace(displayTitle)} />
         </div>
 
         {subtitle && subtitle !== title && (

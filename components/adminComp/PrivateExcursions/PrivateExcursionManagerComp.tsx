@@ -170,7 +170,7 @@ export function PrivateExcursionManagerComp() {
           createMutation.mutate(data, {
             onSuccess: (res) => {
               setFormTarget(undefined);
-              const createdId = res?.data?.id || (res as any)?.id || (res as any)?.data?.id;
+              const createdId = res.data.id;
               if (createdId) {
                 setDetailsTarget({ id: createdId, title: data.body.title.en || "New Excursion" });
               }

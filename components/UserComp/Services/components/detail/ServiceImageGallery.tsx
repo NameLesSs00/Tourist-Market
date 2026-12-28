@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { SERVICE_FALLBACK_IMAGE } from "@/features/siteServiceItems/usePublicServiceItems";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface ServiceImageGalleryProps {
   mainImage: string;
@@ -39,6 +40,14 @@ export function ServiceImageGallery({
         className="relative w-full aspect-[16/9] sm:aspect-[960/480] bg-slate-100 overflow-hidden rounded-t-lg flex items-center justify-center cursor-pointer"
         onClick={() => setLightboxOpen(true)}
       >
+        {/* Share Button Overlay */}
+        <div
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ShareButton title={title} />
+        </div>
+
         <Image
           src={activeSrc}
           alt={`${title} - Photo ${activeIndex + 1}`}

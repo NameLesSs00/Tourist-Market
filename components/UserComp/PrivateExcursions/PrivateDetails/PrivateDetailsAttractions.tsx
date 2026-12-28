@@ -6,6 +6,8 @@ import { PrivateAttraction } from "../types";
 import { PRIVATE_EXCURSION_FALLBACK_IMAGE } from "../utils/privateExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
+import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
 
 interface PrivateDetailsAttractionsProps {
   attractions: PrivateAttraction[];
@@ -36,6 +38,7 @@ function AttractionCard({
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.attractions;
   const formatPrice = useCurrencyStore((s) => s.formatPrice);
+  const ageRanges = usePublicAgeRanges(InfoModule.Excursion, locale);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -68,10 +71,10 @@ function AttractionCard({
         {attraction.title}
       </h3>
 
-      {/* 2-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left Column: Sub-Gallery */}
-        <div className="lg:col-span-7 flex flex-col gap-3">
+      {/* Gallery floated left on desktop so long descriptions wrap underneath */}
+      <div className="flow-root">
+        {/* Sub-Gallery */}
+        <div className="w-full lg:float-left lg:w-[52%] lg:mr-6 mb-4 flex flex-col gap-3">
           <div
             className="relative w-full aspect-[16/10] sm:h-[260px] overflow-hidden bg-gray-100"
             style={{
@@ -150,68 +153,78 @@ function AttractionCard({
           </div>
         </div>
 
-        {/* Right Column: Description & Price */}
-        <div className="lg:col-span-5 flex flex-col justify-between h-full pt-1">
-          <div>
-            <p
-              className={`text-[14px] sm:text-[15px] text-[#444444] leading-[1.65] font-poppins ${
-                !isExpanded ? "line-clamp-4" : ""
-              }`}
-            >
-              {attraction.description}
-            </p>
+        {/* Description (wraps cleanly below gallery when expanded) */}
+        <div className="pt-1">
+          <p
+            className={`text-[14px] sm:text-[15px] text-[#444444] leading-[1.65] font-poppins ${
+              !isExpanded ? "line-clamp-[11]" : ""
+            }`}
+          >
+            {attraction.description}
+          </p>
 
-            <button
-              type="button"
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-[#155F98] text-[14px] font-semibold mt-2 inline-flex items-center gap-1 hover:underline cursor-pointer"
-            >
-              {isExpanded ? t.readLess || "Read less -" : t.readMore || "Read more -"}
-            </button>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-gray-100">
-            {/* Price boxes row */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
-              <div className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-white border border-[#BBBBBB]">
-                <span className="text-[12px] text-[#083952] font-medium font-poppins">{t.adult || "Adult"}</span>
-                <span className="text-[15px] sm:text-[16px] font-bold text-[#083952] font-poppins">
-                  {formatPrice(attraction.adultPrice)}
-                </span>
-              </div>
-              <div className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-white border border-[#BBBBBB]">
-                <span className="text-[12px] text-[#083952] font-medium font-poppins">{t.child || "Child"}</span>
-                <span className="text-[15px] sm:text-[16px] font-bold text-[#083952] font-poppins">
-                  {formatPrice(attraction.childPrice)}
-                </span>
-              </div>
-              <div className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-white border border-[#BBBBBB]">
-                <span className="text-[12px] text-[#083952] font-medium font-poppins">{t.infant || "Infant"}</span>
-                <span className="text-[15px] sm:text-[16px] font-bold text-[#083952] font-poppins">
-                  {formatPrice(attraction.infantPrice)}
-                </span>
-              </div>
-            </div>
-
-            {/* Select Button */}
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={onToggle}
-                disabled={!isSelected && !canSelect}
-                className={`w-full sm:w-auto min-w-[150px] py-2.5 px-8 rounded-lg font-bold text-[15px] transition-all cursor-pointer shadow-sm active:scale-95 ${
-                  isSelected
-                    ? "bg-[#17DB55] text-white hover:bg-[#14C24B]"
-                    : !canSelect
-                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                    : "bg-[#DE7423] text-white hover:bg-[#C9641B]"
-                }`}
-              >
-                {isSelected ? t.selected || "Selected" : t.select || "Select"}
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-[#155F98] text-[14px] font-semibold mt-2 inline-flex items-center gap-1 hover:underline cursor-pointer"
+          >
+            {isExpanded ? t.readLess || "Read less -" : t.readMore || "Read more -"}
+          </button>
         </div>
+      </div>
+
+      {/* Price Boxes & Select Button Row */}
+      <div className="mt-5 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {attraction.adultPrice > 0 && (
+            <div className="flex min-w-[96px] flex-col items-center justify-center py-2 px-3 rounded-lg bg-white border border-[#BBBBBB]">
+              <span className="text-[12px] text-[#083952] font-medium font-poppins">{t.adult || "Adult"}</span>
+              {ageRanges.adult && (
+                <span className="text-[10px] text-[#64748B] font-normal leading-tight">({ageRanges.adult})</span>
+              )}
+              <span className="text-[15px] sm:text-[16px] font-bold text-[#083952] font-poppins">
+                {formatPrice(attraction.adultPrice)}
+              </span>
+            </div>
+          )}
+          {attraction.childPrice > 0 && (
+            <div className="flex min-w-[96px] flex-col items-center justify-center py-2 px-3 rounded-lg bg-white border border-[#BBBBBB]">
+              <span className="text-[12px] text-[#083952] font-medium font-poppins">{t.child || "Child"}</span>
+              {ageRanges.child && (
+                <span className="text-[10px] text-[#64748B] font-normal leading-tight">({ageRanges.child})</span>
+              )}
+              <span className="text-[15px] sm:text-[16px] font-bold text-[#083952] font-poppins">
+                {formatPrice(attraction.childPrice)}
+              </span>
+            </div>
+          )}
+          {attraction.infantPrice > 0 && (
+            <div className="flex min-w-[96px] flex-col items-center justify-center py-2 px-3 rounded-lg bg-white border border-[#BBBBBB]">
+              <span className="text-[12px] text-[#083952] font-medium font-poppins">{t.infant || "Infant"}</span>
+              {ageRanges.infant && (
+                <span className="text-[10px] text-[#64748B] font-normal leading-tight">({ageRanges.infant})</span>
+              )}
+              <span className="text-[15px] sm:text-[16px] font-bold text-[#083952] font-poppins">
+                {formatPrice(attraction.infantPrice)}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggle}
+          disabled={!isSelected && !canSelect}
+          className={`w-full sm:w-auto min-w-[150px] py-2.5 px-8 rounded-lg font-bold text-[15px] transition-all cursor-pointer shadow-sm active:scale-95 ${
+            isSelected
+              ? "bg-[#17DB55] text-white hover:bg-[#14C24B]"
+              : !canSelect
+              ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+              : "bg-[#DE7423] text-white hover:bg-[#C9641B]"
+          }`}
+        >
+          {isSelected ? t.selected || "Selected" : t.select || "Select"}
+        </button>
       </div>
     </div>
   );

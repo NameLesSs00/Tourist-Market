@@ -21,9 +21,8 @@ export function PrivateExcursionAttractionPicker({
   onRemoveAttraction,
 }: PrivateExcursionAttractionPickerProps) {
   const attractionsQuery = useAttractionsQuery({ pageSize: 100 });
-  const rawData = attractionsQuery.data as any;
   const allAttractions: AttractionItemDisplay[] =
-    rawData?.items ?? rawData?.data?.items ?? (Array.isArray(rawData) ? rawData : []);
+    attractionsQuery.data?.items.map(({ id, title }) => ({ id, title })) ?? [];
   const [selectedId, setSelectedId] = useState("");
 
   const selectedIds = new Set(selectedAttractions.map((a) => a.id));

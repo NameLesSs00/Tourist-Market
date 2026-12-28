@@ -28,7 +28,7 @@ interface PrivateDetailsBookingSidebarProps {
   onBookingDateChange?: (date: string) => void;
   adults?: number;
   onAdultsChange?: (adults: number) => void;
-  children?: number;
+  childrenCount?: number;
   onChildrenChange?: (children: number) => void;
   infants?: number;
   onInfantsChange?: (infants: number) => void;
@@ -50,7 +50,7 @@ export function PrivateDetailsBookingSidebar({
   onBookingDateChange,
   adults: controlledAdults,
   onAdultsChange,
-  children: controlledChildren,
+  childrenCount: controlledChildren,
   onChildrenChange,
   infants: controlledInfants,
   onInfantsChange,
@@ -166,7 +166,7 @@ export function PrivateDetailsBookingSidebar({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="w-full flex flex-col gap-6 font-poppins lg:sticky lg:top-24 lg:self-start"
+      className="w-full flex flex-col gap-4 font-poppins lg:sticky lg:top-24 lg:self-start"
     >
       <div
         className="w-full bg-white overflow-hidden"
@@ -177,8 +177,8 @@ export function PrivateDetailsBookingSidebar({
         }}
       >
         {/* Header */}
-        <div className="bg-[#DE7423] px-5 py-3.5 flex items-center gap-3 text-white">
-          <div className="relative w-5 h-5 shrink-0">
+        <div className="bg-[#DE7423] px-4 py-2.5 flex items-center gap-2.5 text-white">
+          <div className="relative w-4 h-4 shrink-0">
             <Image
               src="/PrivateExcursions/Privatedetails/Vector (3).svg"
               alt="Calendar"
@@ -186,13 +186,13 @@ export function PrivateDetailsBookingSidebar({
               className="object-contain brightness-0 invert"
             />
           </div>
-          <h2 className="text-[17px] sm:text-[18px] font-bold tracking-wide">
+          <h2 className="text-[16px] sm:text-[17px] font-bold tracking-wide">
             {t.bookThis || "Book This Excursion"}
           </h2>
         </div>
 
         {/* Body */}
-        <div className="p-5 space-y-5">
+        <div className="p-4 space-y-3.5">
           <PrivateSidebarDatePassengers
             tomorrowStr={tomorrowStr}
             bookingDate={bookingDate}
@@ -200,7 +200,7 @@ export function PrivateDetailsBookingSidebar({
             dateError={dateError}
             adults={adults}
             setAdults={setAdults}
-            children={children}
+            childrenCount={children}
             setChildren={setChildren}
             infants={infants}
             setInfants={setInfants}
@@ -217,7 +217,7 @@ export function PrivateDetailsBookingSidebar({
             vehiclePrice={vehiclePrice}
             totalPrice={totalPrice}
             adults={adults}
-            children={children}
+            childrenCount={children}
             infants={infants}
             isVehicleLoading={isVehicleLoading}
             matchedVehicle={matchedVehicle}

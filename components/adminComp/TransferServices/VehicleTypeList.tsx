@@ -17,7 +17,7 @@ import type {
   VehicleTypeTransferItem,
 } from "@/models/vehicleTypeTransfer";
 import { VehicleTypeFormPanel } from "./VehicleTypeFormPanel";
-import { getVehicleTypeIcon } from "./vehicleIconHelper";
+import { VehicleTypeIcon } from "./VehicleTypeIcon";
 
 const PAGE_SIZE = 10;
 
@@ -36,13 +36,13 @@ export function VehicleTypeList() {
   const updateMutation = useUpdateVehicleTypeTransferMutation();
   const deleteMutation = useDeleteVehicleTypeTransferMutation();
 
-  const allItems = data?.items || [];
-  const totalCount = allItems.length;
+  const allItems = data?.items;
+  const totalCount = allItems?.length ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginatedItems = useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;
-    return allItems.slice(start, start + PAGE_SIZE);
+    return (allItems ?? []).slice(start, start + PAGE_SIZE);
   }, [allItems, currentPage]);
 
   const handleFormSubmit = async (req: CreateVehicleTypeTransferRequest) => {
@@ -86,19 +86,16 @@ export function VehicleTypeList() {
         </span>
       ),
       className: "w-[35%]",
-      render: (row) => {
-        const VehicleIcon = getVehicleTypeIcon(row.name, row.toPerson);
-        return (
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0E4A6814] text-[#0E4A68]">
-              <VehicleIcon className="h-4 w-4" />
-            </div>
-            <span className="font-semibold text-[#083952]">
-              {row.name || "Unnamed Vehicle"}
-            </span>
+      render: (row) => (
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0E4A6814] text-[#0E4A68]">
+            <VehicleTypeIcon name={row.name} toPerson={row.toPerson} className="h-4 w-4" />
           </div>
-        );
-      },
+          <span className="font-semibold text-[#083952]">
+            {row.name || "Unnamed Vehicle"}
+          </span>
+        </div>
+      ),
     },
     {
       key: "capacity",

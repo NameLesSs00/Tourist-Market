@@ -9,6 +9,8 @@ import { GROUP_EXCURSION_FALLBACK_IMAGE } from "../utils/groupExcursionAdapter";
 import { type Dictionary } from "@/shared/utils/getDictionary";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
+import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
 
 interface GroupExcursionCardProps {
   excursion: GroupExcursion;
@@ -47,6 +49,7 @@ export function GroupExcursionCard({
   const contextDict = useClientDictionary();
   const activeDict = dict ?? contextDict;
   const t = activeDict.groupExcursions;
+  const ageRanges = usePublicAgeRanges(InfoModule.Excursion, locale);
 
   if (prevImageUrl !== imageUrl) {
     setPrevImageUrl(imageUrl);
@@ -54,10 +57,10 @@ export function GroupExcursionCard({
   }
 
   const priceItems = [
-    adultPrice > 0 ? { label: t.pricing.adult, value: adultPrice } : null,
-    childPrice > 0 ? { label: t.pricing.child, value: childPrice } : null,
-    infantPrice > 0 ? { label: t.pricing.infant, value: infantPrice } : null,
-  ].filter(Boolean) as { label: string; value: number }[];
+    adultPrice > 0 ? { label: t.pricing.adult, age: ageRanges.adult, value: adultPrice } : null,
+    childPrice > 0 ? { label: t.pricing.child, age: ageRanges.child, value: childPrice } : null,
+    infantPrice > 0 ? { label: t.pricing.infant, age: ageRanges.infant, value: infantPrice } : null,
+  ].filter(Boolean) as { label: string; age: string | null; value: number }[];
 
   const hasAllPrices = priceItems.length >= 3;
   const formatPrice = useCurrencyStore((state) => state.formatPrice);
@@ -175,20 +178,14 @@ export function GroupExcursionCard({
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                {rating > 0 ? (
-                  <>
-                    <span className="font-poppins font-bold text-[14px] sm:text-[16px] md:text-[14px] lg:text-[19px] leading-[20px] sm:leading-[22px] md:leading-[20px] lg:leading-[26px] text-[#0E4A68]">
-                      {rating.toFixed(1)}
-                    </span>
-                    {renderStars()}
-                  </>
-                ) : (
-                  <span className="inline-flex items-center rounded-full bg-[#0E4A68]/5 px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
-                    {t.details.reviews.noReviews}
+              {rating > 0 && (
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <span className="font-poppins font-bold text-[14px] sm:text-[16px] md:text-[14px] lg:text-[19px] leading-[20px] sm:leading-[22px] md:leading-[20px] lg:leading-[26px] text-[#0E4A68]">
+                    {rating.toFixed(1)}
                   </span>
-                )}
-              </div>
+                  {renderStars()}
+                </div>
+              )}
             </div>
 
             {/* Title */}
@@ -212,8 +209,15 @@ export function GroupExcursionCard({
               >
                 {priceItems.map((item, idx) => (
                   <React.Fragment key={item.label}>
-                    <span>
-                      {item.label}: {formatPrice(item.value)}
+                    <span className="inline-flex flex-col leading-tight">
+                      <span>
+                        {item.label}: {formatPrice(item.value)}
+                      </span>
+                      {item.age && (
+                        <span className="text-[10px] font-normal text-[#64748B]">
+                          ({item.age})
+                        </span>
+                      )}
                     </span>
                     {idx < priceItems.length - 1 && (
                       <span className="text-[#0E4A68]/40 select-none">|</span>

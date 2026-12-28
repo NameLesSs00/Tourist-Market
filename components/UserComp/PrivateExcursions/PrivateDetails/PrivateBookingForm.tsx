@@ -147,7 +147,7 @@ export function PrivateBookingForm({
         hotelName={hotelName}
         roomNumber={roomNumber}
         adults={adults}
-        children={children}
+        childrenCount={children}
         infants={infants}
         selectedAttractionsCount={selectedAttractionIds.length}
         selectedServicesCount={selectedExtraServiceIds.length}
@@ -207,7 +207,7 @@ export function PrivateBookingForm({
           dateError={dateError}
           adults={adults}
           onAdultsChange={setAdults}
-          children={children}
+          childrenCount={children}
           onChildrenChange={setChildren}
           infants={infants}
           onInfantsChange={setInfants}

@@ -6,6 +6,7 @@ import { FaClock, FaMinus, FaPlus } from "react-icons/fa6";
 import { TransferTripType } from "@/models/transferBooking";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { Time24Select } from "@/components/UserComp/Shared/Time24Select";
+import { DatePicker } from "@/components/UserComp/Shared/DatePicker";
 
 interface TransferScheduleCardProps {
   tripType: TransferTripType;
@@ -72,12 +73,12 @@ export function TransferScheduleCard({
             <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
               {t.tripDate}
             </label>
-            <input
-              type="date"
+            <DatePicker
               min={todayStr}
               value={tripDate}
-              onChange={(e) => onTripDateChange(e.target.value)}
-              className="w-full h-11 px-3 py-2 text-sm text-[#0E4A68] font-medium bg-[#FFFFFF] border-[0.42px] border-[#00000066] rounded-[5.24px] focus:outline-none focus:ring-1 focus:ring-[#0E4A68] transition cursor-pointer"
+              onChange={onTripDateChange}
+              locale={locale}
+              inputClassName="h-11 px-3 py-2 text-sm border-[#00000066] rounded-[5.24px]"
             />
           </div>
 

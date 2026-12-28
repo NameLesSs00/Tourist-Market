@@ -48,7 +48,7 @@ export function ServiceReviewList({
 
   return (
     <div
-      className="w-full bg-white rounded-2xl p-4 sm:p-6 sm:p-8 flex flex-col min-h-[480px]"
+      className="w-full bg-white rounded-2xl p-4 sm:p-6 sm:p-8 flex flex-col flex-1 h-full min-h-0"
       style={{
         border: "0.8px solid #BBBBBB",
         boxShadow: "0px 1px 8px 1px rgba(0, 0, 0, 0.2)",
@@ -81,15 +81,7 @@ export function ServiceReviewList({
       )}
 
       {/* Empty State */}
-      {!isLoading && items.length === 0 && (
-        <div className="flex-1 flex flex-col items-center justify-center py-12 text-center text-gray-400">
-          <FiStar size={40} className="stroke-[1.5] text-gray-300 mb-3" />
-          <p className="text-sm font-semibold text-[#083952]">{t.noReviewsYet}</p>
-          <p className="text-xs text-gray-400 mt-1 max-w-xs">
-            {t.noReviewsDesc}
-          </p>
-        </div>
-      )}
+      {/* Empty state intentionally hidden */}
 
       {/* Review List */}
       {!isLoading && items.length > 0 && (

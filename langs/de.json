@@ -236,9 +236,9 @@
         "dateLabel": "Ausflugsdatum *",
         "adultsLabel": "Erwachsene",
         "perPerson": "/Person",
-        "childrenLabel": "Kinder 5-11.99",
+        "childrenLabel": "Kinder",
         "perChild": "/Kind",
-        "infantsLabel": "Kleinkinder 0-4.99",
+        "infantsLabel": "Kleinkinder",
         "perInfant": "/Kleinkind",
         "maxGuests": "Max.",
         "guests": "Gäste",
@@ -285,6 +285,7 @@
         "valWhatsApp": "Bitte geben Sie eine gültige WhatsApp-Nummer ein (7 bis 15 Ziffern).",
         "valHotel": "Bitte geben Sie Ihr Hotel oder Ihren Abholort ein (mindestens 2 Zeichen).",
         "valRoom": "Bitte geben Sie Ihre Hotelzimmernummer ein.",
+        "valDate": "Bitte wählen Sie ein Fahrtdatum, das mindestens einen Tag in der Zukunft liegt.",
         "valMaxGuests": "Die Gesamtteilnehmerzahl darf das zulässige Maximum nicht überschreiten",
         "successToast": "Buchungsanfrage erhalten! Überprüfen Sie Ihre Bestätigung unten.",
         "errorToast": "Buchung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
@@ -923,7 +924,8 @@
       "title": "Hotellieferungen",
       "tagline": "ALLES NÖTIGE DIREKT INS HOTEL GELIEFERT",
       "description": "Bestellen Sie frische Speisen, ägyptische Süßigkeiten, Obst, Apothekenartikel und Souvenirs direkt auf Ihr Hotelzimmer in Hurghada.",
-      "imageAlt": "Vorschau der Hotel-Lieferungen"
+      "imageAlt": "Vorschau der Hotel-Lieferungen",
+      "exploreAll": "Alle Produkte ansehen"
     },
     "categories": {
       "title": "Kategorien",

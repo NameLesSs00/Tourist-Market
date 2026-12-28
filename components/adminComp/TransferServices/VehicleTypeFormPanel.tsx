@@ -16,7 +16,7 @@ import type {
   CreateVehicleTypeTransferRequest,
   VehicleTypeTransferItem,
 } from "@/models/vehicleTypeTransfer";
-import { getVehicleTypeIcon } from "./vehicleIconHelper";
+import { VehicleTypeIcon } from "./VehicleTypeIcon";
 
 interface VehicleTypeFormPanelProps {
   open: boolean;
@@ -103,8 +103,6 @@ export function VehicleTypeFormPanel({
     });
   };
 
-  const DynamicVehicleIcon = getVehicleTypeIcon(name.en, toPerson);
-
   const footer = (
     <div className="flex items-center justify-end gap-3">
       <button
@@ -132,7 +130,13 @@ export function VehicleTypeFormPanel({
       onClose={onClose}
       title={isEdit ? "Edit Vehicle Type" : "Create Vehicle Type"}
       subtitle="Configure vehicle naming in all languages, passenger capacity, and pricing rates."
-      icon={<DynamicVehicleIcon className="h-5 w-5 text-[#0E4A68]" />}
+      icon={
+        <VehicleTypeIcon
+          name={name.en}
+          toPerson={toPerson}
+          className="h-5 w-5 text-[#0E4A68]"
+        />
+      }
       footer={footer}
       widthClassName="max-w-xl"
     >

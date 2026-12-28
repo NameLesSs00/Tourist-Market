@@ -170,7 +170,7 @@ export function GroupExcursionManagerComp() {
           createMutation.mutate(data, {
             onSuccess: (res) => {
               setFormTarget(undefined);
-              const createdId = res?.id || (res as any)?.data?.id;
+              const createdId = res.id;
               if (createdId) {
                 setDetailsTarget({ id: createdId, title: data.title.en || "New Excursion" });
               }

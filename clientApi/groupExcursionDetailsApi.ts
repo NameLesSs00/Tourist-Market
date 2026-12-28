@@ -119,23 +119,30 @@ async function fetchAvailabilityDays(
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const GROUP_LOOKUP_PAGE_SIZE = 100;
+const MAX_GROUP_LOOKUP_PAGES = 10;
+
 async function findGroupExcursionId(
   slug: string,
   lang: string
 ): Promise<string | null> {
-  const result = await getGroupExcursions({
-    lang,
-    currency: "USD",
-    page: 1,
-    pageSize: 10,
-    search: slug,
-  });
-  const match = result.items.find(
-    (item) =>
-      item.slug?.toLowerCase() === slug.toLowerCase() ||
-      item.id === slug
-  );
-  return match?.id ?? null;
+  const target = slug.toLowerCase();
+  for (let page = 1; page <= MAX_GROUP_LOOKUP_PAGES; page += 1) {
+    const result = await getGroupExcursions({
+      lang,
+      currency: "USD",
+      page,
+      pageSize: GROUP_LOOKUP_PAGE_SIZE,
+    });
+    const match = result.items.find(
+      (item) =>
+        item.slug?.toLowerCase() === target ||
+        item.id === slug
+    );
+    if (match?.id) return match.id;
+    if (!result.hasNextPage || result.items.length === 0) return null;
+  }
+  return null;
 }
 
 export async function resolveGroupExcursionId(

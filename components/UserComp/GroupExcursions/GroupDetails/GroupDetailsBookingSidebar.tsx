@@ -6,6 +6,8 @@ import { GroupExcursionDetail } from "../types";
 import { NeedHelpCard } from "@/components/UserComp/Shared/NeedHelpCard";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
+import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
+import { InfoModule } from "@/models/adminInfo";
 import {
   formatGroupDuration,
   formatGroupAvailability,
@@ -27,6 +29,7 @@ export function GroupDetailsBookingSidebar({
   const t = dict.groupExcursions.details.sidebar;
   const heroT = dict.groupExcursions.details.hero;
   const formatPrice = useCurrencyStore((s) => s.formatPrice);
+  const ageRanges = usePublicAgeRanges(InfoModule.Excursion, locale);
 
   const {
     adultPrice,
@@ -46,7 +49,7 @@ export function GroupDetailsBookingSidebar({
     {
       id: "adult",
       title: t.adult,
-      sub: null,
+      sub: ageRanges.adult ? `(${ageRanges.adult})` : null,
       price: adultPrice,
       icon: (
         <svg
@@ -61,7 +64,7 @@ export function GroupDetailsBookingSidebar({
     {
       id: "child",
       title: t.child,
-      sub: t.childAge,
+      sub: ageRanges.child ? `(${ageRanges.child})` : t.childAge,
       price: childPrice,
       icon: (
         <svg
@@ -76,7 +79,7 @@ export function GroupDetailsBookingSidebar({
     {
       id: "infant",
       title: t.infant,
-      sub: t.infantAge,
+      sub: ageRanges.infant ? `(${ageRanges.infant})` : t.infantAge,
       price: infantPrice,
       icon: (
         <svg

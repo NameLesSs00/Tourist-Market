@@ -34,13 +34,13 @@ export function HeroContent({
   const Heading = (useIsFallbackHeading() ? motion.div : motion.h1) as typeof motion.h1;
 
   return (
-    <div className="flex flex-col items-start text-left z-20 w-full max-w-[450px] xl:max-w-[540px] 2xl:max-w-[600px] shrink-0">
+    <div className="flex flex-col items-center text-center mx-auto lg:mx-0 lg:items-start lg:text-left z-20 w-full max-w-[450px] xl:max-w-[540px] 2xl:max-w-[600px] shrink-0">
       {/* 1. Tagline */}
       <motion.span
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className={`font-['Montserrat'] font-bold text-[22px] sm:text-[28px] lg:text-[26px] xl:text-[32px] 2xl:text-[36px] leading-[110%] tracking-tight ${
+        className={`font-['Montserrat'] font-bold text-[18px] sm:text-[24px] lg:text-[26px] xl:text-[32px] 2xl:text-[36px] leading-[110%] tracking-tight ${
           isDark ? "text-[#F4DAB6]" : "text-[#D48C28]"
         }`}
       >
@@ -52,7 +52,7 @@ export function HeroContent({
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className={`mt-2.5 font-['Montserrat'] font-bold text-[36px] sm:text-[48px] lg:text-[46px] xl:text-[58px] 2xl:text-[66px] leading-[108%] tracking-tight ${
+        className={`mt-2.5 font-['Montserrat'] font-bold text-[28px] sm:text-[42px] lg:text-[46px] xl:text-[58px] 2xl:text-[66px] leading-[108%] tracking-tight ${
           isDark ? "text-white drop-shadow-sm" : "text-[#0E4A68]"
         }`}
       >
@@ -64,7 +64,7 @@ export function HeroContent({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, delay: 0.28, ease: "easeOut" }}
-        className={`mt-4 xl:mt-5 font-['Poppins'] font-light text-[16px] sm:text-[20px] lg:text-[17px] xl:text-[22px] 2xl:text-[24px] leading-[26px] sm:leading-[33px] lg:leading-[30px] xl:leading-[36px] max-w-[520px] ${
+        className={`mt-3.5 xl:mt-5 font-['Poppins'] font-light text-[14px] sm:text-[18px] lg:text-[17px] xl:text-[22px] 2xl:text-[24px] leading-[22px] sm:leading-[30px] lg:leading-[30px] xl:leading-[36px] max-w-[520px] ${
           isDark ? "text-white/90" : "text-[#000000]"
         }`}
       >

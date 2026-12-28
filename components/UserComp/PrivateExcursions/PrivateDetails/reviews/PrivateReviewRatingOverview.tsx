@@ -24,7 +24,7 @@ export function PrivateReviewRatingOverview({
   const reviewCountLabel =
     totalReviewsVal > 0
       ? `${totalReviewsVal} ${totalReviewsVal === 1 ? t.reviewSingle || "review" : t.reviewPlural || "reviews"}`
-      : t.noReviews || "No reviews yet";
+      : "";
 
   return (
     <div

@@ -95,14 +95,12 @@ export function buildGroupExcursionColumns({
             <FiClock className="h-3 w-3 text-[#0E4A68]" />
             <span>{item.durationHours} hrs</span>
           </div>
-          <div className="flex items-center gap-1 text-[11px]">
-            <FiStar className="h-3 w-3 text-[#D48C28] fill-[#D48C28]" />
-            <span>
-              {typeof item.averageReviewRate === "number" && item.averageReviewRate > 0
-                ? `${item.averageReviewRate.toFixed(1)} avg`
-                : "No reviews yet"}
-            </span>
-          </div>
+          {typeof item.averageReviewRate === "number" && item.averageReviewRate > 0 && (
+            <div className="flex items-center gap-1 text-[11px]">
+              <FiStar className="h-3 w-3 text-[#D48C28] fill-[#D48C28]" />
+              <span>{`${item.averageReviewRate.toFixed(1)} avg`}</span>
+            </div>
+          )}
           {typeof item.maxParticipants === "number" && item.maxParticipants > 0 ? (
             <div className="flex items-center gap-1 text-[11px] text-[#0E4A68] font-medium">
               <FiUsers className="h-3 w-3" />

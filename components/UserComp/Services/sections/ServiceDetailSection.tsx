@@ -18,7 +18,6 @@ import {
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
-import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 import { serviceItemSlug } from "@/shared/utils/serviceItemUrl";
 import type { ServiceDetailItem } from "../types";
 import type { SiteServiceSubItem } from "@/models/siteServiceItem";
@@ -204,7 +203,6 @@ export function ServiceDetailSection({
       <div className="w-full max-w-[1320px] mx-auto px-3 sm:px-4 lg:px-6">
         <div className="mb-4 sm:mb-6 max-w-[1200px] mx-auto flex items-center justify-between gap-3">
           <BackButton href={backHref} label={t.back} />
-          <ShareButton title={detail?.title} />
         </div>
 
         {/* Loading */}

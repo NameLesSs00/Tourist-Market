@@ -86,9 +86,7 @@ export function useExcursionCategoriesQuery(
         pageSize: 50,
         isPrivate,
       });
-      const raw = response as any;
-      const list = raw?.data?.items || raw?.items || [];
-      return list as ExcursionCategoryItem[];
+      return response.data.items as ExcursionCategoryItem[];
     },
     staleTime: 5 * 60 * 1000,
   });

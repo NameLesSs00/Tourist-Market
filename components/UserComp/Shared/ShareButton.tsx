@@ -136,12 +136,18 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(shareTitle);
 
-  const items = [
+  const items: Array<{
+    key: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badgeStyle: React.CSSProperties;
+    onClick: () => void;
+  }> = [
     {
       key: "whatsapp",
       label: t.whatsapp,
       icon: FaWhatsapp,
-      iconClass: "text-[#25D366]",
+      badgeStyle: { backgroundColor: "#25D366" },
       onClick: () =>
         openExternal(
           `https://wa.me/?text=${encodeURIComponent(`${shareTitle} ${url}`.trim())}`
@@ -151,7 +157,7 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
       key: "facebook",
       label: t.facebook,
       icon: FaFacebook,
-      iconClass: "text-[#1877F2]",
+      badgeStyle: { backgroundColor: "#1877F2" },
       onClick: () =>
         openExternal(
           `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`
@@ -161,14 +167,17 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
       key: "instagram",
       label: t.instagram,
       icon: FaInstagram,
-      iconClass: "text-[#E4405F]",
+      badgeStyle: {
+        background:
+          "linear-gradient(45deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%)",
+      },
       onClick: handleInstagramShare,
     },
     {
       key: "x",
       label: t.x,
       icon: FaXTwitter,
-      iconClass: "text-[#0F172A]",
+      badgeStyle: { backgroundColor: "#000000" },
       onClick: () =>
         openExternal(
           `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`
@@ -178,7 +187,7 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
       key: "telegram",
       label: t.telegram,
       icon: FaTelegram,
-      iconClass: "text-[#229ED9]",
+      badgeStyle: { backgroundColor: "#229ED9" },
       onClick: () =>
         openExternal(
           `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`
@@ -211,7 +220,12 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
                   onClick={item.onClick}
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[13.5px] font-medium text-[#1E293B] transition-colors hover:bg-[#F8FAFC] cursor-pointer"
                 >
-                  <Icon className={`h-4 w-4 shrink-0 ${item.iconClass}`} />
+                  <span
+                    style={item.badgeStyle}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white shadow-2xs"
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
                   <span>{item.label}</span>
                 </button>
               );
@@ -225,7 +239,9 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
               onClick={() => handleCopy(t.copied)}
               className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[13.5px] font-medium text-[#1E293B] transition-colors hover:bg-[#F8FAFC] cursor-pointer"
             >
-              <FiLink className="h-4 w-4 shrink-0 text-[#475569]" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0E4A68] text-white shadow-2xs">
+                <FiLink className="h-3.5 w-3.5" />
+              </span>
               <span>{t.copyLink}</span>
             </button>
           </motion.div>
@@ -245,7 +261,7 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
         }}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className={`inline-flex items-center gap-1.5 rounded-full border border-[#0E4A68]/25 bg-white px-3.5 py-1.5 text-sm font-semibold text-[#0E4A68] shadow-sm transition-all hover:border-[#0E4A68] focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/15 active:scale-[0.98] cursor-pointer ${className}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border border-[#0E4A68]/20 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 text-sm font-semibold text-[#0E4A68] shadow-md transition-all hover:bg-white hover:border-[#0E4A68] focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/15 active:scale-[0.98] cursor-pointer ${className}`}
       >
         <FiShare2 aria-hidden="true" className="h-3.5 w-3.5" />
         <span>{t.share}</span>

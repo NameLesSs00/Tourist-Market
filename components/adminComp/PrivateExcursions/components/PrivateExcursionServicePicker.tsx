@@ -21,9 +21,8 @@ export function PrivateExcursionServicePicker({
   onRemoveService,
 }: PrivateExcursionServicePickerProps) {
   const servicesQuery = useExcursionServicesQuery({ pageSize: 100 });
-  const rawData = servicesQuery.data as any;
   const allServices: ServiceItemDisplay[] =
-    rawData?.items ?? rawData?.data?.items ?? (Array.isArray(rawData) ? rawData : []);
+    servicesQuery.data?.items.map(({ id, title }) => ({ id, title })) ?? [];
   const [selectedId, setSelectedId] = useState("");
 
   const selectedIds = new Set(selectedServices.map((s) => s.id));

@@ -236,9 +236,9 @@
         "dateLabel": "Date de l'excursion *",
         "adultsLabel": "Adultes",
         "perPerson": "/personne",
-        "childrenLabel": "Enfants 5-11.99",
+        "childrenLabel": "Enfants",
         "perChild": "/enfant",
-        "infantsLabel": "Bébés 0-4.99",
+        "infantsLabel": "Bébés",
         "perInfant": "/bébé",
         "maxGuests": "Max",
         "guests": "participants",
@@ -285,6 +285,7 @@
         "valWhatsApp": "Veuillez entrer un numéro WhatsApp valide (7 à 15 chiffres).",
         "valHotel": "Veuillez entrer votre hôtel ou lieu de prise en charge (au moins 2 caractères).",
         "valRoom": "Veuillez entrer votre numéro de chambre d'hôtel.",
+        "valDate": "Veuillez sélectionner une date de trajet au moins un jour après aujourd'hui.",
         "valMaxGuests": "Le nombre total de participants ne peut pas dépasser le maximum autorisé",
         "successToast": "Demande de réservation reçue ! Vérifiez votre confirmation ci-dessous.",
         "errorToast": "Échec de l'envoi de la réservation. Veuillez réessayer."
@@ -923,7 +924,8 @@
       "title": "Livraisons à l’Hôtel",
       "tagline": "TOUT CE QU’IL VOUS FAUT, LIVRÉ À L’HÔTEL",
       "description": "Commandez plats frais, pâtisseries orientales, fruits, produits de pharmacie et souvenirs livrés directement dans votre chambre à Hurghada.",
-      "imageAlt": "Aperçu des livraisons d'hôtel"
+      "imageAlt": "Aperçu des livraisons d'hôtel",
+      "exploreAll": "Voir tous les produits"
     },
     "categories": {
       "title": "Catégories",

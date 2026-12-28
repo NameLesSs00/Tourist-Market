@@ -38,7 +38,9 @@ export function Services({ locale = "en" }: ServicesSectionProps) {
   const t = dict.services;
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const services = getServicesData(locale);
+  const services = getServicesData(locale).filter(
+    (s) => s.id !== "hotel-deliveries"
+  );
 
   const [isDragging, setIsDragging] = useState(false);
   const isPointerDownRef = useRef(false);

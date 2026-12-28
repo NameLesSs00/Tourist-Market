@@ -3,6 +3,7 @@
 import React from "react";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { BlogCoverImage } from "./BlogCoverImage";
+import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface BlogDetailHeroProps {
   imageUrl?: string | null;
@@ -18,6 +19,14 @@ export function BlogDetailHero({ imageUrl, title }: BlogDetailHeroProps) {
     <section className="w-full">
       {/* 1. Large Rounded Hero Image Banner */}
       <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/7.5] min-h-[220px] sm:min-h-[360px] lg:min-h-[460px] max-h-[580px] rounded-[20px] sm:rounded-[28px] lg:rounded-[36px] overflow-hidden shadow-sm bg-[#0A3951]/10">
+        {/* Share Button Overlay */}
+        <div
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ShareButton title={title} />
+        </div>
+
         <BlogCoverImage
           key={imageUrl ?? "no-image"}
           imageUrl={imageUrl}

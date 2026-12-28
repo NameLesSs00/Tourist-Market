@@ -184,7 +184,7 @@ export function PrivateDetailsSection({
                     onBookingDateChange={setBookingDate}
                     adults={adults}
                     onAdultsChange={setAdults}
-                    children={children}
+                    childrenCount={children}
                     onChildrenChange={setChildren}
                     infants={infants}
                     onInfantsChange={setInfants}
@@ -231,7 +231,6 @@ export function PrivateDetailsSection({
                 <PrivateDetailsIncludes
                   includes={detail.priceIncludes}
                   excludes={detail.priceExcludes}
-                  locale={locale}
                 />
               </>
             )}
@@ -248,7 +247,7 @@ export function PrivateDetailsSection({
               onBookingDateChange={setBookingDate}
               adults={adults}
               onAdultsChange={setAdults}
-              children={children}
+              childrenCount={children}
               onChildrenChange={setChildren}
               infants={infants}
               onInfantsChange={setInfants}

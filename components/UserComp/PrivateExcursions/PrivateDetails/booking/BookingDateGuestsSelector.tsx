@@ -5,6 +5,7 @@ import { FiCalendar, FiMinus, FiPlus, FiTag } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
 import { InfoModule } from "@/models/adminInfo";
+import { DatePicker } from "@/components/UserComp/Shared/DatePicker";
 
 interface BookingDateGuestsSelectorProps {
   date: string;
@@ -13,7 +14,7 @@ interface BookingDateGuestsSelectorProps {
   dateError?: string;
   adults: number;
   onAdultsChange: (fn: (prev: number) => number) => void;
-  children: number;
+  childrenCount: number;
   onChildrenChange: (fn: (prev: number) => number) => void;
   infants: number;
   onInfantsChange: (fn: (prev: number) => number) => void;
@@ -30,7 +31,7 @@ export function BookingDateGuestsSelector({
   dateError,
   adults,
   onAdultsChange,
-  children,
+  childrenCount,
   onChildrenChange,
   infants,
   onInfantsChange,
@@ -59,17 +60,13 @@ export function BookingDateGuestsSelector({
             <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
               {t.bookingDate || "Excursion Date"} *
             </label>
-            <input
-              type="date"
-              required
+            <DatePicker
               min={tomorrowStr}
               value={date}
-              onChange={(e) => onDateChange(e.target.value)}
-              className={`w-full px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm text-[#0E4A68] focus:outline-none bg-white cursor-pointer transition-colors ${
-                dateError
-                  ? "border-red-500 focus:border-red-500"
-                  : "border-[#BBBBBB] focus:border-[#DE7423]"
-              }`}
+              onChange={onDateChange}
+              locale={locale}
+              accent="orange"
+              hasError={Boolean(dateError)}
             />
             {dateError && (
               <p className="mt-1 text-xs text-red-500 font-medium leading-snug">
@@ -115,7 +112,7 @@ export function BookingDateGuestsSelector({
               >
                 <FiMinus size={12} />
               </button>
-              <span className="text-sm font-bold text-[#0E4A68]">{children}</span>
+              <span className="text-sm font-bold text-[#0E4A68]">{childrenCount}</span>
               <button
                 type="button"
                 onClick={() => onChildrenChange((prev) => prev + 1)}

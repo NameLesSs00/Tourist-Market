@@ -19,8 +19,12 @@ interface HeaderProps {
 export function Header({ currentLocale = "en" }: HeaderProps) {
   const pathname = usePathname();
   const { brandName } = usePublicContactSettings();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Automatically close mobile menu on route change
   useEffect(() => {
@@ -28,26 +32,15 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
   }, [pathname]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
     const handleResize = () => {
       if (window.innerWidth >= 1150) {
         setIsMobileMenuOpen(false);
       }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleResize, { passive: true });
-    handleScroll();
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
     };
   }, []);
@@ -64,9 +57,6 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
       ? segments[0]
       : currentLocale;
 
-  // Transparent header only on the home page (/<locale> and /<locale>/)
-  const isHomePage = /^\/[a-z]{2,5}(\/)?$/.test(pathname ?? "");
-
   return (
     <motion.header
       initial={{ y: -16, opacity: 0 }}
@@ -75,13 +65,7 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
       className="fixed top-0 left-0 right-0 z-50 w-full font-poppins font-poppins-semibold-16"
     >
       {/* Background layer: Isolated so backdrop-blur never traps fixed descendants */}
-      <div
-        className={`absolute inset-0 -z-10 transition-all duration-300 ${
-          !isHomePage || isScrolled
-            ? "bg-[#F4DAB6E6] backdrop-blur-md shadow-sm border-b border-[#0839521A]"
-            : "bg-transparent border-b border-transparent pointer-events-none"
-        }`}
-      />
+      <div className="absolute inset-0 -z-10 bg-[#F4DAB6E6] backdrop-blur-md shadow-sm border-b border-[#0839521A]" />
 
       <div className="flex h-20 w-full items-center justify-between px-4 sm:px-8 lg:px-6 xl:px-10 2xl:px-16">
         {/* Left: Brand Logo with subtle hover interaction */}
@@ -94,7 +78,7 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
           <Link href={`/${activeLocale}`} className="flex items-center">
             <Image
               src="/shared/logoHeader.svg"
-              alt={brandName}
+              alt={mounted ? brandName : "Egypt Tourist Market"}
               width={200}
               height={50}
               priority

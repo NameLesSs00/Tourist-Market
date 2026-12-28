@@ -58,7 +58,11 @@ export function usePrivateExcursionForm({
 
   useEffect(() => {
     if (isEdit && excursion) {
-      const catId = detailData?.categoryId || (excursion as any)?.category?.id || (excursion as any)?.categoryId || "";
+      const catId =
+        detailData?.categoryId ||
+        excursion.category?.id ||
+        excursion.categoryId ||
+        "";
       if (catId) setCategoryId(catId);
 
       if (detailData) {

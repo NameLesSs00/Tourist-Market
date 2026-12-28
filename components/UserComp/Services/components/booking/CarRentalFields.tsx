@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { DatePicker } from "@/components/UserComp/Shared/DatePicker";
 import {
   ServiceBookingFormData,
   ServiceFieldErrors,
@@ -34,15 +35,16 @@ export function CarRentalFields({
         <label className="text-xs sm:text-sm font-semibold text-[#0E4A68]">
           {t.pickupDateLabel} <span className="text-red-500">*</span>
         </label>
-        <input
-          type="date"
-          name="rentalDate"
+        <DatePicker
           min={todayStr}
-          required
           value={formData.rentalDate}
-          onChange={onChange}
-          onClick={triggerPicker}
-          className={getPickerInputClass(Boolean(fieldErrors.rentalDate))}
+          onChange={(val) =>
+            onChange({
+              target: { name: "rentalDate", value: val },
+            } as React.ChangeEvent<HTMLInputElement>)
+          }
+          locale={locale}
+          hasError={Boolean(fieldErrors.rentalDate)}
         />
         {fieldErrors.rentalDate && (
           <span className="text-[11px] sm:text-xs text-rose-500 font-medium">

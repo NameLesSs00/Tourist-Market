@@ -51,6 +51,13 @@ function formatRange(
   return `${from}-${to} ${unit}`;
 }
 
+export function formatAgeLabel(
+  baseLabel: string,
+  range: string | null | undefined
+): string {
+  return range ? `${baseLabel} (${range})` : baseLabel;
+}
+
 export function usePublicAgeRanges(module: InfoModule, locale: string = "en") {
   const query = useQuery({
     queryKey: ["public", "age-info", "by-module", module],

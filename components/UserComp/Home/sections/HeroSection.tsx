@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { usePublicGenericImagesByType } from "@/features/genericImages/usePublicGenericImages";
 import { usePublicPageContent } from "@/features/siteSettings/usePublicSiteSetting";
@@ -44,30 +43,19 @@ export function HeroSection({ locale = "en" }: HeroSectionProps) {
   }, [remoteSlides, isImagesLoading]);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
 
   const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
 
   useEffect(() => {
-    if (slides.length <= 1 || isPaused) return;
+    if (slides.length <= 1) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
     }, AUTOPLAY_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [slides.length, isPaused]);
-
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % slides.length);
-  };
+  }, [slides.length]);
 
   return (
     <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       className="relative w-full overflow-hidden min-h-[78vh] lg:min-h-[86vh] lg:max-h-[920px] flex items-center justify-center -mt-20 pt-28 pb-24 sm:pb-28 lg:pt-32 lg:pb-32"
     >
       {/* 1. Full-Bleed Slideshow Background */}
@@ -79,7 +67,7 @@ export function HeroSection({ locale = "en" }: HeroSectionProps) {
 
       {/* 2. Main Content Container */}
       <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 xl:px-16">
-        <div className="flex flex-col items-start justify-center">
+        <div className="flex flex-col items-center lg:items-start justify-center">
           <HeroContent
             dict={dict}
             currentLocale={locale}
@@ -89,85 +77,62 @@ export function HeroSection({ locale = "en" }: HeroSectionProps) {
             variant="dark"
           />
 
-          {/* Mobile Stacked Action Buttons */}
+          {/* Mobile Stacked Action Buttons (swapped order: Hotel Deliveries first) */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.35, ease: "easeOut" }}
-            className="mt-7 w-full max-w-[340px] flex lg:hidden flex-col gap-3.5 z-20"
+            className="mt-6 w-full max-w-[300px] flex lg:hidden flex-col gap-3 z-20"
           >
             <Link
-              href={`/${locale}/services/tourist`}
-              className="flex items-center justify-center gap-3 w-full rounded-[14px] bg-[#D48C28] py-3.5 px-6 font-['Poppins'] text-[18px] font-medium leading-none text-white shadow-md active:scale-95 transition-all"
-            >
-              <Image
-                src="/homepage/hero/campas.svg"
-                alt="Explore"
-                width={22}
-                height={22}
-                className="h-5 w-5 object-contain"
-              />
-              <span>{hero.buttons.exploreServices}</span>
-            </Link>
-
-            <Link
               href={`/${locale}/hotel-deliveries`}
-              className="flex items-center justify-center gap-3 w-full rounded-[14px] bg-[#0E4A68] py-3.5 px-6 font-['Poppins'] text-[18px] font-medium leading-none text-white shadow-md active:scale-95 transition-all"
+              className="flex items-center justify-center gap-2.5 w-full rounded-[14px] bg-[#0E4A68] py-3 px-5 font-['Poppins'] text-[16px] font-medium leading-none text-white shadow-md active:scale-95 transition-all"
             >
               <Image
                 src="/homepage/hero/cart.svg"
                 alt="Cart"
-                width={22}
-                height={22}
+                width={20}
+                height={20}
                 className="h-5 w-5 object-contain"
               />
               <span>{hero.buttons.hotelDeliveries}</span>
+            </Link>
+
+            <Link
+              href={`/${locale}/services/tourist`}
+              className="flex items-center justify-center gap-2.5 w-full rounded-[14px] bg-[#D48C28] py-3 px-5 font-['Poppins'] text-[16px] font-medium leading-none text-white shadow-md active:scale-95 transition-all"
+            >
+              <Image
+                src="/homepage/hero/campas.svg"
+                alt="Explore"
+                width={20}
+                height={20}
+                className="h-5 w-5 object-contain"
+              />
+              <span>{hero.buttons.exploreServices}</span>
             </Link>
           </motion.div>
         </div>
       </div>
 
-      {/* 3. Slideshow Controls (positioned cleanly above the overlapping filter card) */}
+      {/* 3. Read-only Slide Indicator */}
       {slides.length > 1 && (
-        <div className="absolute bottom-16 sm:bottom-20 lg:bottom-24 inset-x-0 z-20 flex items-center justify-between px-6 sm:px-10 lg:px-12 xl:px-16 max-w-[1440px] mx-auto pointer-events-none">
-          {/* Dots */}
-          <div className="flex items-center gap-2 pointer-events-auto rounded-full bg-black/35 backdrop-blur-md px-3 py-1.5">
+        <div
+          aria-label={`Slide ${safeIndex + 1} of ${slides.length}`}
+          className="absolute bottom-16 sm:bottom-20 lg:bottom-24 inset-x-0 z-20 flex items-center justify-center lg:justify-start px-6 sm:px-10 lg:px-12 xl:px-16 max-w-[1440px] mx-auto pointer-events-none"
+        >
+          <div className="flex items-center gap-2 rounded-full bg-black/35 backdrop-blur-md px-3 py-1.5">
             {slides.map((_, idx) => {
               const isActive = idx === safeIndex;
               return (
-                <button
+                <span
                   key={idx}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-label={`Go to slide ${idx + 1}`}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    isActive
-                      ? "w-7 bg-[#D48C28]"
-                      : "w-2 bg-white/60 hover:bg-white"
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    isActive ? "w-7 bg-[#D48C28]" : "w-2 bg-white/60"
                   }`}
                 />
               );
             })}
-          </div>
-
-          {/* Prev / Next Arrows */}
-          <div className="flex items-center gap-2 pointer-events-auto">
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Previous slide"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#083952] shadow-md backdrop-blur-sm transition hover:bg-[#083952] hover:text-white active:scale-95 cursor-pointer"
-            >
-              <FiChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Next slide"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#083952] shadow-md backdrop-blur-sm transition hover:bg-[#083952] hover:text-white active:scale-95 cursor-pointer"
-            >
-              <FiChevronRight className="h-5 w-5" />
-            </button>
           </div>
         </div>
       )}

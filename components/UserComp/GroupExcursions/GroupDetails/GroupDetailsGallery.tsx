@@ -88,7 +88,7 @@ export function GroupDetailsGallery({
 
           {/* Share */}
           <div
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20"
             onClick={(e) => e.stopPropagation()}
           >
             <ShareButton title={title} />

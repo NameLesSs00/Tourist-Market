@@ -24,8 +24,8 @@ export type {
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const EXCURSION_LOOKUP_PAGE_SIZE = 5;
-const MAX_EXCURSION_LOOKUP_PAGES = 50;
+const EXCURSION_LOOKUP_PAGE_SIZE = 100;
+const MAX_EXCURSION_LOOKUP_PAGES = 10;
 
 async function findPrivateExcursionId(
   slug: string,

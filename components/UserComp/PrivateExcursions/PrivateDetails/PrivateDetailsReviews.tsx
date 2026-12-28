@@ -15,6 +15,7 @@ import {
 import { toast, Toaster } from "sonner";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { PrivateReviewRatingOverview } from "./reviews/PrivateReviewRatingOverview";
+import { FirstReviewInviteCard } from "@/components/UserComp/Shared/FirstReviewInviteCard";
 import { PrivateReviewOpinionForm } from "./reviews/PrivateReviewOpinionForm";
 import { PrivateReviewCommentItem } from "./reviews/PrivateReviewCommentItem";
 import { extractErrorMessage } from "@/shared/utils/errorUtils";
@@ -218,36 +219,68 @@ export function PrivateDetailsReviews({
   return (
     <div className="w-full font-poppins pt-4 pb-12">
       <Toaster position="top-right" richColors />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <PrivateReviewRatingOverview
-          ratingVal={ratingVal}
-          totalReviewsVal={totalReviewsVal}
-          distList={distList}
-          locale={locale}
-        />
-        <PrivateReviewOpinionForm
-          userRating={userRating}
-          setUserRating={setUserRating}
-          userName={userName}
-          setUserName={setUserName}
-          userEmail={userEmail}
-          setUserEmail={setUserEmail}
-          userTitle={userTitle}
-          setUserTitle={setUserTitle}
-          userReview={userReview}
-          setUserReview={setUserReview}
-          alreadySubmitted={alreadySubmitted}
-          isSubmitting={isSubmitting}
-          reviewImage={reviewImage}
-          onReviewImageChange={setReviewImage}
-          imageUploadFailed={imageUploadFailed}
-          onRetryImageUpload={
-            pendingImageReviewId ? uploadPendingImage : undefined
-          }
-          onSubmit={handleSubmitReview}
-          locale={locale}
-        />
-      </div>
+      {commentsList.length === 0 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-5">
+            <FirstReviewInviteCard />
+          </div>
+          <div className="lg:col-span-7">
+            <PrivateReviewOpinionForm
+              userRating={userRating}
+              setUserRating={setUserRating}
+              userName={userName}
+              setUserName={setUserName}
+              userEmail={userEmail}
+              setUserEmail={setUserEmail}
+              userTitle={userTitle}
+              setUserTitle={setUserTitle}
+              userReview={userReview}
+              setUserReview={setUserReview}
+              alreadySubmitted={alreadySubmitted}
+              isSubmitting={isSubmitting}
+              reviewImage={reviewImage}
+              onReviewImageChange={setReviewImage}
+              imageUploadFailed={imageUploadFailed}
+              onRetryImageUpload={
+                pendingImageReviewId ? uploadPendingImage : undefined
+              }
+              onSubmit={handleSubmitReview}
+              locale={locale}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <PrivateReviewRatingOverview
+            ratingVal={ratingVal}
+            totalReviewsVal={totalReviewsVal}
+            distList={distList}
+            locale={locale}
+          />
+          <PrivateReviewOpinionForm
+            userRating={userRating}
+            setUserRating={setUserRating}
+            userName={userName}
+            setUserName={setUserName}
+            userEmail={userEmail}
+            setUserEmail={setUserEmail}
+            userTitle={userTitle}
+            setUserTitle={setUserTitle}
+            userReview={userReview}
+            setUserReview={setUserReview}
+            alreadySubmitted={alreadySubmitted}
+            isSubmitting={isSubmitting}
+            reviewImage={reviewImage}
+            onReviewImageChange={setReviewImage}
+            imageUploadFailed={imageUploadFailed}
+            onRetryImageUpload={
+              pendingImageReviewId ? uploadPendingImage : undefined
+            }
+            onSubmit={handleSubmitReview}
+            locale={locale}
+          />
+        </div>
+      )}
 
       {/* Comments List */}
       {commentsList.length > 0 && (

@@ -12,12 +12,13 @@ export async function getExcursionFaqs(
   excursionId: string,
   lang: string = "en"
 ): Promise<ExcursionFaqItem[]> {
-  const { data } = await apiClient.get<ExcursionFaqItem[]>(
+  const { data } = await apiClient.get<
+    ExcursionFaqItem[] | { data: ExcursionFaqItem[] }
+  >(
     `/admin/excursions/${excursionId}/faqs`,
     { params: { lang } }
   );
-  const raw = data as any;
-  return (raw?.data || raw || []) as ExcursionFaqItem[];
+  return Array.isArray(data) ? data : data.data;
 }
 
 /**
@@ -54,12 +55,13 @@ export async function createExcursionFaq(
   excursionId: string,
   payload: ExcursionFaqUpsertRequest
 ): Promise<ExcursionFaqItem> {
-  const { data } = await apiClient.post<ExcursionFaqItem>(
+  const { data } = await apiClient.post<
+    ExcursionFaqItem | { data: ExcursionFaqItem }
+  >(
     `/admin/excursions/${excursionId}/faqs`,
     payload
   );
-  const raw = data as any;
-  return (raw?.data || raw) as ExcursionFaqItem;
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -70,12 +72,13 @@ export async function updateExcursionFaq(
   faqId: string,
   payload: ExcursionFaqUpsertRequest
 ): Promise<ExcursionFaqItem> {
-  const { data } = await apiClient.put<ExcursionFaqItem>(
+  const { data } = await apiClient.put<
+    ExcursionFaqItem | { data: ExcursionFaqItem }
+  >(
     `/admin/excursions/${excursionId}/faqs/${faqId}`,
     payload
   );
-  const raw = data as any;
-  return (raw?.data || raw) as ExcursionFaqItem;
+  return "data" in data ? data.data : data;
 }
 
 /**

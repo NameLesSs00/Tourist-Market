@@ -2,7 +2,10 @@ import type { PrivateExcursionListItem } from "@/models/privateExcursion";
 import type { PrivateExcursion } from "../types";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { isRibbonLabel, trimDanglingTail } from "@/shared/utils/excursionText";
-import { formatPrivateDuration } from "./privateDetailLocalization";
+import {
+  formatPrivateDuration,
+  type PrivateDetailHeroDict,
+} from "./privateDetailLocalization";
 
 /** Local placeholder used when the backend provides no usable image. */
 export const PRIVATE_EXCURSION_FALLBACK_IMAGE = "/GroupExcursions/HeroLogo.webp";
@@ -11,6 +14,14 @@ export interface CategoryLookupItem {
   id: string;
   name?: string;
   slug?: string;
+}
+
+interface PrivateExcursionCardDictionary {
+  privateExcursions?: {
+    details?: PrivateDetailHeroDict & {
+      defaultBadge?: string;
+    };
+  };
 }
 
 /**
@@ -25,12 +36,12 @@ export interface CategoryLookupItem {
  */
 export function mapBackendPrivateExcursionToCard(
   item: PrivateExcursionListItem,
-  categories?: CategoryLookupItem[] | unknown,
+  categories?: CategoryLookupItem[],
   fallbackBadge: string = "Private Tour",
   locale: string = "en",
-  dict?: any
+  dict?: PrivateExcursionCardDictionary
 ): PrivateExcursion {
-  const catList = Array.isArray(categories) ? (categories as CategoryLookupItem[]) : undefined;
+  const catList = categories;
   const catId = (item.categoryId || item.category?.id || "").toLowerCase();
   const catSlug = (item.categorySlug || item.category?.slug || "").toLowerCase();
 

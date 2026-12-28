@@ -23,6 +23,7 @@ import {
 } from "@/shared/utils/helpfulReviews";
 import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { FirstReviewInviteCard } from "@/components/UserComp/Shared/FirstReviewInviteCard";
 import type { ProductReviewItem } from "@/models/productReview";
 import { AdminReviewReply } from "@/components/UserComp/Shared/AdminReviewReply";
 import { ReviewImageAttachment } from "@/components/UserComp/Shared/ReviewImageAttachment";
@@ -270,6 +271,8 @@ export function ProductDetailsReviews({
     }
   };
 
+  const hasReviews = isLoading || commentsList.length > 0;
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 16 }}
@@ -278,10 +281,28 @@ export function ProductDetailsReviews({
       transition={{ duration: 0.55, ease: "easeOut" }}
       className="w-full font-poppins"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div
+        className={
+          hasReviews
+            ? "grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
+            : "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+        }
+      >
+        {!hasReviews && (
+          <div className="lg:col-span-5">
+            <FirstReviewInviteCard />
+          </div>
+        )}
         {/* --- LEFT COLUMN: Rating Breakdown Card + Share Opinion Card --- */}
-        <div className="lg:col-span-5 flex flex-col gap-6 lg:h-[774px] justify-between">
+        <div
+          className={
+            hasReviews
+              ? "lg:col-span-5 flex flex-col gap-6 justify-between"
+              : "lg:col-span-7 flex flex-col gap-6"
+          }
+        >
           {/* Card 1: Rating Overview */}
+          {hasReviews && (
           <div
             className="w-full bg-white rounded-2xl p-6 sm:p-7 shrink-0"
             style={{
@@ -320,7 +341,7 @@ export function ProductDetailsReviews({
                         ? t.reviewCountOne
                         : t.reviewCount
                       ).replace("{count}", String(totalReviewsVal))
-                    : t.noReviews}
+                    : ""}
                 </span>
               </div>
 
@@ -350,6 +371,7 @@ export function ProductDetailsReviews({
               </div>
             </div>
           </div>
+          )}
 
           {/* Card 2: Share Your Opinion */}
           <div
@@ -491,8 +513,9 @@ export function ProductDetailsReviews({
         </div>
 
         {/* --- RIGHT COLUMN: Reviews & Comments --- */}
+        {hasReviews && (
         <div
-          className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 lg:h-[774px] flex flex-col"
+          className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 flex flex-col h-full min-h-0"
           style={{
             border: "0.8px solid #BBBBBB",
             boxShadow: "0px 2px 10px 0px rgba(0, 0, 0, 0.05)",
@@ -511,21 +534,6 @@ export function ProductDetailsReviews({
             <div className="flex-1 flex flex-col items-center justify-center py-12 text-gray-400">
               <FiLoader className="animate-spin mb-2" size={24} />
               <p className="text-sm">{t.loadingReviews}</p>
-            </div>
-          )}
-
-          {/* Empty state */}
-          {!isLoading && commentsList.length === 0 && (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-gray-500">
-              <div className="w-16 h-16 rounded-full bg-[#0E4A68]/10 text-[#0E4A68] flex items-center justify-center mb-3">
-                <FiMessageSquare size={28} />
-              </div>
-              <p className="text-base font-semibold text-[#083952]">
-                {t.noReviews}
-              </p>
-              <p className="text-xs text-gray-400 mt-1 max-w-xs">
-                {t.emptyHint}
-              </p>
             </div>
           )}
 
@@ -639,6 +647,7 @@ export function ProductDetailsReviews({
             </div>
           )}
         </div>
+        )}
       </div>
     </motion.section>
   );

@@ -4,9 +4,11 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import type { LangCode } from "@/models/localization";
+import { setLocaleCookie } from "@/shared/utils/localeCookie";
 
 export interface LanguageOption {
-  code: string;
+  code: LangCode;
   name: string;
   flagSrc: string;
 }
@@ -33,14 +35,9 @@ export function LanguageSelector({
   const pathname = usePathname();
 
   const [isOpen, setIsOpen] = useState(false);
-  const initial = LANGUAGES.find((l) => l.code === currentLocale) || LANGUAGES[0];
-  const [selected, setSelected] = useState<LanguageOption>(initial);
+  const selected =
+    LANGUAGES.find((language) => language.code === currentLocale) || LANGUAGES[0];
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const match = LANGUAGES.find((l) => l.code === currentLocale);
-    if (match) setSelected(match);
-  }, [currentLocale]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -53,17 +50,15 @@ export function LanguageSelector({
   }, []);
 
   const handleLanguageChange = (lang: LanguageOption) => {
-    setSelected(lang);
     setIsOpen(false);
 
     // Save choice to cookie
-    document.cookie = `NEXT_LOCALE=${lang.code}; path=/; max-age=31536000; SameSite=Lax`;
+    setLocaleCookie(lang.code);
 
     // Swap locale in pathname
     const segments = pathname?.split("/").filter(Boolean) || [];
     if (segments.length > 0 && ["en", "fr", "de", "ru"].includes(segments[0])) {
-      segments[0] = lang.code;
-      router.push("/" + segments.join("/"));
+      router.push(`/${[lang.code, ...segments.slice(1)].join("/")}`);
     } else {
       router.push(`/${lang.code}${pathname === "/" ? "" : pathname}`);
     }

@@ -27,10 +27,12 @@ export async function getAttractions(
   queryParams.pageNumber = page;
   queryParams.pageSize = pageSize;
 
-  const { data } = await apiClient.get<any>("/attractions", {
+  const { data } = await apiClient.get<
+    PagedAttractionsResult | { data: PagedAttractionsResult }
+  >("/attractions", {
     params: queryParams,
   });
-  return (data?.data ?? data) as PagedAttractionsResult;
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -41,10 +43,12 @@ export async function getAttractionById(
   lang: string = "en",
   currency: string = "USD"
 ): Promise<AttractionItem> {
-  const { data } = await apiClient.get<any>(`/attractions/${id}`, {
+  const { data } = await apiClient.get<
+    AttractionItem | { data: AttractionItem }
+  >(`/attractions/${id}`, {
     params: { lang, currency },
   });
-  return (data?.data ?? data) as AttractionItem;
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -91,8 +95,11 @@ export async function getAttractionAllLanguages(
 export async function createAttraction(
   body: AttractionUpsertRequest
 ): Promise<AttractionItem> {
-  const { data } = await apiClient.post<any>("/attractions", body);
-  return (data?.data ?? data) as AttractionItem;
+  const { data } = await apiClient.post<AttractionItem | { data: AttractionItem }>(
+    "/attractions",
+    body
+  );
+  return "data" in data ? data.data : data;
 }
 
 /**
@@ -102,8 +109,11 @@ export async function updateAttraction(
   id: string,
   body: AttractionUpsertRequest
 ): Promise<AttractionItem> {
-  const { data } = await apiClient.put<any>(`/attractions/${id}`, body);
-  return (data?.data ?? data) as AttractionItem;
+  const { data } = await apiClient.put<AttractionItem | { data: AttractionItem }>(
+    `/attractions/${id}`,
+    body
+  );
+  return "data" in data ? data.data : data;
 }
 
 /**

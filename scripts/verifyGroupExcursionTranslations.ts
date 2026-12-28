@@ -7,15 +7,19 @@
  * Run with: bun run scripts/verifyGroupExcursionTranslations.ts
  */
 
-import axios, { AxiosInstance } from "axios";
+import axios, { type AxiosInstance } from "axios";
 
 // Configuration
 const EXCURSION_ID = "292df7dc-f7b7-4056-bc9b-3b368717ad2d";
 const API_BASE_URL = "https://touristtt.runasp.net/api";
-const ADMIN_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjZlM2Y2NmVmLWExZmItNGQ3Ni1mNjg4LTA4ZGYzMWQ2ZDRmMCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJzdXBlcmFkbWluIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvZW1haWxhZGRyZXNzIjoic3VwZXJhZG1pbkB0b3VyaXN0bWFya2V0LmNvbSIsImp0aSI6IjJmMDU2MDhkLTUzZDEtNDJhMy1iZGM1LTA0OWQ5ZjlhMjNmMCIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlN1cGVyQWRtaW4iLCJleHAiOjE3OTMwNjMwMzgsImlzcyI6IlRvdXJpc3RNYXJrZXRBUEkiLCJhdWQiOiJUb3VyaXN0TWFya2V0Q2xpZW50In0.j-RXAU8-Zk6Q6ozPX2HpPTrooFTD4Vi9nAuf3S90zz0";
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
+if (!ADMIN_TOKEN) {
+  throw new Error("Set ADMIN_TOKEN before running this diagnostic.");
+}
 
-const LANGUAGES = ["en", "ru", "de", "fr"];
-const LANGUAGE_NAMES = {
+const LANGUAGES = ["en", "ru", "de", "fr"] as const;
+type Language = (typeof LANGUAGES)[number];
+const LANGUAGE_NAMES: Record<Language, string> = {
   en: "English",
   ru: "Russian",
   de: "German",
@@ -60,48 +64,81 @@ interface TranslationReport {
   errors: string[];
 }
 
-async function fetchCoreExcursion(lang: string): Promise<any> {
-  const { data } = await apiClient.get(
+interface CoreExcursion {
+  title?: string;
+  subtitle?: string;
+  excursionType?: string;
+  shortDescription?: string;
+  fullProgram?: string;
+}
+
+interface ExcursionDetails {
+  highlights?: string[];
+  includes?: string[];
+  excludes?: string[];
+  whatToBring?: string[];
+  cancellationPolicy?: string[];
+  literally?: unknown[];
+}
+
+interface ExcursionFaq {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+type ApiPayload<T extends object> = T | { data: T };
+
+function unwrap<T extends object>(payload: ApiPayload<T>): T {
+  return "data" in payload ? payload.data : payload;
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function fetchCoreExcursion(lang: Language): Promise<CoreExcursion> {
+  const { data } = await apiClient.get<ApiPayload<CoreExcursion>>(
     `/admin/excursions/${EXCURSION_ID}`,
     { params: { lang, currency: "USD" } }
   );
-  return data?.data || data;
+  return unwrap(data);
 }
 
-async function fetchExcursionDetails(lang: string): Promise<any> {
+async function fetchExcursionDetails(lang: Language): Promise<ExcursionDetails | null> {
   try {
-    const { data } = await apiClient.get(
+    const { data } = await apiClient.get<ApiPayload<ExcursionDetails>>(
       `/excursions-details/excursion/${EXCURSION_ID}`,
       { params: { lang, currency: "USD" } }
     );
-    return data?.data || data;
-  } catch (error: any) {
-    if (error.response?.status === 404) {
+    return unwrap(data);
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
       return null;
     }
     throw error;
   }
 }
 
-async function fetchFaqs(lang: string): Promise<any[]> {
+async function fetchFaqs(lang: Language): Promise<ExcursionFaq[]> {
   try {
-    const { data } = await apiClient.get(
+    const { data } = await apiClient.get<ApiPayload<ExcursionFaq[]>>(
       `/admin/excursions/${EXCURSION_ID}/faqs`,
       { params: { lang } }
     );
-    return data?.data || data || [];
-  } catch (error: any) {
-    if (error.response?.status === 404) {
+    return unwrap(data);
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
       return [];
     }
     throw error;
   }
 }
 
-async function verifyLanguage(lang: string): Promise<TranslationReport> {
+async function verifyLanguage(lang: Language): Promise<TranslationReport> {
   const report: TranslationReport = {
     language: lang,
-    languageName: LANGUAGE_NAMES[lang as keyof typeof LANGUAGE_NAMES],
+    languageName: LANGUAGE_NAMES[lang],
     core: null,
     details: null,
     faqs: null,
@@ -119,8 +156,8 @@ async function verifyLanguage(lang: string): Promise<TranslationReport> {
       shortDescription: core.shortDescription || "",
       fullProgramLength: (core.fullProgram || "").length,
     };
-  } catch (error: any) {
-    report.errors.push(`Core excursion: ${error.message}`);
+  } catch (error: unknown) {
+    report.errors.push(`Core excursion: ${getErrorMessage(error)}`);
   }
 
   // 2. Check excursion details
@@ -148,8 +185,8 @@ async function verifyLanguage(lang: string): Promise<TranslationReport> {
       };
       report.errors.push("Details: Not found (404)");
     }
-  } catch (error: any) {
-    report.errors.push(`Details: ${error.message}`);
+  } catch (error: unknown) {
+    report.errors.push(`Details: ${getErrorMessage(error)}`);
   }
 
   // 3. Check FAQs
@@ -159,8 +196,8 @@ async function verifyLanguage(lang: string): Promise<TranslationReport> {
       success: faqs.length > 0,
       count: faqs.length,
     };
-  } catch (error: any) {
-    report.errors.push(`FAQs: ${error.message}`);
+  } catch (error: unknown) {
+    report.errors.push(`FAQs: ${getErrorMessage(error)}`);
   }
 
   return report;
@@ -177,7 +214,7 @@ async function generateReport() {
   const reports: TranslationReport[] = [];
 
   for (const lang of LANGUAGES) {
-    console.log(`[${lang.toUpperCase()}] Fetching ${LANGUAGE_NAMES[lang as keyof typeof LANGUAGE_NAMES]} data...`);
+    console.log(`[${lang.toUpperCase()}] Fetching ${LANGUAGE_NAMES[lang]} data...`);
     const report = await verifyLanguage(lang);
     reports.push(report);
   }

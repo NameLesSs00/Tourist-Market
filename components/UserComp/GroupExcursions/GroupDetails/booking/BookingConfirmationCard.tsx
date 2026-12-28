@@ -20,12 +20,11 @@ interface BookingConfirmationCardProps {
   hotelName: string;
   roomNumber: string;
   adults: number;
-  children: number;
+  childrenCount: number;
   infants: number;
   paymentMethod: number;
   contactNumber: string;
   onBack: () => void;
-  locale?: string;
 }
 
 export function BookingConfirmationCard({
@@ -36,12 +35,11 @@ export function BookingConfirmationCard({
   hotelName,
   roomNumber,
   adults,
-  children,
+  childrenCount,
   infants,
   paymentMethod,
   contactNumber,
   onBack,
-  locale = "en",
 }: BookingConfirmationCardProps) {
   const dict = useClientDictionary();
   const t = dict.groupExcursions.details.bookingForm;
@@ -55,7 +53,7 @@ export function BookingConfirmationCard({
 
   const guestSummary = [
     `${adults} ${dict.groupExcursions.details.sidebar.adult}`,
-    children > 0 ? `${children} ${dict.groupExcursions.details.sidebar.child}` : "",
+    childrenCount > 0 ? `${childrenCount} ${dict.groupExcursions.details.sidebar.child}` : "",
     infants > 0 ? `${infants} ${dict.groupExcursions.details.sidebar.infant}` : "",
   ].filter(Boolean).join(", ");
 

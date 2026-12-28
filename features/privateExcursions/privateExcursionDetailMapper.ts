@@ -1,5 +1,4 @@
 import type { PrivateExcursionFullDetail } from "@/clientApi/privateExcursionDetailsApi";
-import type { KeyValuePair } from "@/models/excursionDetails";
 import { formatWeeklyAvailability } from "@/shared/utils/dateAvailability";
 import type {
   PrivateExcursionDetail,
@@ -15,12 +14,7 @@ import {
   formatPrivateAvailability,
   formatPrivateReviewDate,
 } from "@/components/UserComp/PrivateExcursions/utils/privateDetailLocalization";
-
-const REVIEW_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-});
+import type { Dictionary } from "@/shared/utils/getDictionary";
 
 const VARIATION_SELECTORS = /[\uFE0E\uFE0F\u200D]/g;
 const LEADING_SEPARATORS = /^[\s\-\u2013\u2014\u2022\u00B7:]+/;
@@ -87,11 +81,6 @@ function parseItinerary(fullProgram?: string): ItineraryItem[] {
   return items;
 }
 
-function formatReviewDate(createdAt: string): string {
-  const date = new Date(createdAt);
-  return Number.isNaN(date.getTime()) ? "" : REVIEW_DATE_FORMAT.format(date);
-}
-
 const DEFAULT_VEHICLES: VehicleOption[] = [
   { id: "car", name: "Car", capacityText: "1-3 Passengers", price: 250 },
   { id: "microbus", name: "Microbus", capacityText: "4-9 Passengers", price: 320 },
@@ -102,7 +91,7 @@ const DEFAULT_VEHICLES: VehicleOption[] = [
 export function mapPrivateExcursionFullDetail(
   full: PrivateExcursionFullDetail,
   locale: string = "en",
-  dict?: any
+  dict?: Dictionary
 ): PrivateExcursionDetail {
   const tDetails = dict?.privateExcursions?.details;
   const { excursion, details, attractions, services, reviews, reviewStats, availabilityDays } = full;
@@ -123,18 +112,17 @@ export function mapPrivateExcursionFullDetail(
   const durationHours = excursion.durationHours || 6;
   const durationLabel = formatPrivateDuration(
     durationHours,
-    (excursion as any).duration || "",
+    excursion.duration || "",
     locale,
     tDetails
   );
 
   const prices = excursion.prices || [];
   const primaryPrice = prices[0];
-  const adultPrice = (excursion as any).price?.adultPrice ?? primaryPrice?.adultPrice ?? 0;
-  const childPrice = (excursion as any).price?.childPrice ?? primaryPrice?.childPrice ?? 0;
-  const infantPrice = (excursion as any).price?.infantPrice ?? primaryPrice?.infantPrice ?? 0;
-  const currency =
-    (excursion as any).price?.currencyCode || primaryPrice?.currencyCode || "USD";
+  const adultPrice = excursion.price?.adultPrice ?? primaryPrice?.adultPrice ?? 0;
+  const childPrice = excursion.price?.childPrice ?? primaryPrice?.childPrice ?? 0;
+  const infantPrice = excursion.price?.infantPrice ?? primaryPrice?.infantPrice ?? 0;
+  const currency = excursion.price?.currencyCode || primaryPrice?.currencyCode || "USD";
 
   const mappedAttractions: PrivateAttraction[] = (attractions || []).map((att) => ({
     id: att.id,

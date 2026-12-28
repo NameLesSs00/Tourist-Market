@@ -3,6 +3,7 @@
 import React from "react";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { Time24Select } from "@/components/UserComp/Shared/Time24Select";
+import { DatePicker } from "@/components/UserComp/Shared/DatePicker";
 import {
   ServiceBookingFormData,
   ServiceFieldErrors,
@@ -69,14 +70,12 @@ export function VipAirportFields({
           {t.departureDateTimeLabel} <span className="text-red-500">*</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input
-            type="date"
+          <DatePicker
             min={minDateStr}
-            required
             value={depDate}
-            onChange={(e) => emitDepartureDateTime(e.target.value, depTime || "00:00")}
-            onClick={triggerPicker}
-            className={getPickerInputClass(Boolean(fieldErrors.departureDateTime))}
+            onChange={(val) => emitDepartureDateTime(val, depTime || "00:00")}
+            locale={locale}
+            hasError={Boolean(fieldErrors.departureDateTime)}
           />
           <Time24Select
             value={depTime}
