@@ -171,7 +171,7 @@ export function BlogFormPanel({
           : "Add a new blog post. English is required; other languages are optional."
       }
       icon={<FiBookOpen className="h-5 w-5" />}
-      widthClassName="max-w-2xl"
+      widthClassName="max-w-5xl"
       footer={
         <>
           <button

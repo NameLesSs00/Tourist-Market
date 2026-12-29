@@ -144,7 +144,7 @@ interface FormBodyProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0E4A6833] focus:border-[#0E4A68]";
+  "w-full rounded-xl border bg-[#FFFFFF] px-4 py-3 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0E4A6833] focus:border-[#0E4A68]";
 
 function FormBody({
   formId,
@@ -226,14 +226,14 @@ function FormBody({
           return (
             <fieldset key={field.name} className="space-y-3">
               <legend className="mb-3 text-sm font-semibold text-[#083952]">{field.label}</legend>
-              <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-2xs">
                 {LANGS.map((lang) => {
                   const required = isLangRequired(field, lang);
                   const err = errors[`${field.name}.${lang}`];
                   const id = `${field.name}-${lang}`;
                   return (
                     <div key={lang} className="space-y-1.5">
-                      <label htmlFor={id} className="flex items-center gap-2 text-xs font-semibold text-[#334155]">
+                      <label htmlFor={id} className="flex items-center gap-2 text-sm font-semibold text-[#1E293B]">
                         <span className="relative flex h-3.5 w-5 shrink-0 overflow-hidden rounded-xs border border-[#CBD5E1] shadow-2xs">
                           <Image
                             src={LANG_FLAGS[lang]}

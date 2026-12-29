@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   SITE_CONTACT_SETTING_DEFAULTS,
   type PublicSiteContactSettings,
@@ -8,9 +9,15 @@ import {
 import { useAllPublicSiteSettings } from "./usePublicSiteSetting";
 
 export function usePublicContactSettings(): PublicSiteContactSettings {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const { byKey } = useAllPublicSiteSettings();
 
   const value = (key: SiteContactSettingKey): string => {
+    if (!mounted) return SITE_CONTACT_SETTING_DEFAULTS[key];
     const item = byKey.get(key);
     if (!item) return SITE_CONTACT_SETTING_DEFAULTS[key];
     const configuredValue = item.value.trim();

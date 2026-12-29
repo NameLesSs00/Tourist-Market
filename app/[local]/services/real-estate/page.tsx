@@ -41,14 +41,7 @@ async function RealEstateResolved({ params }: PageProps) {
 
 export default function RealEstatePage(props: PageProps) {
   return (
-    <Suspense
-      fallback={
-        // the fallback repeats the section, so its heading is demoted here
-        <FallbackHeadingScope>
-          <RealEstateSection locale="en" />
-        </FallbackHeadingScope>
-      }
-    >
+    <Suspense fallback={<div className="min-h-screen w-full bg-[#FFF8ED]" />}>
       <RealEstateResolved {...props} />
     </Suspense>
   );

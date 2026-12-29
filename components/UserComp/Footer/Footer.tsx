@@ -72,6 +72,7 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
     { label: t.quickLinks.blogs, href: `/${activeLocale}/Blogs` },
     { label: t.quickLinks.faq, href: `/${activeLocale}/faq` },
     { label: t.quickLinks.contact, href: `/${activeLocale}/Contact` },
+    { label: t.privacyPolicy, href: `/${activeLocale}/privacy` },
   ];
 
   const services = [
@@ -155,28 +156,28 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
       style={{ overflowAnchor: "none" }}
       className="w-full bg-[#0E4A68] text-white font-poppins overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+      <div className="mx-auto w-full max-w-[1440px] px-6 py-14 sm:px-10 lg:px-14 lg:py-16 xl:px-20">
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.1 }}
-          className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5"
+          className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.9fr_1.1fr_1.35fr_0.9fr] lg:gap-8 xl:gap-12"
         >
           {/* Column 1: Logo & Tagline */}
-          <motion.div variants={columnVariants} className="flex flex-col items-start lg:col-span-1">
+          <motion.div variants={columnVariants} className="flex flex-col items-start">
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
-              <Link href={`/${activeLocale}`} className="mb-6 block">
+              <Link href={`/${activeLocale}`} className="mb-5 block">
                 <Image
                   src="/shared/LogoFooter.svg"
                   alt={contactSettings.brandName}
-                  width={160}
-                  height={50}
-                  className="h-auto w-[160px]"
+                  width={175}
+                  height={54}
+                  className="h-auto w-[175px]"
                 />
               </Link>
             </motion.div>
-            <p className="font-poppins-regular-14 text-white/80">
+            <p className="font-poppins text-sm sm:text-[15px] leading-relaxed text-white/85 max-w-xs">
               {t.tagline}
             </p>
           </motion.div>
@@ -290,10 +291,17 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-12 border-t border-white/15 pt-8 text-center text-xs text-white/75"
+          className="mt-12 border-t border-white/15 pt-7 text-center text-xs text-white/75"
         >
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <span>{t.copyright}</span>
+            <span className="text-white/40">|</span>
+            <Link
+              href={`/${activeLocale}/privacy`}
+              className="text-white/85 underline-offset-4 hover:text-[#F4DAB6] hover:underline transition-colors"
+            >
+              {t.privacyPolicy}
+            </Link>
           </div>
         </motion.div>
       </div>

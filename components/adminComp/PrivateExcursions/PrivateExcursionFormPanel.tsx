@@ -63,7 +63,7 @@ export function PrivateExcursionFormPanel({
       onClose={onClose}
       title={isEdit ? "Edit Private Excursion" : "New Private Excursion"}
       subtitle="Manage private excursion details, vehicle pricing, assigned attractions and extra services"
-      widthClassName="max-w-2xl"
+      widthClassName="max-w-5xl"
     >
       {detailQuery.isLoading ? (
         <div className="flex h-64 items-center justify-center">

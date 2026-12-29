@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getProductById, getProducts } from "@/clientApi/productApi";
 import { getProductSubcategoryById } from "@/clientApi/productSubcategoryApi";
@@ -20,6 +26,30 @@ export function useClientProductsQuery(params: ProductQueryParams = {}) {
       return res.data;
     },
     placeholderData: keepPreviousData,
+    staleTime: 30 * 1000,
+  });
+}
+
+/**
+ * Infinite-scroll products query for the Hotel Deliveries storefront.
+ */
+export function useClientProductsInfiniteQuery(
+  params: Omit<ProductQueryParams, "pageNumber"> = {}
+) {
+  return useInfiniteQuery({
+    queryKey: [...CLIENT_PRODUCTS_KEY, "client-infinite", params],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const res = await getProducts({
+        ...params,
+        pageNumber: pageParam,
+      });
+      return res.data;
+    },
+    getNextPageParam: (lastPage) => {
+      if (!lastPage?.hasNextPage) return undefined;
+      return (lastPage.pageNumber || 1) + 1;
+    },
     staleTime: 30 * 1000,
   });
 }

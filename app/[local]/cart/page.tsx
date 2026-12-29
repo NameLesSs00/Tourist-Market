@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ProductsCartSection } from "@/components/UserComp/Cart";
+import { CartHubSection } from "@/components/UserComp/Cart";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { buildMetadata } from "@/shared/utils/localizedMetadata";
 
@@ -36,15 +36,15 @@ interface PageProps {
   }>;
 }
 
-async function ProductsCartResolved({ params }: PageProps) {
+async function CartResolved({ params }: PageProps) {
   const { local } = await params;
-  return <ProductsCartSection locale={local} />;
+  return <CartHubSection locale={local} />;
 }
 
 export default function CartPage(props: PageProps) {
   return (
-    <Suspense fallback={<ProductsCartSection locale="en" />}>
-      <ProductsCartResolved {...props} />
+    <Suspense fallback={<div className="min-h-screen bg-[#FFF8ED]" />}>
+      <CartResolved {...props} />
     </Suspense>
   );
 }

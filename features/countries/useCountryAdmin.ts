@@ -15,6 +15,10 @@ import {
 import { extractErrorMessage } from "@/features/auth/useAuth";
 import { LANGS, type LocalizedText } from "@/models/localization";
 import type { CountryUpsertRequest } from "@/models/country";
+import {
+  clearPublicCountriesCache,
+  PUBLIC_COUNTRIES_KEY,
+} from "./usePublicCountries";
 
 export const COUNTRIES_KEY = ["countries"] as const;
 
@@ -73,7 +77,9 @@ export function useCreateCountryMutation() {
     },
     onSuccess: (data) => {
       toast.success(`Country “${data.name}” created successfully.`);
+      clearPublicCountriesCache();
       queryClient.invalidateQueries({ queryKey: COUNTRIES_KEY });
+      queryClient.invalidateQueries({ queryKey: PUBLIC_COUNTRIES_KEY });
     },
     onError: (err) => {
       toast.error(extractErrorMessage(err) || "Failed to create country.");
@@ -103,7 +109,9 @@ export function useUpdateCountryMutation() {
     },
     onSuccess: (data) => {
       toast.success(`Country “${data.name}” updated successfully.`);
+      clearPublicCountriesCache();
       queryClient.invalidateQueries({ queryKey: COUNTRIES_KEY });
+      queryClient.invalidateQueries({ queryKey: PUBLIC_COUNTRIES_KEY });
     },
     onError: (err) => {
       toast.error(extractErrorMessage(err) || "Failed to update country.");
@@ -124,7 +132,9 @@ export function useDeleteCountryMutation() {
     },
     onSuccess: () => {
       toast.success("Country deleted successfully.");
+      clearPublicCountriesCache();
       queryClient.invalidateQueries({ queryKey: COUNTRIES_KEY });
+      queryClient.invalidateQueries({ queryKey: PUBLIC_COUNTRIES_KEY });
     },
     onError: (err) => {
       toast.error(extractErrorMessage(err) || "Failed to delete country.");

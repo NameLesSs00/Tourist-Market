@@ -1,6 +1,8 @@
 import apiClient from "./apiConfig";
+import { getExcursionFaqs } from "./excursionFaqApi";
 import { getClientPrivateExcursions } from "./privateExcursionApi";
 import type { PrivateExcursionDetail } from "@/models/privateExcursion";
+import type { ExcursionFaqItem } from "@/models/excursionDetails";
 import type {
   PrivateAttractionItem,
   PrivateServiceItem,
@@ -123,12 +125,14 @@ export async function getPrivateExcursionFullDetails(
 
   const [
     details,
+    faqs,
     attractions,
     services,
     { reviews, totalCount },
     availabilityDays,
   ] = await Promise.all([
     fetchExcursionDetails(excursionId, lang),
+    getExcursionFaqs(excursionId, lang).catch(() => [] as ExcursionFaqItem[]),
     fetchPrivateAttractions(excursionId, lang, currency),
     fetchPrivateServices(excursionId, lang, currency),
     fetchExcursionReviews(excursionId),
@@ -160,6 +164,7 @@ export async function getPrivateExcursionFullDetails(
   return {
     excursion: normalizePrivateExcursionImages(excursion),
     details,
+    faqs,
     attractions,
     services,
     reviews,

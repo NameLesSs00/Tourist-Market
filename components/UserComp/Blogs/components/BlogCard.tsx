@@ -77,7 +77,7 @@ export function BlogCard({ blog, locale = "en" }: BlogCardProps) {
             </h3>
 
             {/* Card Description */}
-            <p className="mt-2.5 font-['Poppins'] text-[13px] sm:text-[14px] leading-[1.6] text-white/90 line-clamp-3 select-none">
+            <p className="mt-2.5 font-['Poppins'] text-[13px] sm:text-[14px] leading-[1.6] text-white/90 line-clamp-3 min-h-[63px] sm:min-h-[68px] select-none">
               {blog.description}
             </p>
           </div>

@@ -102,7 +102,7 @@ export function BookingConfirmationCard({
             <span className="font-semibold text-[#0E4A68]">{t.bookingDate || "Date"}:</span> {date}
           </div>
           <div>
-            <span className="font-semibold text-[#0E4A68]">{t.leadTravelerLabel || "Lead Traveler:"}</span> {customerName}
+            <span className="font-semibold text-[#0E4A68]">{t.leadTravelerLabel || "Lead Passenger:"}</span> {customerName}
           </div>
           <div>
             <span className="font-semibold text-[#0E4A68]">{t.contactLabel || "Contact:"}</span> {contactNumber}

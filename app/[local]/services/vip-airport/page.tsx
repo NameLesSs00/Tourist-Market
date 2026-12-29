@@ -41,14 +41,7 @@ async function VipAirportResolved({ params }: PageProps) {
 
 export default function VipAirportPage(props: PageProps) {
   return (
-    <Suspense
-      fallback={
-        // the fallback repeats the section, so its heading is demoted here
-        <FallbackHeadingScope>
-          <VipAirportSection locale="en" />
-        </FallbackHeadingScope>
-      }
-    >
+    <Suspense fallback={<div className="min-h-screen w-full bg-[#FFF8ED]" />}>
       <VipAirportResolved {...props} />
     </Suspense>
   );

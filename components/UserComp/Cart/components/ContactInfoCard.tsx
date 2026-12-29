@@ -5,6 +5,8 @@ import { FiChevronDown } from "react-icons/fi";
 import type { CartContactFormData } from "../types";
 import type { CountryItem } from "@/models/country";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { SearchableCountrySelect } from "@/components/UserComp/Shared/SearchableCountrySelect";
+import { PhoneInputWithPrefix } from "@/components/UserComp/Shared/PhoneInputWithPrefix";
 
 function sanitizePhoneNumber(raw: string): string {
   // Allow leading '+' if present, followed strictly by digits 0-9
@@ -31,36 +33,24 @@ export function ContactInfoCard({
   const t = getDictionary(locale).cartPage.contact;
   const activeCountries = countries ?? [];
 
-  const handleCountrySelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedCountryId = e.target.value;
-    const found = activeCountries.find((c) => c.id === selectedCountryId);
+  const handleCountrySelect = (found: CountryItem) => {
+    onChange("country", found.name);
+    onChange("countryId", found.id);
 
-    if (found) {
-      onChange("country", found.name);
-      onChange("countryId", found.id);
-
-      // Auto-prefill phone prefix if phone is blank or currently just a code
-      if (!formData.phoneNumber || /^\+\d{1,4}$/.test(formData.phoneNumber.trim())) {
-        const cleanPrefix = found.phoneCode ? sanitizePhoneNumber(found.phoneCode) : "";
-        onChange("phoneNumber", cleanPrefix);
-      }
-    } else {
-      onChange("country", "");
-      onChange("countryId", "");
+    // Auto-prefill phone prefix if phone is blank or currently just a code
+    if (!formData.phoneNumber || /^\+\d{1,4}$/.test(formData.phoneNumber.trim())) {
+      const cleanPrefix = found.phoneCode ? sanitizePhoneNumber(found.phoneCode) : "";
+      onChange("phoneNumber", cleanPrefix);
     }
   };
 
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const sanitized = sanitizePhoneNumber(e.target.value);
-    onChange("phoneNumber", sanitized);
-  };
-
-  // Find currently selected ID
-  const selectedId =
-    formData.countryId ||
-    activeCountries.find((c) => c.name.toLowerCase() === formData.country.toLowerCase())
-      ?.id ||
-    "";
+  // Find currently selected country
+  const selectedCountry =
+    activeCountries.find((c) => c.id === formData.countryId) ||
+    activeCountries.find(
+      (c) => c.name.toLowerCase() === formData.country.toLowerCase()
+    );
+  const selectedId = selectedCountry?.id || "";
 
   return (
     <div
@@ -119,24 +109,16 @@ export function ContactInfoCard({
             <label className="text-[14px] font-medium text-[#0E4A68]">
               {t.country} <span className="text-red-500">*</span>
             </label>
-            <div className="relative">
-              <select
-                required
-                value={selectedId}
-                onChange={handleCountrySelect}
-                className="w-full px-4 py-2.5 appearance-none rounded-[5px] border border-[#888888]/60 text-sm text-[#0E4A68] bg-white focus:outline-none focus:border-[#0E4A68] transition-colors cursor-pointer"
-              >
-                <option value="">
-                  {isCountriesLoading ? t.loadingCountries : t.selectCountry}
-                </option>
-                {activeCountries.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} {c.phoneCode ? `(${c.phoneCode})` : ""}
-                  </option>
-                ))}
-              </select>
-              <FiChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
-            </div>
+            <SearchableCountrySelect
+              countries={activeCountries}
+              value={selectedId}
+              matchBy="id"
+              onSelect={handleCountrySelect}
+              placeholder={t.selectCountry}
+              isLoading={isCountriesLoading}
+              required
+              locale={locale}
+            />
           </div>
 
           {/* Phone */}
@@ -144,14 +126,14 @@ export function ContactInfoCard({
             <label className="text-[14px] font-medium text-[#0E4A68]">
               {t.phone} <span className="text-red-500">*</span>
             </label>
-            <input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              required
+            <PhoneInputWithPrefix
               value={formData.phoneNumber}
-              onChange={handlePhoneChange}
-              className="w-full px-4 py-2.5 rounded-[5px] border border-[#888888]/60 text-sm text-[#0E4A68] bg-white placeholder:text-[#00000066] focus:outline-none focus:border-[#0E4A68] transition-colors"
+              onChange={(val) => onChange("phoneNumber", sanitizePhoneNumber(val))}
+              countries={activeCountries}
+              preferredCountryCode={selectedCountry?.code}
+              preferredPhoneCode={selectedCountry?.phoneCode}
+              required
+              locale={locale}
             />
           </div>
         </div>

@@ -90,7 +90,7 @@ function cleanLeadingJunk(text: string): string {
 export function mapGroupExcursionFullDetail(
   full: GroupExcursionFullDetail
 ): GroupExcursionDetail {
-  const { excursion, details, reviews, reviewStats, availabilityDays } = full;
+  const { excursion, details, faqs, reviews, reviewStats, availabilityDays } = full;
 
   // All backend images are sourced directly from the admin excursion payload (imageList and primaryImageUrl)
   const rawGallery = (excursion.imageList || [])
@@ -167,7 +167,7 @@ export function mapGroupExcursionFullDetail(
     highlights: sanitizeList(details?.highlights),
     whatToBring: sanitizeList(details?.whatToBring),
     cancellationPolicy: sanitizeList(details?.cancellationPolicy),
-    faqs: mapFaqs(excursion.faqs),
+    faqs: mapFaqs(faqs && faqs.length > 0 ? faqs : excursion.faqs),
     tourInfo: mapTourInfo(details?.literally),
     priceIncludes: sanitizeList(details?.includes),
     priceExcludes: {

@@ -6,6 +6,8 @@ import { motion } from "framer-motion";
 import { TransferCommunicationMethod } from "@/models/transferBooking";
 import type { CountryItem } from "@/models/country";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { SearchableCountrySelect } from "@/components/UserComp/Shared/SearchableCountrySelect";
+import { PhoneInputWithPrefix } from "@/components/UserComp/Shared/PhoneInputWithPrefix";
 
 interface TransferCustomerCardProps {
   customerName: string;
@@ -45,6 +47,7 @@ export function TransferCustomerCard({
   const dict = getDictionary(locale);
   const t = dict.transfer.customer;
   const contactT = dict.transfer.contact;
+  const selectedCountry = countries.find((c) => c.id === countryId);
 
   return (
     <motion.div
@@ -78,32 +81,25 @@ export function TransferCustomerCard({
           <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
             {t.country}
           </label>
-          <div className="relative">
-            <select
-              value={countryId}
-              onChange={(e) => onCountryIdChange(e.target.value)}
-              disabled={isLoadingCountries}
-              className="w-full h-11 px-3 py-2 text-sm text-[#0E4A68] font-medium bg-[#FFFFFF] border-[0.42px] border-[#00000066] rounded-[5.24px] focus:outline-none focus:ring-1 focus:ring-[#0E4A68] transition appearance-none cursor-pointer"
-            >
-              <option value="" disabled>
-                {isLoadingCountries ? t.loadingCountries : t.selectCountry}
-              </option>
-              {countries.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} {c.phoneCode ? `(${c.phoneCode})` : ""}
-                </option>
-              ))}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-              <Image
-                src="/transfer/Vector (5).svg"
-                alt="Select dropdown"
-                width={12}
-                height={6}
-                className="object-contain"
-              />
-            </div>
-          </div>
+          <SearchableCountrySelect
+            countries={countries}
+            value={countryId}
+            matchBy="id"
+            onSelect={(selected) => {
+              onCountryIdChange(selected.id);
+              if (
+                !phoneNumber ||
+                /^\+\d{1,4}$/.test(phoneNumber.trim())
+              ) {
+                if (selected.phoneCode) {
+                  onPhoneNumberChange(selected.phoneCode);
+                }
+              }
+            }}
+            placeholder={t.selectCountry}
+            isLoading={isLoadingCountries}
+            locale={locale}
+          />
         </div>
 
         {/* Email */}
@@ -155,12 +151,14 @@ export function TransferCustomerCard({
           <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
             {t.phone}
           </label>
-          <input
-            type="tel"
-            placeholder={t.phonePlaceholder}
+          <PhoneInputWithPrefix
             value={phoneNumber}
-            onChange={(e) => onPhoneNumberChange(e.target.value)}
-            className="w-full h-11 px-3 py-2 text-sm text-[#0E4A68] font-medium bg-[#FFFFFF] border-[0.42px] border-[#00000066] rounded-[5.24px] focus:outline-none focus:ring-1 focus:ring-[#0E4A68] transition placeholder:text-[#00000066]"
+            onChange={onPhoneNumberChange}
+            countries={countries}
+            preferredCountryCode={selectedCountry?.code}
+            preferredPhoneCode={selectedCountry?.phoneCode}
+            placeholder={t.phonePlaceholder}
+            locale={locale}
           />
         </div>
 

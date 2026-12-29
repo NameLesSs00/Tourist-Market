@@ -91,7 +91,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div dir="ltr" className="flex min-h-screen w-full bg-[#F1F5F9] font-poppins text-left">
       {/* Desktop sidebar - pinned to left */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 lg:block border-r border-[#0E4A6818] shadow-sm">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block border-r border-[#0E4A6818] shadow-sm">
         <AdminSidebar {...sidebarProps} />
       </aside>
 
@@ -124,7 +124,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* Content */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-72">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         <AdminTopBar
           pendingBookings={mounted ? totals.totalPending : 0}
           onOpenMobileMenu={() => setIsDrawerOpen(true)}

@@ -14,7 +14,7 @@ export interface BaseServiceBookingPayload {
   hotel: string;
   roomNo: string;
   emailAddress: string;
-  phoneNumber?: string;
+  email: string;
   communicationMethod: ServicesCommunicationMethod;
   note?: string;
 }

@@ -8,6 +8,7 @@ import type { PrivateExcursionDetail } from "../types";
 import { useCreatePrivateBookingMutation } from "@/features/privateBookings/useCreatePrivateBooking";
 import { useBookingPriceCalculator } from "@/features/excursionPricing/useBookingPriceCalculator";
 import { BookingPriceBreakdownCard } from "@/components/UserComp/Shared/BookingPriceBreakdownCard";
+import { PrivacyConsentCheckbox } from "@/components/UserComp/Shared/PrivacyConsentCheckbox";
 import { CreatePrivateBookingResponse, PrivatePaymentMethod } from "@/models/privateBooking";
 import {
   BookingConfirmationCard,
@@ -19,9 +20,17 @@ import { isValidPhoneNumber } from "@/shared/utils/phoneUtils";
 import { getTomorrowDateString, isBookingDateValid } from "@/shared/utils/dateAvailability";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
+import type { ComponentProps } from "react";
+
+export type PrivateConfirmedTicket = Omit<
+  ComponentProps<typeof BookingConfirmationCard>,
+  "onBack" | "detail" | "locale"
+>;
+
 interface PrivateBookingFormProps {
   detail: PrivateExcursionDetail;
   onBack: () => void;
+  onBookingConfirmed?: (ticket: PrivateConfirmedTicket) => void;
   initialDate?: string;
   initialAdults?: number;
   initialChildren?: number;
@@ -34,6 +43,7 @@ interface PrivateBookingFormProps {
 export function PrivateBookingForm({
   detail,
   onBack,
+  onBookingConfirmed,
   initialDate = "",
   initialAdults = 1,
   initialChildren = 0,
@@ -59,6 +69,7 @@ export function PrivateBookingForm({
   const [roomNumber, setRoomNumber] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<number>(PrivatePaymentMethod.CashOnArrival);
   const [notes, setNotes] = useState<string>("");
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState<boolean>(false);
 
   const [confirmedBooking, setConfirmedBooking] = useState<CreatePrivateBookingResponse | null>(null);
 
@@ -104,6 +115,10 @@ export function PrivateBookingForm({
       toast.error(t.valHotel || "Please enter your hotel or resort name for pickup (at least 2 characters).");
       return;
     }
+    if (!agreedToPrivacy) {
+      toast.error(dict.privacy.consent.requiredError);
+      return;
+    }
 
     const excursionDateIso = new Date(date).toISOString();
 
@@ -131,7 +146,24 @@ export function PrivateBookingForm({
       {
         onSuccess: (res) => {
           setConfirmedBooking(res);
+          onBookingConfirmed?.({
+            confirmedBooking: res,
+            date,
+            customerName,
+            hotelName,
+            roomNumber,
+            adults,
+            childrenCount: children,
+            infants,
+            selectedAttractionsCount: selectedAttractionIds.length,
+            selectedServicesCount: selectedExtraServiceIds.length,
+            paymentMethod,
+            contactNumber: sameAsPhone ? phone : whatsApp,
+          });
           toast.success(t.valSuccess || "Private tour booked successfully!");
+          if (typeof window !== "undefined") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         },
       }
     );
@@ -256,6 +288,13 @@ export function PrivateBookingForm({
           paymentMethod={paymentMethod}
           onPaymentMethodChange={setPaymentMethod}
           locale={locale}
+        />
+
+        <PrivacyConsentCheckbox
+          checked={agreedToPrivacy}
+          onChange={setAgreedToPrivacy}
+          locale={locale}
+          accent="orange"
         />
 
         <div className="pt-4 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-center justify-between gap-3">

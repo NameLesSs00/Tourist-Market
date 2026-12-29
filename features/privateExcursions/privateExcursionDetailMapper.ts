@@ -94,7 +94,7 @@ export function mapPrivateExcursionFullDetail(
   dict?: Dictionary
 ): PrivateExcursionDetail {
   const tDetails = dict?.privateExcursions?.details;
-  const { excursion, details, attractions, services, reviews, reviewStats, availabilityDays } = full;
+  const { excursion, details, faqs, attractions, services, reviews, reviewStats, availabilityDays } = full;
 
   const rawGallery = (excursion.imageList || [])
     .map((img) => img.imageUrl)
@@ -237,6 +237,15 @@ export function mapPrivateExcursionFullDetail(
         : (tDetails?.defaultCancellation || "Free cancellation up to 24 hours before the excursion start time."),
     priceIncludes: sanitizeList(details?.includes),
     priceExcludes: sanitizeList(details?.excludes),
+    faqs: (faqs || [])
+      .slice()
+      .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
+      .map((faq) => ({
+        id: faq.id,
+        question: sanitizeText(faq.question),
+        answer: sanitizeText(faq.answer),
+      }))
+      .filter((faq) => faq.question && faq.answer),
 
     totalReviews: reviewStats.totalReviews,
     ratingDistribution: reviewStats.ratingDistribution,

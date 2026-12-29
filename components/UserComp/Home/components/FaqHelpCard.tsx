@@ -4,7 +4,10 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { FiPhone } from "react-icons/fi";
 import { Dictionary } from "@/shared/utils/getDictionary";
+import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
+import { usePublicContactSettings } from "@/features/siteSettings/usePublicContactSettings";
 
 interface FaqHelpCardProps {
   dict: Dictionary;
@@ -20,6 +23,8 @@ export function FaqHelpCard({
   className = "",
 }: FaqHelpCardProps) {
   const { faq } = dict;
+  const contactSettings = usePublicContactSettings();
+  const callPhone = cleanWhatsAppPhone(contactSettings.phone);
 
   if (isMobile) {
     return (
@@ -57,6 +62,16 @@ export function FaqHelpCard({
               {faq.helpButton}
             </Link>
           </motion.div>
+
+          {callPhone && (
+            <a
+              href={`tel:+${callPhone}`}
+              className="inline-flex items-center gap-1.5 font-poppins text-xs sm:text-sm font-semibold text-[#0E4A68] hover:underline"
+            >
+              <FiPhone className="h-3.5 w-3.5 shrink-0" />
+              <span>+{callPhone}</span>
+            </a>
+          )}
         </div>
       </div>
     );
@@ -95,6 +110,16 @@ export function FaqHelpCard({
             {faq.helpButton}
           </Link>
         </motion.div>
+
+        {callPhone && (
+          <a
+            href={`tel:+${callPhone}`}
+            className="inline-flex items-center gap-1.5 font-poppins text-sm sm:text-base font-semibold text-[#0E4A68] hover:underline"
+          >
+            <FiPhone className="h-4 w-4 shrink-0" />
+            <span>+{callPhone}</span>
+          </a>
+        )}
       </div>
     </div>
   );

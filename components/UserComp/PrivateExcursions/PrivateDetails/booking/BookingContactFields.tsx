@@ -4,6 +4,7 @@ import React from "react";
 import { FiHome, FiMessageSquare, FiPhone, FiUser } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa6";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { PhoneInputWithPrefix } from "@/components/UserComp/Shared/PhoneInputWithPrefix";
 
 interface BookingContactFieldsProps {
   customerName: string;
@@ -45,11 +46,11 @@ export function BookingContactFields({
 
   return (
     <div className="space-y-6 pt-4 border-t border-[#E5E5E5]">
-      {/* 2. Lead Traveler Information */}
+      {/* 2. Lead Passenger Information */}
       <div className="space-y-4">
         <h3 className="text-sm sm:text-base font-bold text-[#0E4A68] flex items-center gap-2">
           <FiUser className="text-[#DE7423]" />
-          <span>{t.leadTraveler || "2. Lead Traveler Information"}</span>
+          <span>{t.leadTraveler || "2. Lead Passenger Information"}</span>
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -71,16 +72,13 @@ export function BookingContactFields({
             <label className="block text-xs font-semibold text-[#0E4A68] mb-1">
               {t.phoneNumber || "Phone Number *"}
             </label>
-            <div className="relative">
-              <FiPhone className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => onPhoneChange(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-[#BBBBBB] text-xs sm:text-sm text-[#0E4A68] placeholder-gray-400 focus:outline-none focus:border-[#DE7423] bg-white"
-              />
-            </div>
+            <PhoneInputWithPrefix
+              value={phone}
+              onChange={onPhoneChange}
+              required
+              locale={locale}
+              leftIcon={<FiPhone className="text-slate-400" size={14} />}
+            />
           </div>
 
           <div>
@@ -98,17 +96,14 @@ export function BookingContactFields({
                 <span>{t.sameAsPhone || "Same as phone"}</span>
               </label>
             </div>
-            <div className="relative">
-              <FaWhatsapp className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="tel"
-                required
-                disabled={sameAsPhone}
-                value={sameAsPhone ? phone : whatsApp}
-                onChange={(e) => onWhatsAppChange(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-[#BBBBBB] text-xs sm:text-sm text-[#0E4A68] placeholder-gray-400 focus:outline-none focus:border-[#DE7423] bg-white disabled:bg-gray-100 disabled:text-gray-500 cursor-not-allowed sm:cursor-text"
-              />
-            </div>
+            <PhoneInputWithPrefix
+              value={sameAsPhone ? phone : whatsApp}
+              onChange={onWhatsAppChange}
+              required
+              disabled={sameAsPhone}
+              locale={locale}
+              leftIcon={<FaWhatsapp className="text-[#16A34A]" size={15} />}
+            />
           </div>
         </div>
       </div>

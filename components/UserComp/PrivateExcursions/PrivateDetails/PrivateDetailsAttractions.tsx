@@ -242,6 +242,8 @@ export function PrivateDetailsAttractions({
   const t = dict.privateExcursions.details.attractions;
   const canSelectMore = selectedIds.length < maxAttractions;
 
+  if (!attractions || attractions.length === 0) return null;
+
   return (
     <div
       id="private-attractions-section"

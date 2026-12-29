@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { FiShoppingCart } from "react-icons/fi";
 import { useCart } from "@/features/cart/useCart";
+import { useTripCart } from "@/features/cart/useTripCart";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
 interface HeaderCartButtonProps {
@@ -11,9 +12,10 @@ interface HeaderCartButtonProps {
 }
 
 export function HeaderCartButton({ locale }: HeaderCartButtonProps) {
-  const { isHydrated, totalCount } = useCart();
+  const { isHydrated, totalCount: productCount } = useCart();
+  const { isHydrated: tripsHydrated, tripCount } = useTripCart();
   const dict = useClientDictionary();
-  const count = isHydrated ? totalCount : 0;
+  const count = (isHydrated ? productCount : 0) + (tripsHydrated ? tripCount : 0);
   const ariaLabel = dict.hotelDeliveriesPage.cart.ariaCartCount.replace(
     "{count}",
     String(count)

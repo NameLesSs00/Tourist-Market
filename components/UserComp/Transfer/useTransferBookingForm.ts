@@ -33,6 +33,7 @@ export type { ConfirmedTransferBooking };
 export function useTransferBookingForm(locale: string = "en") {
   const selectedCurrency = useCurrencyStore((s) => s.selectedCurrency);
   const searchParams = useSearchParams();
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
 
   // Remote Reference Data
   const { data: fromLocations = [], isLoading: isLoadingFrom } = useTransferFromLocations(locale);
@@ -177,11 +178,18 @@ export function useTransferBookingForm(locale: string = "en") {
     setTripDate(""); setTripTime("");
     setAdditionalHours(0); setCustomerName("");
     setEmail(""); setPhoneNumber(""); setNotes("");
+    setAgreedToPrivacy(false);
   };
 
   const handleSubmitBooking = async () => {
     if (isMatchError && matchErrorMessage) {
       toast.error(matchErrorMessage);
+      return;
+    }
+
+    if (!agreedToPrivacy) {
+      const dict = getDictionary(locale);
+      toast.error(dict.privacy.consent.requiredError);
       return;
     }
 
@@ -283,6 +291,8 @@ export function useTransferBookingForm(locale: string = "en") {
     phoneNumber,
     luggageCount,
     notes,
+    agreedToPrivacy,
+    setAgreedToPrivacy,
     currencySymbol,
     currencyCode,
     confirmedBooking,

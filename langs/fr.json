@@ -23,7 +23,103 @@
   },
   "privacy": {
     "metadataTitle": "Politique de confidentialité",
-    "metadataDescription": "Comment Egypt Tourist Market collecte, utilise et protège vos données personnelles lors de vos réservations de tours, transferts et services."
+    "metadataDescription": "Comment Egypt Tourist Market collecte, utilise et protège vos données personnelles lors de vos réservations de tours, transferts et services.",
+    "backToHome": "Retour à l'accueil",
+    "subtitle": "Nous nous engageons à protéger votre vie privée et vos données personnelles.",
+    "contactTitle": "Nous contacter au sujet de la confidentialité",
+    "contactDesc": "Si vous avez des questions sur cette politique de confidentialité ou souhaitez exercer vos droits, contactez-nous :",
+    "emailLabel": "E-mail",
+    "phoneLabel": "Téléphone",
+    "whatsappCta": "Discuter sur WhatsApp",
+    "consent": {
+      "agreePrefix": "J'accepte la",
+      "linkLabel": "Politique de confidentialité",
+      "requiredError": "Veuillez accepter la politique de confidentialité avant de finaliser votre réservation."
+    },
+    "sections": [
+      {
+        "id": "introduction",
+        "title": "Introduction",
+        "body": "Chez {brand}, nous apprécions votre confiance et nous nous engageons à protéger votre vie privée. Cette politique explique comment nous collectons, utilisons et protégeons vos informations personnelles lorsque vous utilisez notre site et nos services."
+      },
+      {
+        "id": "collection",
+        "title": "Collecte des informations",
+        "body": "Nous collectons les informations suivantes :",
+        "items": [
+          "Informations personnelles : nom, e-mail, numéro de téléphone, adresse",
+          "Informations de réservation : détails des excursions et services demandés",
+          "Informations de paiement : données de paiement (conservées en toute sécurité)",
+          "Données d'utilisation : votre interaction avec notre site"
+        ]
+      },
+      {
+        "id": "usage",
+        "title": "Utilisation de vos informations",
+        "body": "Nous utilisons vos informations aux fins suivantes :",
+        "items": [
+          "Traitement des réservations et commandes",
+          "Service client et assistance",
+          "Amélioration de nos services et de l'expérience utilisateur",
+          "Envoi de mises à jour et d'offres spéciales",
+          "Conformité aux lois et réglementations"
+        ]
+      },
+      {
+        "id": "protection",
+        "title": "Protection des données",
+        "body": "Nous appliquons les normes de sécurité les plus élevées pour protéger vos informations :",
+        "items": [
+          "Chiffrement des données sensibles",
+          "Serveurs sécurisés et protégés",
+          "Contrôle d'accès aux informations",
+          "Mises à jour de sécurité régulières"
+        ]
+      },
+      {
+        "id": "sharing",
+        "title": "Partage des données",
+        "body": "Nous ne vendons ni ne louons vos informations personnelles à des tiers. Nous ne les partageons que dans les cas suivants :",
+        "items": [
+          "Avec des prestataires de services de confiance",
+          "Lorsque la loi l'exige",
+          "En cas de transfert d'activité",
+          "Avec votre consentement explicite"
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "Cookies",
+        "body": "Nous utilisons des cookies pour améliorer votre expérience sur notre site. Vous pouvez gérer les cookies dans les paramètres de votre navigateur."
+      },
+      {
+        "id": "rights",
+        "title": "Droits des utilisateurs",
+        "body": "Vous disposez des droits suivants concernant vos données personnelles :",
+        "items": [
+          "Accéder à vos données",
+          "Corriger des données inexactes",
+          "Supprimer vos données",
+          "Transférer vos données",
+          "Retirer votre consentement"
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "Conservation des données",
+        "body": "Nous ne conservons vos données personnelles que le temps nécessaire aux finalités décrites dans cette politique ou exigé par la loi."
+      },
+      {
+        "id": "changes",
+        "title": "Modifications de la politique",
+        "body": "Nous pouvons mettre à jour cette politique de temps à autre. Nous vous informerons de tout changement important via notre site ou par e-mail."
+      },
+      {
+        "id": "important",
+        "title": "Note importante",
+        "body": "En utilisant notre site et nos services, vous acceptez la collecte et l'utilisation de vos informations conformément à cette politique. Si vous n'acceptez pas cette politique, veuillez ne pas utiliser notre site."
+      }
+    ]
   },
   "hero": {
     "tagline": "DÉCOUVREZ L'ÉGYPTE FACILEMENT",
@@ -242,7 +338,7 @@
         "perInfant": "/bébé",
         "maxGuests": "Max",
         "guests": "participants",
-        "step2Title": "2. Informations sur le voyageur principal",
+        "step2Title": "2. Informations sur le passager principal",
         "fullName": "Nom complet *",
         "namePlaceholder": "ex. Jean Dupont",
         "phone": "Numéro de téléphone *",
@@ -521,7 +617,7 @@
         "adults": "Adultes",
         "children": "Enfants",
         "infants": "Bebes",
-        "leadTraveler": "2. Informations du voyageur principal",
+        "leadTraveler": "2. Informations du passager principal",
         "fullName": "Nom complet *",
         "fullNamePlaceholder": "ex. Jean Dupont",
         "phoneNumber": "Numero de telephone *",
@@ -546,7 +642,7 @@
         "successSubtitle": "Merci d'avoir choisi notre service de visites privees. Nous avons bien recu votre demande de reservation.",
         "bookingRef": "Reference de reservation",
         "totalPrice": "Prix total",
-        "leadTravelerLabel": "Voyageur principal :",
+        "leadTravelerLabel": "Passager principal :",
         "contactLabel": "Contact :",
         "hotelLabel": "Hotel / Prise en charge :",
         "passengersLabel": "Passagers :",
@@ -1047,6 +1143,59 @@
     }
   },
   "cartPage": {
+    "trips": {
+      "tabTrips": "Excursions",
+      "tabProducts": "Livraisons Hôtel",
+      "addToCartTitle": "Ajouter l'excursion au panier",
+      "addToCartBtn": "Ajouter au panier",
+      "excursionDate": "Date de l'excursion",
+      "estimatedTotal": "Total estimé",
+      "cancel": "Annuler",
+      "selectDateError": "Veuillez sélectionner une date valide.",
+      "selectGuestsError": "Veuillez sélectionner au moins 1 participant.",
+      "adults": "Adultes",
+      "children": "Enfants",
+      "infants": "Bébés",
+      "groupBadge": "Groupe",
+      "privateBadge": "Privé",
+      "noImage": "Pas d'image",
+      "removeTrip": "Retirer l'excursion",
+      "sectionTitle": "Votre panier d'excursions",
+      "sectionSubtitle": "Vérifiez vos excursions en groupe et privées et réservez-les en une seule étape.",
+      "clearTripsCart": "Vider les excursions",
+      "emptyTitle": "Votre panier d'excursions est vide",
+      "emptySubtitle": "Parcourez nos excursions en groupe et privées pour en réserver plusieurs ensemble.",
+      "browseGroupTrips": "Excursions en groupe",
+      "browsePrivateTrips": "Excursions privées",
+      "checkoutTitle": "Coordonnées & Prise en charge",
+      "checkoutSubtitle": "Remplissez vos coordonnées une seule fois pour toutes vos excursions.",
+      "fullName": "Nom complet",
+      "fullNamePlaceholder": "ex. Jean Dupont",
+      "email": "E-mail (Optionnel)",
+      "emailPlaceholder": "vous@exemple.com",
+      "phone": "Téléphone",
+      "whatsApp": "Numéro WhatsApp",
+      "hotelName": "Nom de l'hôtel",
+      "hotelPlaceholder": "ex. Sunrise Holidays Resort",
+      "roomNumber": "Chambre",
+      "paymentMethod": "Mode de paiement",
+      "cashOnArrival": "Espèces à l'arrivée",
+      "whatsAppDirect": "WhatsApp Direct",
+      "notes": "Remarques / Demandes",
+      "notesPlaceholder": "Régime alimentaire, préférences de prise en charge...",
+      "tripsSelected": "Excursions sélectionnées",
+      "confirmTripsBtn": "Confirmer toutes les excursions",
+      "submitting": "Envoi de la réservation...",
+      "nameRequired": "Veuillez entrer votre nom complet (au moins 2 caractères).",
+      "phoneRequired": "Veuillez entrer votre téléphone et votre WhatsApp.",
+      "hotelRequired": "Veuillez indiquer votre hôtel et numéro de chambre.",
+      "bookingSuccessToast": "Votre réservation d'excursions est confirmée !",
+      "confirmedTitle": "Excursions confirmées !",
+      "confirmedSubtitle": "Nous avons bien reçu votre réservation. Conservez votre référence ci-dessous.",
+      "totalBooked": "Total confirmé",
+      "confirmOnWhatsApp": "Envoyer sur WhatsApp",
+      "browseMoreTrips": "Voir plus d'excursions"
+    },
     "meta": {
       "title": "Panier de produits | Egypt Tourist Market",
       "description": "Consultez et gérez les articles de votre panier.",
@@ -1247,7 +1396,7 @@
     }
   },
   "footer": {
-    "tagline": "Votre porte d'entrée vers d'authentiques expériences égyptiennes, bazars locaux et aventures inoubliables.",
+    "tagline": "Profitez de vos vacances en Égypte avec des services créatifs qui prennent soin de votre confort, de votre temps et de votre budget.",
     "quickLinksTitle": "Liens rapides",
     "servicesTitle": "Services",
     "contactTitle": "Contactez-nous",
@@ -1271,6 +1420,7 @@
       "whatsAppChat": "Discussion WhatsApp",
       "location": "Hurghada, Égypte"
     },
+    "privacyPolicy": "Politique de confidentialité",
     "copyright": "© 2026 Egypt Tourist Market. Tous droits réservés.",
     "poweredBy": "Propulsé par"
   },

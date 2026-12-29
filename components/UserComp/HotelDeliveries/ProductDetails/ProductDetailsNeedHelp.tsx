@@ -8,7 +8,7 @@ interface ProductDetailsNeedHelpProps {
 }
 
 export function ProductDetailsNeedHelp({ locale = "en" }: ProductDetailsNeedHelpProps) {
-  return <NeedHelpCard locale={locale} />;
+  return <NeedHelpCard locale={locale} layout="inline" />;
 }
 
 export default ProductDetailsNeedHelp;

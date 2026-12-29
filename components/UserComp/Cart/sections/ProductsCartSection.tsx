@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { FiArrowLeft, FiShoppingBag, FiTruck } from "react-icons/fi";
 import { useCart } from "@/features/cart/useCart";
 import { useCheckoutStore } from "@/features/cart/checkoutStore";
-import { useCountriesQuery } from "@/features/countries/useCountryAdmin";
+import { usePublicCountries } from "@/features/countries/usePublicCountries";
 import { useActiveDeliveryProductsQuery } from "@/features/deliveryProducts/useDeliveryProducts";
 import { createProductBooking } from "@/clientApi/productBookingApi";
 import type { CreateProductBookingRequest } from "@/models/productBooking";
@@ -53,7 +53,7 @@ export function ProductsCartSection({
 
   // Fetch active countries for contact selector & phone prefix
   const { data: countriesData, isLoading: isCountriesLoading } =
-    useCountriesQuery(locale);
+    usePublicCountries(locale);
 
   // Fetch active delivery areas for delivery picker and live shipping pricing
   const { data: areasData, isLoading: isAreasLoading } =

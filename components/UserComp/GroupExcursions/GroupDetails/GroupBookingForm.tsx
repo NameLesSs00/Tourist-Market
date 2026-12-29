@@ -8,6 +8,7 @@ import { GroupExcursionDetail } from "../types";
 import { useCreateGroupBookingMutation } from "@/features/groupBookings/useCreateGroupBooking";
 import { useBookingPriceCalculator } from "@/features/excursionPricing/useBookingPriceCalculator";
 import { BookingPriceBreakdownCard } from "@/components/UserComp/Shared/BookingPriceBreakdownCard";
+import { PrivacyConsentCheckbox } from "@/components/UserComp/Shared/PrivacyConsentCheckbox";
 import { CreateGroupBookingResponse, GroupPaymentMethod } from "@/models/groupBooking";
 import {
   BookingConfirmationCard,
@@ -21,9 +22,17 @@ import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { formatGroupDuration } from "../utils/groupDetailLocalization";
 
+import type { ComponentProps } from "react";
+
+export type GroupConfirmedTicket = Omit<
+  ComponentProps<typeof BookingConfirmationCard>,
+  "onBack" | "detail"
+>;
+
 interface GroupBookingFormProps {
   detail: GroupExcursionDetail;
   onBack: () => void;
+  onBookingConfirmed?: (ticket: GroupConfirmedTicket) => void;
   minDate: string;
   locale?: string;
   initialDate?: string;
@@ -35,6 +44,7 @@ interface GroupBookingFormProps {
 export function GroupBookingForm({
   detail,
   onBack,
+  onBookingConfirmed,
   minDate,
   locale = "en",
   initialDate = "",
@@ -58,6 +68,7 @@ export function GroupBookingForm({
   const [roomNumber, setRoomNumber] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<number>(GroupPaymentMethod.CashOnArrival);
   const [notes, setNotes] = useState<string>("");
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState<boolean>(false);
   const [confirmedBooking, setConfirmedBooking] = useState<CreateGroupBookingResponse | null>(null);
 
   const { groupResult, isLoading: isCalculating } = useBookingPriceCalculator({
@@ -116,6 +127,10 @@ export function GroupBookingForm({
       toast.error(`${t.valMaxGuests} (${detail.maxParticipants}).`);
       return;
     }
+    if (!agreedToPrivacy) {
+      toast.error(dict.privacy.consent.requiredError);
+      return;
+    }
 
     const isoDate = new Date(`${date}T08:00:00.000Z`).toISOString();
     submitBooking(
@@ -140,7 +155,22 @@ export function GroupBookingForm({
       {
         onSuccess: (res) => {
           setConfirmedBooking(res);
+          onBookingConfirmed?.({
+            confirmedBooking: res,
+            date,
+            customerName,
+            hotelName,
+            roomNumber,
+            adults,
+            childrenCount: children,
+            infants,
+            paymentMethod,
+            contactNumber: sameAsPhone ? phone : whatsApp,
+          });
           toast.success(t.successToast);
+          if (typeof window !== "undefined") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         },
         onError: (err) => {
           toast.error(extractErrorMessage(err, t.errorToast));
@@ -263,7 +293,13 @@ export function GroupBookingForm({
           />
         </div>
 
-        <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
+        <PrivacyConsentCheckbox
+          checked={agreedToPrivacy}
+          onChange={setAgreedToPrivacy}
+          locale={locale}
+        />
+
+        <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
           <motion.button
             type="submit"
             disabled={isPending}

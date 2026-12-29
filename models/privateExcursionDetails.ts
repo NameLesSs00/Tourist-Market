@@ -1,5 +1,5 @@
 import type { PrivateExcursionDetail } from "./privateExcursion";
-import type { ExcursionDetailsDto } from "./excursionDetails";
+import type { ExcursionDetailsDto, ExcursionFaqItem } from "./excursionDetails";
 import type { ExcursionAvailabilityDay } from "./excursionAvailability";
 import type { ExcursionReviewItem } from "./excursionReview";
 
@@ -32,6 +32,7 @@ export interface PrivateServiceItem {
 export interface PrivateExcursionFullDetail {
   excursion: PrivateExcursionDetail;
   details: ExcursionDetailsDto | null;
+  faqs: ExcursionFaqItem[];
   attractions: PrivateAttractionItem[];
   services: PrivateServiceItem[];
   reviews: ExcursionReviewItem[];

@@ -11,7 +11,7 @@ import {
   getTransferFromLocations,
   getTransferToLocations,
 } from "@/clientApi/transferLocationApi";
-import { getCountries } from "@/clientApi/countryApi";
+import { usePublicCountries } from "@/features/countries/usePublicCountries";
 import { extractErrorMessage } from "@/shared/utils/errorUtils";
 import type {
   CreateTransferBookingRequest,
@@ -50,13 +50,7 @@ export function useTransferToLocations(lang: string = "en") {
 }
 
 export function useTransferCountries(lang: string = "en") {
-  return useQuery({
-    queryKey: [...COUNTRIES_KEY, lang],
-    queryFn: async () => {
-      return getCountries(lang);
-    },
-    staleTime: 10 * 60 * 1000,
-  });
+  return usePublicCountries(lang);
 }
 
 export function useTransferMatch(

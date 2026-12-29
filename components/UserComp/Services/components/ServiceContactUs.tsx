@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { FiPhone } from "react-icons/fi";
 import { FaWhatsapp, FaViber, FaTelegramPlane } from "react-icons/fa";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
@@ -19,12 +20,6 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
   const contactSettings = usePublicContactSettings();
   const phone = cleanWhatsAppPhone(contactSettings.phone);
   const whatsapp = cleanWhatsAppPhone(contactSettings.whatsapp);
-  const contactLine = [
-    phone ? `+${phone}` : "",
-    contactSettings.workingHours,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <div className="w-full max-w-[1200px] mx-auto my-8 sm:my-10 font-poppins">
@@ -34,7 +29,7 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
         </h3>
 
         {/* Action Buttons Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 w-full max-w-lg mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-2xl mx-auto">
           {/* WhatsApp */}
           {whatsapp && <motion.button
             type="button"
@@ -45,7 +40,7 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
               backgroundColor: "#17DB55",
               borderRadius: "5px",
             }}
-            className="inline-flex items-center justify-center gap-2 py-2.5 px-5 text-white font-semibold text-xs sm:text-sm transition-colors duration-200 hover:brightness-105 shadow-sm cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 py-2.5 px-4 text-white font-semibold text-xs sm:text-sm transition-colors duration-200 hover:brightness-105 shadow-sm cursor-pointer whitespace-nowrap"
           >
             <FaWhatsapp className="w-4 h-4 shrink-0" />
             <span>WhatsApp</span>
@@ -59,10 +54,10 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
             whileHover={{ y: -2, scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             style={{
-              backgroundColor: "#59569D",
+              backgroundColor: "#7360F2",
               borderRadius: "5px",
             }}
-            className="inline-flex items-center justify-center gap-2 py-2.5 px-5 text-white font-semibold text-xs sm:text-sm transition-colors duration-200 hover:brightness-105 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 py-2.5 px-4 text-white font-semibold text-xs sm:text-sm transition-colors duration-200 hover:brightness-105 shadow-sm whitespace-nowrap"
           >
             <FaViber className="w-4 h-4 shrink-0" />
             <span>Viber</span>
@@ -79,19 +74,29 @@ export function ServiceContactUs({ locale = "en" }: ServiceContactUsProps) {
               backgroundColor: "#2FA2D6",
               borderRadius: "5px",
             }}
-            className="inline-flex items-center justify-center gap-2 py-2.5 px-5 text-white font-semibold text-xs sm:text-sm transition-colors duration-200 hover:brightness-105 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 py-2.5 px-4 text-white font-semibold text-xs sm:text-sm transition-colors duration-200 hover:brightness-105 shadow-sm whitespace-nowrap"
           >
             <FaTelegramPlane className="w-4 h-4 shrink-0" />
             <span>Telegram</span>
           </motion.a>}
-        </div>
 
-        {/* Working Hours & Phone Info */}
-        {contactLine && (
-          <p className="text-xs sm:text-sm font-medium text-[#646464] mt-1">
-            {contactLine}
-          </p>
-        )}
+          {/* Phone */}
+          {phone && (
+            <motion.a
+              href={`tel:+${phone}`}
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              style={{
+                backgroundColor: "#D48C28",
+                borderRadius: "5px",
+              }}
+              className="inline-flex items-center justify-center gap-2 py-2.5 px-4 text-white font-semibold text-xs sm:text-sm transition-colors duration-200 hover:brightness-110 shadow-sm whitespace-nowrap"
+            >
+              <FiPhone className="w-4 h-4 shrink-0" />
+              <span>+{phone}</span>
+            </motion.a>
+          )}
+        </div>
       </div>
     </div>
   );

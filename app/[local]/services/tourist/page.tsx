@@ -41,14 +41,7 @@ async function TouristServicesResolved({ params }: PageProps) {
 
 export default function TouristServicesPage(props: PageProps) {
   return (
-    <Suspense
-      fallback={
-        // the fallback repeats the section, so its heading is demoted here
-        <FallbackHeadingScope>
-          <TouristServicesSection locale="en" />
-        </FallbackHeadingScope>
-      }
-    >
+    <Suspense fallback={<div className="min-h-screen w-full bg-[#FFF8ED]" />}>
       <TouristServicesResolved {...props} />
     </Suspense>
   );

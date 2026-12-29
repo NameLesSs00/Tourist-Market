@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { FiChevronDown, FiShoppingCart } from "react-icons/fi";
 import { GroupExcursionDetail } from "../types";
-import { NeedHelpCard } from "@/components/UserComp/Shared/NeedHelpCard";
+import { GroupQuickAddCartModal } from "./GroupQuickAddCartModal";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
 import { usePublicAgeRanges } from "@/features/adminInfo/usePublicAgeInfo";
@@ -27,7 +28,9 @@ export function GroupDetailsBookingSidebar({
 }: GroupDetailsBookingSidebarProps) {
   const dict = useClientDictionary();
   const t = dict.groupExcursions.details.sidebar;
+  const tc = dict.cartPage.trips;
   const heroT = dict.groupExcursions.details.hero;
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const formatPrice = useCurrencyStore((s) => s.formatPrice);
   const ageRanges = usePublicAgeRanges(InfoModule.Excursion, locale);
 
@@ -109,7 +112,7 @@ export function GroupDetailsBookingSidebar({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="w-full space-y-4 sm:space-y-6 lg:sticky lg:top-24 lg:self-start"
+      className="w-full space-y-4 sm:space-y-6"
     >
       {/* 1. Booking Card */}
       <div className="w-full bg-[#FFFFFF] rounded-[10px] border-[0.5px] border-[#888888] overflow-hidden shadow-sm">
@@ -237,21 +240,46 @@ export function GroupDetailsBookingSidebar({
             </div>
           </div>
 
-          {/* Book Now Button */}
-          <motion.button
-            type="button"
-            onClick={onBookNow}
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full mt-3 sm:mt-4 py-3 bg-[#0E4A68] hover:bg-[#09354b] text-[#FFFFFF] font-poppins text-sm sm:text-base font-bold rounded-[10px] transition-colors cursor-pointer shadow-sm border border-black/25"
-          >
-            {t.bookNow}
-          </motion.button>
+          {/* Book Now & Add to Cart Buttons */}
+          <div className="mt-3 sm:mt-4 space-y-2.5">
+            <motion.button
+              type="button"
+              onClick={onBookNow}
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              className="w-full py-3 bg-[#0E4A68] hover:bg-[#09354b] text-[#FFFFFF] font-poppins text-sm sm:text-base font-bold rounded-[10px] transition-colors cursor-pointer shadow-sm border border-black/25"
+            >
+              {t.bookNow}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              onClick={() => setIsQuickAddOpen((prev) => !prev)}
+              aria-expanded={isQuickAddOpen}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="w-full py-2.5 px-3.5 inline-flex items-center justify-between bg-[#FFF8ED] hover:bg-[#F4DAB6]/60 text-[#0E4A68] font-poppins text-sm font-semibold rounded-[10px] transition-colors cursor-pointer border border-[#0E4A6840]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <FiShoppingCart className="h-4 w-4 text-[#D48C28]" />
+                <span>{tc.addToCartBtn}</span>
+              </span>
+              <FiChevronDown
+                className={`h-4 w-4 text-[#0E4A68] transition-transform duration-200 ${
+                  isQuickAddOpen ? "rotate-180" : ""
+                }`}
+              />
+            </motion.button>
+
+            <GroupQuickAddCartModal
+              open={isQuickAddOpen}
+              onClose={() => setIsQuickAddOpen(false)}
+              detail={detail}
+              locale={locale}
+            />
+          </div>
         </div>
       </div>
-
-      {/* 2. Need Help Section Card */}
-      <NeedHelpCard locale={locale} />
     </motion.aside>
   );
 }

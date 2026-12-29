@@ -2,8 +2,14 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  FiBriefcase,
+  FiFileText,
+  FiList,
+  FiSlash,
+  FiStar,
+} from "react-icons/fi";
 import { GroupExcursionDetail } from "../types";
-import { GroupDetailsFaqList } from "./GroupDetailsFaqList";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
 interface GroupDetailsTabsProps {
@@ -16,8 +22,7 @@ type TabType =
   | "highlights"
   | "whatToBring"
   | "cancellation"
-  | "literally"
-  | "faq";
+  | "literally";
 
 export function GroupDetailsTabs({
   detail,
@@ -33,80 +38,56 @@ export function GroupDetailsTabs({
     highlights,
     whatToBring,
     cancellationPolicy,
-    faqs,
     tourInfo,
   } = detail;
 
-  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    {
+  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [];
+
+  if (aboutParagraphs.length > 0) {
+    tabs.push({
       id: "description",
       label: t.description,
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
-      ),
-    },
-    {
-      id: "highlights",
-      label: t.highlights,
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-        </svg>
-      ),
-    },
-    {
-      id: "whatToBring",
-      label: t.whatToBring,
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-        </svg>
-      ),
-    },
-    {
-      id: "cancellation",
-      label: t.cancellation,
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-        </svg>
-      ),
-    },
-  ];
+      icon: <FiFileText className="w-[18px] h-[18px] shrink-0" />,
+    });
+  }
 
   if (tourInfo.length > 0) {
-    tabs.splice(1, 0, {
+    tabs.push({
       id: "literally",
       label: t.literally,
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="16" x2="12" y2="12" />
-          <line x1="12" y1="8" x2="12.01" y2="8" />
-        </svg>
-      ),
+      icon: <FiList className="w-[18px] h-[18px] shrink-0" />,
     });
   }
 
-  if (faqs.length > 0) {
+  if (highlights.length > 0) {
     tabs.push({
-      id: "faq",
-      label: t.faq,
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 1-1 2-2 3" />
-          <line x1="12" y1="17" x2="12.01" y2="17" />
-        </svg>
-      ),
+      id: "highlights",
+      label: t.highlights,
+      icon: <FiStar className="w-[18px] h-[18px] shrink-0" />,
     });
   }
+
+  if (whatToBring.length > 0) {
+    tabs.push({
+      id: "whatToBring",
+      label: t.whatToBring,
+      icon: <FiBriefcase className="w-[18px] h-[18px] shrink-0" />,
+    });
+  }
+
+  if (cancellationPolicy.length > 0) {
+    tabs.push({
+      id: "cancellation",
+      label: t.cancellation,
+      icon: <FiSlash className="w-[18px] h-[18px] shrink-0" />,
+    });
+  }
+
+  if (tabs.length === 0) return null;
+
+  const currentTab = tabs.some((tab) => tab.id === activeTab)
+    ? activeTab
+    : tabs[0].id;
 
   return (
     <div className="w-full bg-[#FFFFFF] rounded-[12px] border-[0.8px] border-[#BBBBBB] p-4 sm:p-6 lg:p-7">
@@ -114,7 +95,7 @@ export function GroupDetailsTabs({
       <div className="w-full border-b border-[#BBBBBB]/70 overflow-hidden">
         <div className="flex items-center gap-4 sm:gap-6 lg:gap-8 overflow-x-auto scrollbar-none flex-nowrap whitespace-nowrap pb-1">
           {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
+            const isActive = currentTab === tab.id;
             return (
               <motion.button
                 key={tab.id}
@@ -151,7 +132,7 @@ export function GroupDetailsTabs({
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
-            {activeTab === "description" && (
+            {currentTab === "description" && (
               <div>
                 <h2 className="font-poppins text-lg sm:text-xl lg:text-2xl font-bold text-[#0E4A68] tracking-tight mb-3 sm:mb-4">
                   {aboutTitle}
@@ -164,7 +145,7 @@ export function GroupDetailsTabs({
               </div>
             )}
 
-            {activeTab === "highlights" && (
+            {currentTab === "highlights" && (
               <div>
                 <h2 className="font-poppins text-lg sm:text-xl lg:text-2xl font-bold text-[#0E4A68] tracking-tight mb-3 sm:mb-4">
                   {t.highlightsTitle}
@@ -188,7 +169,7 @@ export function GroupDetailsTabs({
               </div>
             )}
 
-            {activeTab === "whatToBring" && (
+            {currentTab === "whatToBring" && (
               <div>
                 <h2 className="font-poppins text-lg sm:text-xl lg:text-2xl font-bold text-[#0E4A68] tracking-tight mb-3 sm:mb-4">
                   {t.whatToBringTitle}
@@ -208,7 +189,7 @@ export function GroupDetailsTabs({
               </div>
             )}
 
-            {activeTab === "cancellation" && (
+            {currentTab === "cancellation" && (
               <div>
                 <h2 className="font-poppins text-lg sm:text-xl lg:text-2xl font-bold text-[#0E4A68] tracking-tight mb-3 sm:mb-4">
                   {t.cancellationTitle}
@@ -224,7 +205,7 @@ export function GroupDetailsTabs({
               </div>
             )}
 
-            {activeTab === "literally" && (
+            {currentTab === "literally" && (
               <div>
                 <h2 className="font-poppins text-lg sm:text-xl lg:text-2xl font-bold text-[#0E4A68] tracking-tight mb-4 sm:mb-5">
                   {t.literally}
@@ -264,8 +245,6 @@ export function GroupDetailsTabs({
                 </div>
               </div>
             )}
-
-            {activeTab === "faq" && <GroupDetailsFaqList faqs={faqs} locale={locale} />}
           </motion.div>
         </AnimatePresence>
       </div>

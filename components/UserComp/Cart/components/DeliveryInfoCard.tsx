@@ -188,6 +188,8 @@ export function DeliveryInfoCard({
             {t.iAgree}{" "}
             <Link
               href={`/${locale}/privacy`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-[#146188] underline hover:text-[#0E4A68] font-medium"
             >
               {t.privacyPolicy}

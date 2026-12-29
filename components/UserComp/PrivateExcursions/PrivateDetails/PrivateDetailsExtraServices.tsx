@@ -250,6 +250,8 @@ export function PrivateDetailsExtraServices({
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.extraServices;
 
+  if (!services || services.length === 0) return null;
+
   return (
     <div className="w-full overflow-hidden rounded-2xl shadow-sm">
       {/* Orange Header Banner */}

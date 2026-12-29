@@ -65,7 +65,7 @@ export function EntityFaqSection({
     });
   }, [rawItems, entityType, entityId, needsEntityId]);
 
-  if (!enabled || isLoading) {
+  if (!enabled || isLoading || items.length === 0) {
     return null;
   }
 
@@ -109,8 +109,10 @@ export function EntityFaqSection({
                     {faq.question}
                   </span>
                   <span
-                    className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-[#FFF8EF] text-[#0E4A68] transition-transform duration-200 ${
-                      isOpen ? "rotate-45 bg-[#0E4A68] text-white" : ""
+                    className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full transition-all duration-200 ${
+                      isOpen
+                        ? "rotate-45 bg-[#0E4A68] text-white"
+                        : "bg-[#FFF8EF] text-[#0E4A68]"
                     }`}
                   >
                     <svg

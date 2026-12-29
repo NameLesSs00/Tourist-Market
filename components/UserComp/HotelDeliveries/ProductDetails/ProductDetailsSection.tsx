@@ -144,10 +144,12 @@ export function ProductDetailsSection({
               imageUrl={galleryImages?.[0]}
               locale={locale}
             />
-
-            {/* Need Help Card */}
-            <ProductDetailsNeedHelp locale={locale} />
           </motion.div>
+        </div>
+
+        {/* ─── Need Help Section ─── */}
+        <div className="mt-8 sm:mt-10">
+          <ProductDetailsNeedHelp locale={locale} />
         </div>
 
         {/* ─── Middle Section: Reviews & Comments ─── */}

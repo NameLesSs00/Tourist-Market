@@ -3,6 +3,8 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { FiPhone } from "react-icons/fi";
+import { FaViber } from "react-icons/fa";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
 import { cleanWhatsAppPhone } from "@/features/whatsapp/useWhatsAppConfig";
@@ -19,12 +21,6 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
   const contactSettings = usePublicContactSettings();
   const phone = cleanWhatsAppPhone(contactSettings.phone);
   const whatsapp = cleanWhatsAppPhone(contactSettings.whatsapp);
-  const contactLine = [
-    phone ? `+${phone}` : "",
-    contactSettings.workingHours,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <motion.div
@@ -67,17 +63,9 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
           rel="noopener noreferrer"
           whileHover={{ scale: 1.05, y: -2 }}
           whileTap={{ scale: 0.95 }}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[8.38px] bg-[#F4F4F4] text-[#0E4A68] text-xs sm:text-sm font-semibold hover:bg-gray-100 transition shadow-xs border-[0.5px] border-[#888888]"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[8.38px] bg-[#7360F2] text-white text-xs sm:text-sm font-semibold hover:bg-[#665CAC] transition shadow-xs"
         >
-          <span className="relative w-4 h-4 flex items-center justify-center">
-            <Image
-              src="/transfer/Vector (3).svg"
-              alt="Viber"
-              width={16}
-              height={16}
-              className="object-contain"
-            />
-          </span>
+          <FaViber className="w-4 h-4 shrink-0" />
           <span>{t.viber}</span>
         </motion.a>}
 
@@ -101,14 +89,20 @@ export function TransferContactUs({ locale = "en" }: TransferContactUsProps) {
           </span>
           <span>{t.telegram}</span>
         </motion.a>}
-      </div>
 
-      {/* Contact info subtitle */}
-      {contactLine && (
-        <div className="text-xs font-semibold text-[#52646B]">
-          {contactLine}
-        </div>
-      )}
+        {/* Phone */}
+        {phone && (
+          <motion.a
+            href={`tel:+${phone}`}
+            whileHover={{ scale: 1.05, y: -2 }}
+            whileTap={{ scale: 0.95 }}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[8.38px] bg-[#D48C28] text-white text-xs sm:text-sm font-semibold hover:brightness-110 transition shadow-xs whitespace-nowrap"
+          >
+            <FiPhone className="w-4 h-4 shrink-0" />
+            <span>+{phone}</span>
+          </motion.a>
+        )}
+      </div>
     </motion.div>
   );
 }

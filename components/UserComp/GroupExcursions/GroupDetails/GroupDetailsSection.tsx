@@ -13,9 +13,12 @@ import { GroupDetailsGallery } from "./GroupDetailsGallery";
 import { GroupDetailsTabs } from "./GroupDetailsTabs";
 import { GroupDetailsIncludes } from "./GroupDetailsIncludes";
 import { GroupDetailsReviews } from "./GroupDetailsReviews";
+import { NeedHelpCard } from "@/components/UserComp/Shared/NeedHelpCard";
+import { TripFaqSection } from "@/components/UserComp/Shared/TripFaqSection";
 import { GroupDetailsBookingSidebar } from "./GroupDetailsBookingSidebar";
 import { GroupDetailsRelated } from "./GroupDetailsRelated";
-import { GroupBookingForm } from "./GroupBookingForm";
+import { GroupBookingForm, type GroupConfirmedTicket } from "./GroupBookingForm";
+import { BookingConfirmationCard as GroupBookingConfirmationCard } from "./booking/BookingConfirmationCard";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
 interface GroupDetailsSectionProps {
@@ -30,6 +33,7 @@ export function GroupDetailsSection({
   const dict = useClientDictionary();
   const heroT = dict.groupExcursions.details.hero;
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [confirmedTicket, setConfirmedTicket] = useState<GroupConfirmedTicket | null>(null);
   const [minBookingDate, setMinBookingDate] = useState("");
   const pushedBookingHistoryRef = useRef(false);
 
@@ -40,6 +44,7 @@ export function GroupDetailsSection({
       if (pushedBookingHistoryRef.current) {
         pushedBookingHistoryRef.current = false;
         setIsBookingOpen(false);
+        setConfirmedTicket(null);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
@@ -111,6 +116,7 @@ export function GroupDetailsSection({
       window.history.pushState({ bookingOpen: true }, "");
       pushedBookingHistoryRef.current = true;
     }
+    setConfirmedTicket(null);
     setIsBookingOpen(true);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -122,27 +128,53 @@ export function GroupDetailsSection({
       window.history.back();
       return;
     }
+    setConfirmedTicket(null);
     setIsBookingOpen(false);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
+  const isBookingConfirmed = confirmedTicket !== null;
+  const showDetailsContent = !isBookingOpen || isBookingConfirmed;
+
   return (
     <div className="w-full min-h-[calc(100vh-5rem)] bg-[#FFF8ED] font-poppins text-[#0E4A68]">
       {/* Main Content Two-Column Body */}
       <div
         className={`w-full px-3.5 sm:px-6 lg:px-10 xl:px-16 ${
-          isBookingOpen
+          isBookingOpen && !isBookingConfirmed
             ? "pt-6 sm:pt-8 pb-12 sm:pb-16"
             : "pt-6 sm:pt-8"
         }`}
       >
+        {/* Confirmed ticket centered with comfortable max width above the excursion details */}
+        {confirmedTicket && (
+          <div className="mb-8 sm:mb-10 max-w-2xl mx-auto">
+            <GroupBookingConfirmationCard
+              {...confirmedTicket}
+              detail={detail}
+              onBack={handleCloseBooking}
+            />
+          </div>
+        )}
+
+        {/* Compact Header aligned full-width above the gallery & booking card */}
+        {showDetailsContent && (
+          <div className="mb-5 sm:mb-6">
+            <GroupDetailsHero detail={detail} locale={locale} />
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
-          {/* Main Content (Left Column - 8 cols on desktop) */}
-          <div className="lg:col-span-8 space-y-6 sm:space-y-8 lg:space-y-10">
+          {/* Main Content (expands to full width after booking confirmation) */}
+          <div
+            className={`${
+              isBookingConfirmed ? "lg:col-span-12" : "lg:col-span-8"
+            } space-y-6 sm:space-y-8 lg:space-y-10`}
+          >
             <AnimatePresence mode="wait">
-              {isBookingOpen ? (
+              {isBookingOpen && !isBookingConfirmed ? (
                 <motion.div
                   key="booking-form"
                   initial={{ opacity: 0, y: 24 }}
@@ -155,6 +187,7 @@ export function GroupDetailsSection({
                     locale={locale}
                     minDate={minBookingDate}
                     onBack={handleCloseBooking}
+                    onBookingConfirmed={(ticket) => setConfirmedTicket(ticket)}
                   />
                 </motion.div>
               ) : (
@@ -166,51 +199,62 @@ export function GroupDetailsSection({
                   transition={{ duration: 0.25, ease: "easeOut" }}
                   className="space-y-6 sm:space-y-8 lg:space-y-10"
                 >
-                  {/* Compact Header (Back link, Badge, Title, Subtitle) */}
-                  <GroupDetailsHero detail={detail} locale={locale} />
-
-                  {/* Gallery */}
-                  <GroupDetailsGallery
-                    gallery={detail.gallery}
-                    badge={detail.badge}
-                    locale={locale}
-                    title={detail.title}
-                  />
+                  {/* Gallery (hidden after booking confirmation) */}
+                  {!isBookingConfirmed && (
+                    <GroupDetailsGallery
+                      gallery={detail.gallery}
+                      badge={detail.badge}
+                      locale={locale}
+                      title={detail.title}
+                    />
+                  )}
 
                   {/* Trip Specs Strip */}
                   <GroupDetailsStatsBar detail={detail} locale={locale} />
 
-                  {/* Mobile / Tablet Booking Card */}
-                  <div className="block lg:hidden">
-                    <GroupDetailsBookingSidebar
-                      detail={detail}
-                      locale={locale}
-                      onBookNow={handleOpenBooking}
-                    />
-                  </div>
+                  {/* Mobile / Tablet Booking Card (hidden after booking confirmation) */}
+                  {!isBookingConfirmed && (
+                    <div className="block lg:hidden">
+                      <GroupDetailsBookingSidebar
+                        detail={detail}
+                        locale={locale}
+                        onBookNow={handleOpenBooking}
+                      />
+                    </div>
+                  )}
 
                   {/* Information Tabs */}
                   <GroupDetailsTabs detail={detail} locale={locale} />
 
                   {/* Price Includes & Excludes */}
                   <GroupDetailsIncludes detail={detail} locale={locale} />
+
+                  {/* Excursion FAQs Section */}
+                  <TripFaqSection faqs={detail.faqs} locale={locale} />
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* Sidebar (Right Column - 4 cols on desktop, hidden on screens < lg) */}
-          <div className="hidden lg:block lg:col-span-4 lg:self-stretch">
-            <GroupDetailsBookingSidebar
-              detail={detail}
-              locale={locale}
-              onBookNow={handleOpenBooking}
-            />
-          </div>
+          {/* Sidebar (Right Column - hidden after booking confirmation) */}
+          {!isBookingConfirmed && (
+            <div className="hidden lg:block lg:col-span-4 lg:self-stretch">
+              <GroupDetailsBookingSidebar
+                detail={detail}
+                locale={locale}
+                onBookNow={handleOpenBooking}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Need Help Section */}
+        <div className="mt-8 sm:mt-10">
+          <NeedHelpCard locale={locale} layout="inline" />
         </div>
 
         {/* Reviews Section */}
-        <div className="mt-8 sm:mt-10 lg:mt-12">
+        <div className="mt-6 sm:mt-8">
           <GroupDetailsReviews detail={detail} locale={locale} />
         </div>
 

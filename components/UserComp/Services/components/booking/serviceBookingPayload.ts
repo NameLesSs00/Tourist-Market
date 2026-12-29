@@ -22,20 +22,25 @@ export function buildServiceBookingPayload({
 }: BuildPayloadParams): AnyBookingPayload {
   const commMethod = mapCommunicationMethod(formData.communicationMethod);
 
+  const cleanEmail = formData.emailAddress.trim();
+  const cleanPhone = formData.phoneNumber.trim();
+  const cleanNote = formData.note.trim();
+  const combinedNote = cleanNote
+    ? `${cleanPhone ? `Phone: ${cleanPhone} | ` : ""}${cleanNote}`
+    : cleanPhone
+    ? `Phone: ${cleanPhone}`
+    : undefined;
+
   const basePayload = {
     subServiceId: subServiceId ?? "",
     name: formData.name.trim(),
     country: formData.country.trim(),
     hotel: formData.hotel.trim(),
     roomNo: formData.roomNumber.trim(),
-    phoneNumber: formData.phoneNumber.trim(),
-    emailAddress: formData.emailAddress.trim(),
+    emailAddress: cleanEmail,
+    email: cleanEmail,
     communicationMethod: commMethod,
-    note: formData.note.trim()
-      ? `${formData.phoneNumber.trim() ? `Phone: ${formData.phoneNumber.trim()} | ` : ""}${formData.note.trim()}`
-      : formData.phoneNumber.trim()
-      ? `Phone: ${formData.phoneNumber.trim()}`
-      : undefined,
+    note: combinedNote,
   };
 
   if (serviceType === "car-rental") {
@@ -68,10 +73,9 @@ export function buildServiceBookingPayload({
     };
   }
 
-  // Real Estate
+  // Real Estate (strictly Swagger DTO fields, preserving phone in note)
   return {
     ...basePayload,
-    note: formData.note.trim(),
   };
 }
 

@@ -39,20 +39,32 @@ export function PrivateDetailsTabs({
   const tDetails = dict.privateExcursions.details;
 
   const resolvedTitle = title || tDetails?.aboutExperience || t.description || "Description";
-  const resolvedCancellation =
-    cancellationPolicy ||
-    tDetails?.defaultCancellation ||
-    "Free cancellation up to 24 hours before the excursion start time.";
+  const resolvedCancellation = cancellationPolicy?.trim() || "";
 
   const [activeTab, setActiveTab] = useState<TabKey>("description");
 
-  const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
-    { key: "description", label: t.description || "Description", icon: <FiInfo size={18} /> },
-    { key: "itinerary", label: t.itinerary || "Itinerary", icon: <FiMapPin size={18} /> },
-    { key: "highlights", label: t.highlights || "Highlights", icon: <FiStar size={18} /> },
-    { key: "whatToBring", label: t.whatToBring || "What to Bring", icon: <FiBriefcase size={18} /> },
-    { key: "cancellation", label: t.cancellation || "Cancellation Policy", icon: <FiSlash size={18} /> },
-  ];
+  const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [];
+  if (paragraphs.length > 0) {
+    tabs.push({ key: "description", label: t.description || "Description", icon: <FiInfo size={18} /> });
+  }
+  if (itinerary.length > 0) {
+    tabs.push({ key: "itinerary", label: t.itinerary || "Itinerary", icon: <FiMapPin size={18} /> });
+  }
+  if (highlights.length > 0) {
+    tabs.push({ key: "highlights", label: t.highlights || "Highlights", icon: <FiStar size={18} /> });
+  }
+  if (whatToBring.length > 0) {
+    tabs.push({ key: "whatToBring", label: t.whatToBring || "What to Bring", icon: <FiBriefcase size={18} /> });
+  }
+  if (resolvedCancellation) {
+    tabs.push({ key: "cancellation", label: t.cancellation || "Cancellation Policy", icon: <FiSlash size={18} /> });
+  }
+
+  if (tabs.length === 0) return null;
+
+  const currentTab = tabs.some((tab) => tab.key === activeTab)
+    ? activeTab
+    : tabs[0].key;
 
   return (
     <div
@@ -66,7 +78,7 @@ export function PrivateDetailsTabs({
       <div className="border-b border-[#E5E5E5] overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-6 sm:gap-8 min-w-max">
           {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
+            const isActive = currentTab === tab.key;
             return (
               <button
                 key={tab.key}
@@ -98,7 +110,7 @@ export function PrivateDetailsTabs({
       {/* ─── TAB CONTENT ─── */}
       <div className="pt-8">
         <AnimatePresence mode="wait">
-          {activeTab === "description" && (
+          {currentTab === "description" && (
             <motion.div
               key="description"
               initial={{ opacity: 0, y: 8 }}
@@ -123,7 +135,7 @@ export function PrivateDetailsTabs({
             </motion.div>
           )}
 
-          {activeTab === "itinerary" && (
+          {currentTab === "itinerary" && (
             <motion.div
               key="itinerary"
               initial={{ opacity: 0, y: 8 }}
@@ -161,7 +173,7 @@ export function PrivateDetailsTabs({
             </motion.div>
           )}
 
-          {activeTab === "highlights" && (
+          {currentTab === "highlights" && (
             <motion.div
               key="highlights"
               initial={{ opacity: 0, y: 8 }}
@@ -193,7 +205,7 @@ export function PrivateDetailsTabs({
             </motion.div>
           )}
 
-          {activeTab === "whatToBring" && (
+          {currentTab === "whatToBring" && (
             <motion.div
               key="whatToBring"
               initial={{ opacity: 0, y: 8 }}
@@ -219,7 +231,7 @@ export function PrivateDetailsTabs({
             </motion.div>
           )}
 
-          {activeTab === "cancellation" && (
+          {currentTab === "cancellation" && (
             <motion.div
               key="cancellation"
               initial={{ opacity: 0, y: 8 }}

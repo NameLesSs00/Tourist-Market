@@ -66,18 +66,18 @@ export function DataTable<T>({
       </div>
 
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-full text-left text-sm">
+        <table className="w-full min-w-full text-left text-[14px]">
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
               {showRowNumber && (
-                <th className="w-14 px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="w-12 px-3.5 py-3.5 text-xs font-bold uppercase tracking-wider text-[#475569]">
                   #
                 </th>
               )}
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] ${
+                  className={`px-3.5 py-3.5 text-xs font-bold uppercase tracking-wider text-[#475569] ${
                     col.headerClassName ?? ""
                   }`}
                 >
@@ -85,7 +85,7 @@ export function DataTable<T>({
                 </th>
               ))}
               {hasActions && (
-                <th className="w-28 px-5 py-3.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="sticky right-0 z-10 w-24 bg-[#F8FAFC] px-3.5 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-[#475569] shadow-[-6px_0_10px_-6px_rgba(15,23,42,0.12)]">
                   Actions
                 </th>
               )}
@@ -118,17 +118,17 @@ export function DataTable<T>({
               rows.map((row, index) => (
                 <tr key={getRowKey(row)} className="group transition-colors hover:bg-[#F8FAFC]">
                   {showRowNumber && (
-                    <td className="px-5 py-4 align-top font-medium text-[#94A3B8]">{offset + index + 1}</td>
+                    <td className="px-3.5 py-3.5 align-top font-medium text-[#64748B]">{offset + index + 1}</td>
                   )}
                   {columns.map((col) => (
-                    <td key={col.key} className={`px-5 py-4 align-top text-[#334155] ${col.className ?? ""}`}>
+                    <td key={col.key} className={`px-3.5 py-3.5 align-top text-[#1E293B] ${col.className ?? ""}`}>
                       {col.render
                         ? col.render(row)
                         : String((row as Record<string, unknown>)[col.key] ?? "")}
                     </td>
                   ))}
                   {hasActions && (
-                    <td className="px-5 py-4 align-top">
+                    <td className="sticky right-0 z-10 bg-white group-hover:bg-[#F8FAFC] px-3.5 py-3.5 align-top shadow-[-6px_0_10px_-6px_rgba(15,23,42,0.12)] transition-colors">
                       <div className="flex items-center justify-end gap-1.5">
                         {onEdit && (
                           <button

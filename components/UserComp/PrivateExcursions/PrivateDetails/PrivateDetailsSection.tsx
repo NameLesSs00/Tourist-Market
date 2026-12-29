@@ -17,8 +17,11 @@ import { PrivateDetailsExtraServices } from "./PrivateDetailsExtraServices";
 import { PrivateDetailsIncludes } from "./PrivateDetailsIncludes";
 import { PrivateDetailsBookingSidebar } from "./PrivateDetailsBookingSidebar";
 import { PrivateDetailsReviews } from "./PrivateDetailsReviews";
+import { NeedHelpCard } from "@/components/UserComp/Shared/NeedHelpCard";
+import { TripFaqSection } from "@/components/UserComp/Shared/TripFaqSection";
 import { PrivateDetailsRelated } from "./PrivateDetailsRelated";
-import { PrivateBookingForm } from "./PrivateBookingForm";
+import { PrivateBookingForm, type PrivateConfirmedTicket } from "./PrivateBookingForm";
+import { BookingConfirmationCard as PrivateBookingConfirmationCard } from "./booking/BookingConfirmationCard";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
 interface PrivateDetailsSectionProps {
@@ -37,6 +40,7 @@ export function PrivateDetailsSection({
   const identifier = excursionId || slug || "";
 
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [confirmedTicket, setConfirmedTicket] = useState<PrivateConfirmedTicket | null>(null);
   const pushedBookingHistoryRef = useRef(false);
 
   // Pressing the browser Back button while in the booking form returns one step
@@ -46,6 +50,7 @@ export function PrivateDetailsSection({
       if (pushedBookingHistoryRef.current) {
         pushedBookingHistoryRef.current = false;
         setIsBookingOpen(false);
+        setConfirmedTicket(null);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
@@ -91,6 +96,7 @@ export function PrivateDetailsSection({
       window.history.pushState({ bookingOpen: true }, "");
       pushedBookingHistoryRef.current = true;
     }
+    setConfirmedTicket(null);
     setIsBookingOpen(true);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -100,9 +106,13 @@ export function PrivateDetailsSection({
       window.history.back();
       return;
     }
+    setConfirmedTicket(null);
     setIsBookingOpen(false);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const isBookingConfirmed = confirmedTicket !== null;
+  const showDetailsContent = !isBookingOpen || isBookingConfirmed;
 
   if (isLoading) {
     return (
@@ -153,18 +163,47 @@ export function PrivateDetailsSection({
       {/* --- MAIN 2-COLUMN SECTION (Left Content vs Sticky Sidebar) --- */}
       <div
         className={`w-full px-3.5 sm:px-6 lg:px-10 xl:px-16 ${
-          isBookingOpen
+          isBookingOpen && !isBookingConfirmed
             ? "pt-6 sm:pt-8 pb-12 sm:pb-16"
             : "pt-6 sm:pt-8"
         }`}
       >
+        {/* Confirmed ticket centered with comfortable max width above the excursion details */}
+        {confirmedTicket && (
+          <div className="mb-8 sm:mb-10 max-w-2xl mx-auto">
+            <PrivateBookingConfirmationCard
+              {...confirmedTicket}
+              detail={detail}
+              onBack={handleCloseBooking}
+              locale={locale}
+            />
+          </div>
+        )}
+
+        {/* Compact Header aligned full-width above the gallery & booking card */}
+        {showDetailsContent && (
+          <div className="mb-5 sm:mb-6">
+            <PrivateDetailsHero
+              title={detail.title}
+              subtitle={detail.subtitle}
+              badge={detail.badge}
+              locale={locale}
+            />
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
-          {/* --- LEFT COLUMN (col-span-8) --- */}
-          <div className="lg:col-span-8 space-y-6 sm:space-y-8 lg:space-y-10">
-            {isBookingOpen ? (
+          {/* --- LEFT COLUMN (expands to full width after booking confirmation) --- */}
+          <div
+            className={`${
+              isBookingConfirmed ? "lg:col-span-12" : "lg:col-span-8"
+            } space-y-6 sm:space-y-8 lg:space-y-10`}
+          >
+            {isBookingOpen && !isBookingConfirmed ? (
               <PrivateBookingForm
                 detail={detail}
                 onBack={handleCloseBooking}
+                onBookingConfirmed={(ticket) => setConfirmedTicket(ticket)}
                 initialDate={bookingDate}
                 initialAdults={adults}
                 initialChildren={children}
@@ -175,21 +214,15 @@ export function PrivateDetailsSection({
               />
             ) : (
               <>
-                {/* Compact Header (Back link, Badge, Title, Subtitle) */}
-                <PrivateDetailsHero
-                  title={detail.title}
-                  subtitle={detail.subtitle}
-                  badge={detail.badge}
-                  locale={locale}
-                />
-
-                {/* Gallery */}
-                <PrivateDetailsGallery
-                  images={detail.gallery}
-                  badge={detail.badge}
-                  title={detail.title}
-                  locale={locale}
-                />
+                {/* Gallery (hidden after booking confirmation) */}
+                {!isBookingConfirmed && (
+                  <PrivateDetailsGallery
+                    images={detail.gallery}
+                    badge={detail.badge}
+                    title={detail.title}
+                    locale={locale}
+                  />
+                )}
 
                 {/* Trip Specs Strip */}
                 <PrivateDetailsStatsBar
@@ -197,29 +230,34 @@ export function PrivateDetailsSection({
                   pickup={t.defaultPickup || "From Your Hotel"}
                 />
 
-                {/* Mobile / Tablet Booking Sidebar (visible below gallery on screens < lg) */}
-                <div className="block lg:hidden">
-                  <PrivateDetailsBookingSidebar
-                    excursionId={detail.id}
-                    selectedAttractions={selectedAttractions}
-                    selectedExtraServices={selectedExtraServices}
-                    duration={detail.duration}
-                    bookingDate={bookingDate}
-                    onBookingDateChange={setBookingDate}
-                    adults={adults}
-                    onAdultsChange={setAdults}
-                    childrenCount={children}
-                    onChildrenChange={setChildren}
-                    infants={infants}
-                    onInfantsChange={setInfants}
-                    onBookNow={handleOpenBooking}
-                    currency={detail.currency}
-                    locale={locale}
-                    availabilityDays={detail.availabilityDays}
-                    availability={detail.availability}
-                    canBook={canBook}
-                  />
-                </div>
+                {/* Mobile / Tablet Booking Sidebar (hidden after booking confirmation) */}
+                {!isBookingConfirmed && (
+                  <div className="block lg:hidden">
+                    <PrivateDetailsBookingSidebar
+                      excursionId={detail.id}
+                      excursionTitle={detail.title}
+                      excursionSlug={detail.slug}
+                      excursionImageUrl={detail.imageUrl || detail.gallery?.[0]}
+                      selectedAttractions={selectedAttractions}
+                      selectedExtraServices={selectedExtraServices}
+                      duration={detail.duration}
+                      bookingDate={bookingDate}
+                      onBookingDateChange={setBookingDate}
+                      adults={adults}
+                      onAdultsChange={setAdults}
+                      childrenCount={children}
+                      onChildrenChange={setChildren}
+                      infants={infants}
+                      onInfantsChange={setInfants}
+                      onBookNow={handleOpenBooking}
+                      currency={detail.currency}
+                      locale={locale}
+                      availabilityDays={detail.availabilityDays}
+                      availability={detail.availability}
+                      canBook={canBook}
+                    />
+                  </div>
+                )}
 
                 {/* About / Description Tabs */}
                 <PrivateDetailsTabs
@@ -256,37 +294,50 @@ export function PrivateDetailsSection({
                   includes={detail.priceIncludes}
                   excludes={detail.priceExcludes}
                 />
+
+                {/* Excursion FAQs Section */}
+                <TripFaqSection faqs={detail.faqs} locale={locale} />
               </>
             )}
           </div>
 
-          {/* --- RIGHT COLUMN: STICKY BOOKING SIDEBAR (col-span-4, desktop only) --- */}
-          <div className="hidden lg:block lg:col-span-4 lg:self-stretch">
-            <PrivateDetailsBookingSidebar
-              excursionId={detail.id}
-              selectedAttractions={selectedAttractions}
-              selectedExtraServices={selectedExtraServices}
-              duration={detail.duration}
-              bookingDate={bookingDate}
-              onBookingDateChange={setBookingDate}
-              adults={adults}
-              onAdultsChange={setAdults}
-              childrenCount={children}
-              onChildrenChange={setChildren}
-              infants={infants}
-              onInfantsChange={setInfants}
-              onBookNow={handleOpenBooking}
-              currency={detail.currency}
-              locale={locale}
-              availabilityDays={detail.availabilityDays}
-              availability={detail.availability}
-              canBook={canBook}
-            />
-          </div>
+          {/* --- RIGHT COLUMN: BOOKING SIDEBAR (hidden after booking confirmation) --- */}
+          {!isBookingConfirmed && (
+            <div className="hidden lg:block lg:col-span-4 lg:self-stretch">
+              <PrivateDetailsBookingSidebar
+                excursionId={detail.id}
+                excursionTitle={detail.title}
+                excursionSlug={detail.slug}
+                excursionImageUrl={detail.imageUrl || detail.gallery?.[0]}
+                selectedAttractions={selectedAttractions}
+                selectedExtraServices={selectedExtraServices}
+                duration={detail.duration}
+                bookingDate={bookingDate}
+                onBookingDateChange={setBookingDate}
+                adults={adults}
+                onAdultsChange={setAdults}
+                childrenCount={children}
+                onChildrenChange={setChildren}
+                infants={infants}
+                onInfantsChange={setInfants}
+                onBookNow={handleOpenBooking}
+                currency={detail.currency}
+                locale={locale}
+                availabilityDays={detail.availabilityDays}
+                availability={detail.availability}
+                canBook={canBook}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* --- NEED HELP SECTION --- */}
+        <div className="mt-8 sm:mt-10">
+          <NeedHelpCard locale={locale} layout="inline" />
         </div>
 
         {/* --- 3. REVIEWS & COMMENTS SECTION --- */}
-        <div className="mt-8 sm:mt-10 lg:mt-12">
+        <div className="mt-6 sm:mt-8">
           <PrivateDetailsReviews
             detail={detail}
             totalReviews={detail.totalReviews}

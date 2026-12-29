@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { TransferTripType } from "@/models/transferBooking";
 import { getDictionary } from "@/shared/utils/getDictionary";
+import { PrivacyConsentCheckbox } from "@/components/UserComp/Shared/PrivacyConsentCheckbox";
 
 interface TransferSummaryCardProps {
   vehicleType?: string | null;
@@ -18,6 +19,8 @@ interface TransferSummaryCardProps {
   isMatchError?: boolean;
   matchErrorMessage?: string | null;
   isSubmitting?: boolean;
+  agreedToPrivacy: boolean;
+  onAgreedToPrivacyChange: (checked: boolean) => void;
   onSubmit: () => void;
   locale?: string;
   currencySymbol?: string;
@@ -36,6 +39,8 @@ export function TransferSummaryCard({
   isMatchError = false,
   matchErrorMessage,
   isSubmitting = false,
+  agreedToPrivacy,
+  onAgreedToPrivacyChange,
   onSubmit,
   locale = "en",
   currencySymbol = "$",
@@ -124,6 +129,13 @@ export function TransferSummaryCard({
             : t.saveBanner.replace("{discount}", String(discountPercentage))}
         </div>
       </div>
+
+      <PrivacyConsentCheckbox
+        checked={agreedToPrivacy}
+        onChange={onAgreedToPrivacyChange}
+        locale={locale}
+        className="mx-auto max-w-xl"
+      />
 
       {/* Submit Booking Button */}
       <div className="flex justify-center">

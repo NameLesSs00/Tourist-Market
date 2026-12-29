@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { NeedHelpCard } from "@/components/UserComp/Shared/NeedHelpCard";
 import { toast } from "sonner";
 import { PrivateAttraction, PrivateExtraService } from "../types";
 import { useVehicleTransferPrivateMatch } from "@/features/privateExcursions/useVehicleTransferPrivateMatch";
@@ -14,12 +13,16 @@ import {
 } from "@/shared/utils/dateAvailability";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { useCurrencyStore } from "@/features/currencies/currencyStore";
+import { useTripCart } from "@/features/cart/useTripCart";
 import { PrivateSidebarDatePassengers } from "./sidebar/PrivateSidebarDatePassengers";
 import { PrivateSidebarPriceBreakdown } from "./sidebar/PrivateSidebarPriceBreakdown";
 import { PrivateSidebarChecklist } from "./sidebar/PrivateSidebarChecklist";
 
 interface PrivateDetailsBookingSidebarProps {
   excursionId?: string;
+  excursionTitle?: string;
+  excursionSlug?: string;
+  excursionImageUrl?: string;
   selectedAttractions: PrivateAttraction[];
   selectedExtraServices: PrivateExtraService[];
   duration?: string;
@@ -42,6 +45,9 @@ interface PrivateDetailsBookingSidebarProps {
 
 export function PrivateDetailsBookingSidebar({
   excursionId,
+  excursionTitle,
+  excursionSlug,
+  excursionImageUrl,
   selectedAttractions = [],
   selectedExtraServices = [],
   duration,
@@ -63,6 +69,7 @@ export function PrivateDetailsBookingSidebar({
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.sidebar;
   const selectedCurrency = useCurrencyStore((s) => s.selectedCurrency);
+  const { addTrip } = useTripCart();
 
   const [internalDate, setInternalDate] = useState<string>("");
   const [internalAdults, setInternalAdults] = useState<number>(1);
@@ -124,7 +131,8 @@ export function PrivateDetailsBookingSidebar({
   const dateError = bookingDate ? dateValidation.error : undefined;
   const isDateValid = dateValidation.isValid;
   const hasAttractions = selectedAttractions.length > 0;
-  const isReadyToBook = isDateValid && hasAttractions;
+  const hasVehicle = Boolean(matchedVehicle);
+  const isReadyToBook = isDateValid && hasAttractions && hasVehicle;
 
   const handleScrollToAttractions = () => {
     const el = document.getElementById("private-attractions-section");
@@ -139,26 +147,73 @@ export function PrivateDetailsBookingSidebar({
     }
   };
 
-  const handleBookClick = () => {
-    if (isReadyToBook) {
-      onBookNow?.();
-      return;
-    }
+  const validateReady = (): boolean => {
+    if (isReadyToBook) return true;
     if (!bookingDate) {
       toast.error(t.toastSelectDate || "Please select an excursion date to proceed.");
       handleScrollToDate();
-      return;
+      return false;
     }
     if (dateError) {
       toast.error(dateError);
       handleScrollToDate();
-      return;
+      return false;
     }
     if (!hasAttractions) {
       toast.error(t.toastSelectAttraction || "Please select at least 1 attraction to include in your tour.");
       handleScrollToAttractions();
-      return;
+      return false;
     }
+    if (isVehicleLoading) {
+      toast.info("Checking vehicle availability...");
+      return false;
+    }
+    if (!hasVehicle) {
+      toast.error(
+        `No vehicle available for ${totalPassengers} passenger(s). Please adjust the passenger count.`
+      );
+      handleScrollToDate();
+      return false;
+    }
+    return false;
+  };
+
+  const handleBookClick = () => {
+    if (validateReady()) {
+      onBookNow?.();
+    }
+  };
+
+  const handleAddToCartClick = () => {
+    if (!validateReady() || !excursionId) return;
+    addTrip({
+      kind: "private",
+      excursionId,
+      slug: excursionSlug,
+      title: excursionTitle || "Private Excursion",
+      imageUrl: excursionImageUrl,
+      duration,
+      excursionDate: bookingDate,
+      adultsCount: adults,
+      childrenCount: children,
+      infantsCount: infants,
+      vehicleName: matchedVehicle?.vehicleName,
+      vehiclePrice: matchedVehicle?.price ?? 0,
+      selectedAttractions: selectedAttractions.map((a) => ({
+        id: a.id,
+        title: a.title,
+        adultPrice: a.adultPrice,
+        childPrice: a.childPrice,
+        infantPrice: a.infantPrice,
+      })),
+      selectedExtraServices: selectedExtraServices.map((s) => ({
+        id: s.id,
+        title: s.title,
+        adultPrice: s.adultPrice,
+        childPrice: s.childPrice,
+        infantPrice: s.infantPrice,
+      })),
+    });
   };
 
   return (
@@ -166,7 +221,7 @@ export function PrivateDetailsBookingSidebar({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="w-full flex flex-col gap-4 font-poppins lg:sticky lg:top-24 lg:self-start"
+      className="w-full flex flex-col gap-4 font-poppins"
     >
       <div
         className="w-full bg-white overflow-hidden"
@@ -192,7 +247,7 @@ export function PrivateDetailsBookingSidebar({
         </div>
 
         {/* Body */}
-        <div className="p-4 space-y-3.5">
+        <div className="p-3.5 space-y-2.5">
           <PrivateSidebarDatePassengers
             tomorrowStr={tomorrowStr}
             bookingDate={bookingDate}
@@ -235,15 +290,17 @@ export function PrivateDetailsBookingSidebar({
             dateError={dateError}
             hasAttractions={hasAttractions}
             attractionsCount={selectedAttractions.length}
+            hasVehicle={hasVehicle}
+            isVehicleLoading={isVehicleLoading}
+            totalPassengers={totalPassengers}
             handleScrollToDate={handleScrollToDate}
             handleScrollToAttractions={handleScrollToAttractions}
             handleBookClick={handleBookClick}
+            handleAddToCartClick={handleAddToCartClick}
             locale={locale}
           />
         </div>
       </div>
-
-      <NeedHelpCard locale={locale} />
     </motion.aside>
   );
 }

@@ -48,6 +48,8 @@ export function BlogsHomeSection({ locale = "en" }: BlogsHomeSectionProps) {
   const blogs =
     data?.items && data.items.length > 0 ? data.items.slice(0, 3) : [];
 
+  if (!isLoading && blogs.length === 0) return null;
+
   return (
     <section
       id="home-blogs"

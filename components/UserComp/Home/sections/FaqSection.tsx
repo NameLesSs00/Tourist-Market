@@ -122,6 +122,8 @@ export function FaqSection({ locale = "en" }: FaqSectionProps) {
     });
   };
 
+  if (!isLoading && !isError && displayItems.length === 0) return null;
+
   return (
     <section className="relative w-full overflow-hidden bg-[#FFF2DF] font-poppins py-14 lg:py-20">
       <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8">

@@ -1,10 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { FiSend } from "react-icons/fi";
 import { FaCar, FaConciergeBell, FaBuilding, FaLanguage } from "react-icons/fa";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { PrivacyConsentCheckbox } from "@/components/UserComp/Shared/PrivacyConsentCheckbox";
 import { ServiceDetailItem } from "../types";
 import {
   useServiceBookingForm,
@@ -21,6 +23,7 @@ export function ServiceBookingForm({ detail, locale = "en" }: ServiceBookingForm
   const dict = useClientDictionary();
   const t = dict.serviceDetail;
   const { serviceType, formTitle, formSubtitle } = detail;
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
 
   const {
     formData,
@@ -81,7 +84,14 @@ export function ServiceBookingForm({ detail, locale = "en" }: ServiceBookingForm
 
         {/* Form Body */}
         <form
-          onSubmit={handleSubmit}
+          onSubmit={(e) => {
+            if (!agreedToPrivacy) {
+              e.preventDefault();
+              toast.error(dict.privacy.consent.requiredError);
+              return;
+            }
+            handleSubmit(e);
+          }}
           noValidate
           className="p-4 sm:p-7 md:p-10 flex flex-col gap-4 sm:gap-5"
         >
@@ -104,6 +114,12 @@ export function ServiceBookingForm({ detail, locale = "en" }: ServiceBookingForm
               locale={locale}
             />
           </div>
+
+          <PrivacyConsentCheckbox
+            checked={agreedToPrivacy}
+            onChange={setAgreedToPrivacy}
+            locale={locale}
+          />
 
           {/* Submit Button */}
           <motion.button

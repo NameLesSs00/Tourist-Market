@@ -1,8 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { usePublicCountries } from "@/features/countries/usePublicCountries";
+import { SearchableCountrySelect } from "@/components/UserComp/Shared/SearchableCountrySelect";
+import { PhoneInputWithPrefix } from "@/components/UserComp/Shared/PhoneInputWithPrefix";
 import {
   ServiceBookingFormData,
   ServiceFieldErrors,
@@ -28,6 +31,27 @@ export function ServiceCommonFields({
 }: ServiceCommonFieldsProps) {
   const dict = useClientDictionary();
   const t = dict.serviceDetail;
+  const { countries: countryOptions, isLoading: isCountriesLoading } =
+    usePublicCountries(locale);
+  const selectedCountry = useMemo(
+    () =>
+      countryOptions.find(
+        (c) => c.name.toLowerCase() === (formData.country || "").trim().toLowerCase()
+      ),
+    [countryOptions, formData.country]
+  );
+
+  const emitSyntheticChange = (name: string, value: string) => {
+    onChange({
+      target: { name, value },
+    } as React.ChangeEvent<HTMLInputElement>);
+  };
+
+  const emitPhoneChange = (value: string) => {
+    onPhoneChange({
+      target: { name: "phoneNumber", value },
+    } as React.ChangeEvent<HTMLInputElement>);
+  };
 
   return (
     <>
@@ -57,14 +81,26 @@ export function ServiceCommonFields({
         <label className="text-xs sm:text-sm font-semibold text-[#0E4A68]">
           {t.countryLabel} <span className="text-red-500">*</span>
         </label>
-        <input
-          type="text"
-          name="country"
-          required
+        <SearchableCountrySelect
+          countries={countryOptions}
           value={formData.country}
-          onChange={onChange}
+          matchBy="name"
+          onSelect={(country) => {
+            emitSyntheticChange("country", country.name);
+            if (
+              !formData.phoneNumber ||
+              /^\+\d{1,4}$/.test(formData.phoneNumber.trim())
+            ) {
+              if (country.phoneCode) {
+                emitPhoneChange(country.phoneCode);
+              }
+            }
+          }}
           placeholder={t.countryPlaceholder}
-          className={getFieldInputClass(Boolean(fieldErrors.country))}
+          isLoading={isCountriesLoading && countryOptions.length === 0}
+          required
+          hasError={Boolean(fieldErrors.country)}
+          locale={locale}
         />
         {fieldErrors.country && (
           <span className="text-[11px] sm:text-xs text-rose-500 font-medium">
@@ -114,14 +150,16 @@ export function ServiceCommonFields({
         <label className="text-xs sm:text-sm font-semibold text-[#0E4A68]">
           {t.phoneLabel} <span className="text-red-500">*</span>
         </label>
-        <input
-          type="tel"
-          name="phoneNumber"
-          required
+        <PhoneInputWithPrefix
           value={formData.phoneNumber}
-          onChange={onPhoneChange}
+          onChange={emitPhoneChange}
+          countries={countryOptions}
+          preferredCountryCode={selectedCountry?.code}
+          preferredPhoneCode={selectedCountry?.phoneCode}
           placeholder={t.phonePlaceholder}
-          className={getFieldInputClass(Boolean(fieldErrors.phoneNumber))}
+          required
+          hasError={Boolean(fieldErrors.phoneNumber)}
+          locale={locale}
         />
         {fieldErrors.phoneNumber && (
           <span className="text-[11px] sm:text-xs text-rose-500 font-medium">

@@ -89,10 +89,12 @@ export function PrivateDetailsRelated({
                         <FiClock size={15} />
                         <span>{item.duration}</span>
                       </div>
-                      <div className="flex items-center gap-1 text-amber-500 font-bold">
-                        <FiStar size={14} className="fill-amber-400" />
-                        <span>{item.rating.toFixed(1)}</span>
-                      </div>
+                      {item.rating > 0 && (
+                        <div className="flex items-center gap-1 text-[#F5A623] font-bold">
+                          <FiStar size={14} className="fill-[#F5A623]" />
+                          <span>{item.rating.toFixed(1)}</span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Card Title */}
@@ -101,7 +103,7 @@ export function PrivateDetailsRelated({
                     </h3>
 
                     {/* Short Description */}
-                    <p className="text-[13px] sm:text-[14px] text-gray-600 line-clamp-2 leading-relaxed">
+                    <p className="text-[13px] sm:text-[14px] text-gray-600 line-clamp-3 min-h-[64px] sm:min-h-[69px] leading-relaxed">
                       {item.shortDescription}
                     </p>
                   </div>

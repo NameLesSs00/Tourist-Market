@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FiChevronRight, FiHeadphones } from "react-icons/fi";
+import { FiChevronRight, FiHeadphones, FiPhone } from "react-icons/fi";
 import { FaTelegramPlane, FaViber, FaWhatsapp } from "react-icons/fa";
 import { getDictionary } from "@/shared/utils/getDictionary";
 import { useWhatsAppModalStore } from "@/features/whatsapp/whatsappModalStore";
@@ -14,6 +14,7 @@ interface NeedHelpCardProps {
   locale?: string;
   title?: string;
   subtitle?: string;
+  layout?: "stacked" | "inline";
 }
 
 export function NeedHelpCard({
@@ -22,6 +23,7 @@ export function NeedHelpCard({
   locale = "en",
   title,
   subtitle,
+  layout = "stacked",
 }: NeedHelpCardProps) {
   const dict = getDictionary(locale);
   const defaultTitle = dict.groupExcursions?.details?.sidebar?.needHelp || "Need Help ?";
@@ -30,11 +32,83 @@ export function NeedHelpCard({
   const headerSubtitle = subtitle || defaultSubtitle;
 
   const contactSettings = usePublicContactSettings();
+  const callPhone = cleanWhatsAppPhone(contactSettings.phone);
   const phone = cleanWhatsAppPhone(contactSettings.whatsapp);
   const openWhatsAppModal = useWhatsAppModalStore((s) => s.openWhatsAppModal);
 
   const tgHref = telegramLink || contactSettings.socials.telegram;
   const vbHref = `viber://chat?number=${encodeURIComponent(`+${phone}`)}`;
+
+  if (layout === "inline") {
+    return (
+      <div
+        className={`w-full py-5 px-4 sm:px-6 font-poppins select-none ${className}`}
+      >
+        <div className="mx-auto flex max-w-2xl flex-col items-center text-center gap-4">
+          <div className="flex flex-col items-center gap-1.5">
+            <div className="flex items-center gap-2 text-[#0E4A68]">
+              <FiHeadphones className="h-5 w-5 text-[#D48C28]" />
+              <h3 className="text-lg sm:text-xl font-bold leading-tight">
+                {headerTitle}
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-[#64748B]">{headerSubtitle}</p>
+          </div>
+
+          <div className="grid w-full max-w-2xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            {phone && (
+              <button
+                type="button"
+                onClick={() => openWhatsAppModal()}
+                className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-semibold text-xs sm:text-sm hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer shadow-sm whitespace-nowrap"
+                style={{ background: "#17DB55" }}
+              >
+                <FaWhatsapp size={17} />
+                <span>WhatsApp</span>
+              </button>
+            )}
+
+            {tgHref && (
+              <a
+                href={tgHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-semibold text-xs sm:text-sm hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer shadow-sm whitespace-nowrap"
+                style={{ background: "#0E4A68" }}
+              >
+                <FaTelegramPlane size={17} />
+                <span>Telegram</span>
+              </a>
+            )}
+
+            {phone && (
+              <a
+                href={vbHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-semibold text-xs sm:text-sm hover:bg-[#665CAC] active:scale-[0.99] transition-all cursor-pointer shadow-sm whitespace-nowrap"
+                style={{ background: "#7360F2" }}
+              >
+                <FaViber size={17} />
+                <span>Viber</span>
+              </a>
+            )}
+
+            {callPhone && (
+              <a
+                href={`tel:+${callPhone}`}
+                className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-semibold text-xs sm:text-sm hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer shadow-sm whitespace-nowrap"
+                style={{ background: "#D48C28" }}
+              >
+                <FiPhone size={15} className="shrink-0" />
+                <span>+{callPhone}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -45,7 +119,7 @@ export function NeedHelpCard({
         borderRadius: "10px",
       }}
     >
-      {/* ─── Top Header ─── */}
+      {/* Top Header */}
       <div className="flex items-center justify-between pb-3.5 border-b border-[#BBBBBB]/30">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full flex items-center justify-center border border-[#124885]/20 bg-[#124885]/5 text-[#124885] shrink-0">
@@ -63,9 +137,8 @@ export function NeedHelpCard({
         <FiChevronRight size={18} className="text-[#083043]/60 shrink-0" />
       </div>
 
-      {/* ─── Action Buttons ─── */}
+      {/* Action Buttons */}
       <div className="flex flex-col gap-2.5 mt-3.5">
-        {/* WhatsApp Button */}
         {phone && (
           <button
             type="button"
@@ -78,7 +151,6 @@ export function NeedHelpCard({
           </button>
         )}
 
-        {/* Telegram Button */}
         {tgHref && (
           <a
             href={tgHref}
@@ -92,17 +164,26 @@ export function NeedHelpCard({
           </a>
         )}
 
-        {/* Viber Button */}
         {phone && (
           <a
             href={vbHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 font-medium text-[13px] sm:text-[14px] hover:bg-[#EBEBEB] active:scale-[0.99] transition-all cursor-pointer border border-[#DDD]"
-            style={{ background: "#F4F4F4", color: "#083043" }}
+            className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-medium text-[13px] sm:text-[14px] hover:bg-[#665CAC] active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+            style={{ background: "#7360F2" }}
           >
-            <FaViber size={17} className="text-[#7360F2]" />
+            <FaViber size={17} />
             <span>Viber</span>
+          </a>
+        )}
+        {callPhone && (
+          <a
+            href={`tel:+${callPhone}`}
+            className="w-full py-2.5 px-4 rounded-[8px] flex items-center justify-center gap-2 text-white font-medium text-[13px] sm:text-[14px] hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+            style={{ background: "#D48C28" }}
+          >
+            <FiPhone size={15} className="shrink-0" />
+            <span>+{callPhone}</span>
           </a>
         )}
       </div>
@@ -111,4 +192,3 @@ export function NeedHelpCard({
 }
 
 export default NeedHelpCard;
-

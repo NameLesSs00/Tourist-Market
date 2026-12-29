@@ -99,6 +99,12 @@ export interface VehicleOption {
   price: number;
 }
 
+export interface PrivateExcursionFaq {
+  id?: string;
+  question: string;
+  answer: string;
+}
+
 export interface PrivateExcursionDetail extends PrivateExcursion {
   gallery: string[];
   aboutTitle: string;
@@ -109,6 +115,7 @@ export interface PrivateExcursionDetail extends PrivateExcursion {
   cancellationPolicy: string;
   priceIncludes: string[];
   priceExcludes: string[];
+  faqs?: PrivateExcursionFaq[];
   totalReviews: number;
   ratingDistribution: RatingDistribution[];
   comments: ReviewComment[];

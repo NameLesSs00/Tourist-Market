@@ -165,7 +165,7 @@ export function PrivateExcursionCard({
         </h3>
 
         {/* Description */}
-        <p className="font-poppins text-xs sm:text-sm text-[#0E4A68]/85 leading-relaxed line-clamp-3">
+        <p className="font-poppins text-xs sm:text-sm text-[#0E4A68]/85 leading-relaxed line-clamp-3 min-h-[59px] sm:min-h-[69px]">
           {shortDescription}
         </p>
 

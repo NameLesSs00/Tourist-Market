@@ -112,7 +112,7 @@ export function PrivateSidebarPriceBreakdown({
             {isVehicleLoading
               ? t.checkingVehicle || "Checking vehicle..."
               : matchedVehicle
-              ? `${matchedVehicle.vehicleName} (${matchedVehicle.from}-${matchedVehicle.to} ${t.passengers || "pax"})`
+              ? `${matchedVehicle.vehicleName} (${matchedVehicle.from}-${matchedVehicle.to} ${t.passengers || "passengers"})`
               : t.vehicle?.replace(/\s*:$/, "") || "Vehicle"}
           </span>
           <span className="shrink-0 text-[#DE7423]">

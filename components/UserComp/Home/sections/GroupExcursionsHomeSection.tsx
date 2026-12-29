@@ -30,6 +30,8 @@ export function GroupExcursionsHomeSection({
     [data]
   );
 
+  if (!isLoading && !isError && excursions.length === 0) return null;
+
   return (
     <section
       id="group-excursions"

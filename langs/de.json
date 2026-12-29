@@ -23,7 +23,103 @@
   },
   "privacy": {
     "metadataTitle": "Datenschutzrichtlinie",
-    "metadataDescription": "Wie Egypt Tourist Market personenbezogene Daten erhebt, nutzt und schützt, wenn Sie Touren, Transfers oder Hotel-Services online buchen."
+    "metadataDescription": "Wie Egypt Tourist Market personenbezogene Daten erhebt, nutzt und schützt, wenn Sie Touren, Transfers oder Hotel-Services online buchen.",
+    "backToHome": "Zurück zur Startseite",
+    "subtitle": "Wir verpflichten uns zum Schutz Ihrer Privatsphäre und Ihrer personenbezogenen Daten.",
+    "contactTitle": "Kontakt zum Datenschutz",
+    "contactDesc": "Wenn Sie Fragen zu dieser Datenschutzrichtlinie haben oder Ihre Rechte ausüben möchten, kontaktieren Sie uns:",
+    "emailLabel": "E-Mail",
+    "phoneLabel": "Telefon",
+    "whatsappCta": "Auf WhatsApp chatten",
+    "consent": {
+      "agreePrefix": "Ich stimme der",
+      "linkLabel": "Datenschutzrichtlinie",
+      "requiredError": "Bitte stimmen Sie der Datenschutzrichtlinie zu, bevor Sie Ihre Buchung abschließen."
+    },
+    "sections": [
+      {
+        "id": "introduction",
+        "title": "Einleitung",
+        "body": "Bei {brand} schätzen wir Ihr Vertrauen und verpflichten uns zum Schutz Ihrer Privatsphäre. Diese Richtlinie erklärt, wie wir Ihre personenbezogenen Daten erheben, verwenden und schützen, wenn Sie unsere Website und Dienste nutzen."
+      },
+      {
+        "id": "collection",
+        "title": "Datenerfassung",
+        "body": "Wir erfassen folgende Informationen:",
+        "items": [
+          "Persönliche Daten: Name, E-Mail, Telefonnummer, Adresse",
+          "Buchungsdaten: Details zu Ausflügen und angefragten Services",
+          "Zahlungsinformationen: Zahlungsdaten (sicher gespeichert)",
+          "Nutzungsdaten: Wie Sie mit unserer Website interagieren"
+        ]
+      },
+      {
+        "id": "usage",
+        "title": "Verwendung Ihrer Daten",
+        "body": "Wir verwenden Ihre Daten für folgende Zwecke:",
+        "items": [
+          "Bearbeitung von Buchungen und Bestellungen",
+          "Kundenservice und Support",
+          "Verbesserung unserer Services und Benutzererfahrung",
+          "Versand von Updates und Sonderangeboten",
+          "Einhaltung gesetzlicher Vorschriften"
+        ]
+      },
+      {
+        "id": "protection",
+        "title": "Datenschutz & Sicherheit",
+        "body": "Wir wenden höchste Sicherheitsstandards zum Schutz Ihrer Daten an:",
+        "items": [
+          "Verschlüsselung sensibler Daten",
+          "Sichere und geschützte Server",
+          "Zugriffskontrolle auf Informationen",
+          "Regelmäßige Sicherheitsupdates"
+        ]
+      },
+      {
+        "id": "sharing",
+        "title": "Datenweitergabe",
+        "body": "Wir verkaufen oder vermieten Ihre personenbezogenen Daten nicht an Dritte. Eine Weitergabe erfolgt nur in folgenden Fällen:",
+        "items": [
+          "An vertrauenswürdige Dienstleister",
+          "Wenn gesetzlich vorgeschrieben",
+          "Im Falle einer Geschäftsübertragung",
+          "Mit Ihrer ausdrücklichen Zustimmung"
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "Cookies",
+        "body": "Wir verwenden Cookies, um Ihr Erlebnis auf unserer Website zu verbessern. Sie können Cookies über Ihre Browsereinstellungen verwalten."
+      },
+      {
+        "id": "rights",
+        "title": "Ihre Rechte",
+        "body": "Sie haben folgende Rechte bezüglich Ihrer personenbezogenen Daten:",
+        "items": [
+          "Auskunft über Ihre Daten",
+          "Berichtigung unrichtiger Daten",
+          "Löschung Ihrer Daten",
+          "Übertragung Ihrer Daten",
+          "Widerruf Ihrer Einwilligung"
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "Datenspeicherung",
+        "body": "Wir speichern Ihre personenbezogenen Daten nur so lange, wie es für die in dieser Richtlinie genannten Zwecke erforderlich oder gesetzlich vorgeschrieben ist."
+      },
+      {
+        "id": "changes",
+        "title": "Änderungen dieser Richtlinie",
+        "body": "Wir können diese Richtlinie von Zeit zu Zeit aktualisieren. Über wesentliche Änderungen informieren wir Sie über unsere Website oder per E-Mail."
+      },
+      {
+        "id": "important",
+        "title": "Wichtiger Hinweis",
+        "body": "Durch die Nutzung unserer Website und Dienste stimmen Sie der Erhebung und Verwendung Ihrer Daten gemäß dieser Richtlinie zu. Wenn Sie nicht einverstanden sind, nutzen Sie unsere Website bitte nicht."
+      }
+    ]
   },
   "hero": {
     "tagline": "ENTDECKE ÄGYPTEN EINFACH",
@@ -242,7 +338,7 @@
         "perInfant": "/Kleinkind",
         "maxGuests": "Max.",
         "guests": "Gäste",
-        "step2Title": "2. Angaben zum Hauptreisenden",
+        "step2Title": "2. Angaben zum Hauptpassagier",
         "fullName": "Vollständiger Name *",
         "namePlaceholder": "z. B. Max Mustermann",
         "phone": "Telefonnummer *",
@@ -521,7 +617,7 @@
         "adults": "Erwachsene",
         "children": "Kinder",
         "infants": "Kleinkinder",
-        "leadTraveler": "2. Angaben zum Hauptreisenden",
+        "leadTraveler": "2. Angaben zum Hauptpassagier",
         "fullName": "Vollstaendiger Name *",
         "fullNamePlaceholder": "z. B. Max Mustermann",
         "phoneNumber": "Telefonnummer *",
@@ -546,7 +642,7 @@
         "successSubtitle": "Vielen Dank, dass Sie sich fuer unseren privaten Ausflugsservice entschieden haben. Wir haben Ihre Buchungsanfrage erhalten.",
         "bookingRef": "Buchungsreferenz",
         "totalPrice": "Gesamtpreis",
-        "leadTravelerLabel": "Hauptreisender:",
+        "leadTravelerLabel": "Hauptpassagier:",
         "contactLabel": "Kontakt:",
         "hotelLabel": "Hotel / Abholung:",
         "passengersLabel": "Passagiere:",
@@ -1047,6 +1143,59 @@
     }
   },
   "cartPage": {
+    "trips": {
+      "tabTrips": "Ausflüge",
+      "tabProducts": "Hotellieferungen",
+      "addToCartTitle": "Ausflug in den Warenkorb",
+      "addToCartBtn": "In den Warenkorb",
+      "excursionDate": "Ausflugsdatum",
+      "estimatedTotal": "Geschätzter Gesamtpreis",
+      "cancel": "Abbrechen",
+      "selectDateError": "Bitte wählen Sie ein gültiges Datum.",
+      "selectGuestsError": "Bitte wählen Sie mindestens 1 Teilnehmer.",
+      "adults": "Erwachsene",
+      "children": "Kinder",
+      "infants": "Kleinkinder",
+      "groupBadge": "Gruppentour",
+      "privateBadge": "Privattour",
+      "noImage": "Kein Bild",
+      "removeTrip": "Ausflug entfernen",
+      "sectionTitle": "Ihr Ausflugs-Warenkorb",
+      "sectionSubtitle": "Prüfen Sie Ihre ausgewählten Gruppen- und Privatausflüge und buchen Sie alles auf einmal.",
+      "clearTripsCart": "Ausflüge leeren",
+      "emptyTitle": "Ihr Ausflugs-Warenkorb ist leer",
+      "emptySubtitle": "Entdecken Sie unsere Gruppen- und Privatausflüge und buchen Sie mehrere Touren gemeinsam.",
+      "browseGroupTrips": "Gruppenausflüge",
+      "browsePrivateTrips": "Privatausflüge",
+      "checkoutTitle": "Gast- & Abholdaten",
+      "checkoutSubtitle": "Geben Sie Ihre Daten einmal ein, um alle Ausflüge gemeinsam zu buchen.",
+      "fullName": "Vollständiger Name",
+      "fullNamePlaceholder": "z. B. Max Mustermann",
+      "email": "E-Mail (Optional)",
+      "emailPlaceholder": "name@beispiel.de",
+      "phone": "Telefonnummer",
+      "whatsApp": "WhatsApp-Nummer",
+      "hotelName": "Hotelname",
+      "hotelPlaceholder": "z. B. Sunrise Holidays Resort",
+      "roomNumber": "Zimmernummer",
+      "paymentMethod": "Zahlungsmethode",
+      "cashOnArrival": "Bar vor Ort",
+      "whatsAppDirect": "WhatsApp Direkt",
+      "notes": "Hinweise / Wünsche",
+      "notesPlaceholder": "Ernährungswünsche, Abholhinweise...",
+      "tripsSelected": "Ausgewählte Ausflüge",
+      "confirmTripsBtn": "Alle Ausflüge bestätigen",
+      "submitting": "Buchung wird gesendet...",
+      "nameRequired": "Bitte geben Sie Ihren vollständigen Namen ein.",
+      "phoneRequired": "Bitte geben Sie Telefon- und WhatsApp-Nummer ein.",
+      "hotelRequired": "Bitte geben Sie Hotelname und Zimmernummer ein.",
+      "bookingSuccessToast": "Ihre Ausflugsbuchung wurde bestätigt!",
+      "confirmedTitle": "Ausflüge bestätigt!",
+      "confirmedSubtitle": "Wir haben Ihre Buchung erhalten. Bitte bewahren Sie Ihre Buchungsnummer(n) auf.",
+      "totalBooked": "Bestätigter Gesamtbetrag",
+      "confirmOnWhatsApp": "Per WhatsApp senden",
+      "browseMoreTrips": "Weitere Ausflüge entdecken"
+    },
     "meta": {
       "title": "Warenkorb | Egypt Tourist Market",
       "description": "Übersicht und Verwaltung der Artikel in Ihrem Warenkorb.",
@@ -1247,7 +1396,7 @@
     }
   },
   "footer": {
-    "tagline": "Ihr Tor zu authentischen ägyptischen Erlebnissen, lokalen Basaren und unvergesslichen Abenteuern.",
+    "tagline": "Genießen Sie Ihren Urlaub in Ägypten mit kreativen Services, die sich um Ihren Komfort, Ihre Zeit und Ihr Budget kümmern.",
     "quickLinksTitle": "Schnelllinks",
     "servicesTitle": "Dienstleistungen",
     "contactTitle": "Kontaktieren Sie uns",
@@ -1271,6 +1420,7 @@
       "whatsAppChat": "WhatsApp-Chat",
       "location": "Hurghada, Ägypten"
     },
+    "privacyPolicy": "Datenschutzrichtlinie",
     "copyright": "© 2026 Egypt Tourist Market. Alle Rechte vorbehalten.",
     "poweredBy": "Bereitgestellt von"
   },

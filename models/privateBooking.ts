@@ -94,6 +94,7 @@ export interface CreatePrivateBookingExcursionItem {
 export interface CreatePrivateBookingRequest {
   customerName: string;
   phone: string;
+  email?: string;
   whatsApp: string;
   hotelName: string;
   roomNumber: string;
@@ -105,8 +106,20 @@ export interface CreatePrivateBookingRequest {
 export interface CreatePrivateBookingResponse {
   bookingId: string;
   bookingReference: string;
+  email?: string | null;
+  originalAmount?: number;
+  originalPrice?: number;
+  discountId?: number | null;
+  discountName?: string | null;
+  discountAmountType?: string | null;
+  appliedDiscountValue?: number | null;
+  discountPercentage?: number | null;
+  discountAmount?: number;
+  finalAmount?: number;
+  finalPrice?: number;
   totalPrice: number;
   currency: string;
+  pdfUrl?: string | null;
   message: string;
 }
 

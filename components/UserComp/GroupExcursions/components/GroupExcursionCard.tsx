@@ -194,7 +194,7 @@ export function GroupExcursionCard({
             </h3>
 
             {/* Description */}
-            <p className="font-poppins text-[11px] sm:text-[12px] md:text-[11px] lg:text-[13px] text-[#0E4A68] font-normal leading-relaxed mt-1 sm:mt-1.5 md:mt-1 text-left line-clamp-2 sm:line-clamp-3 md:line-clamp-2">
+            <p className="font-poppins text-[11px] sm:text-[12px] md:text-[11px] lg:text-[13px] text-[#0E4A68] font-normal leading-relaxed mt-1 sm:mt-1.5 md:mt-1 text-left line-clamp-3 min-h-[54px] sm:min-h-[59px] md:min-h-[54px] lg:min-h-[64px]">
               {description}
             </p>
           </div>

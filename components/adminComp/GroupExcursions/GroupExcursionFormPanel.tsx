@@ -52,7 +52,7 @@ export function GroupExcursionFormPanel({
       onClose={onClose}
       title={isEdit ? "Edit Group Excursion" : "New Group Excursion"}
       subtitle="Manage group tour specifications, per-person rates, and multilingual descriptions"
-      widthClassName="max-w-2xl"
+      widthClassName="max-w-5xl"
     >
       {detailQuery.isLoading ? (
         <div className="flex h-64 items-center justify-center">

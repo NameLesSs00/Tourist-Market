@@ -1,8 +1,9 @@
 import apiClient from "./apiConfig";
 import { getExcursionAvailability } from "./excursionAvailabilityApi";
+import { getExcursionFaqs } from "./excursionFaqApi";
 import { getGroupExcursions } from "./groupExcursionApi";
 import type { GroupExcursionDetailItem } from "@/models/groupExcursion";
-import type { ExcursionDetailsDto } from "@/models/excursionDetails";
+import type { ExcursionDetailsDto, ExcursionFaqItem } from "@/models/excursionDetails";
 import type { ExcursionAvailabilityDay } from "@/models/excursionAvailability";
 import type {
   ExcursionReviewItem,
@@ -13,6 +14,7 @@ import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 export interface GroupExcursionFullDetail {
   excursion: GroupExcursionDetailItem;
   details: ExcursionDetailsDto | null;
+  faqs: ExcursionFaqItem[];
   reviews: ExcursionReviewItem[];
   availabilityDays: ExcursionAvailabilityDay[];
   reviewStats: {
@@ -189,11 +191,13 @@ export async function getGroupExcursionFullDetails(
     throw new Error(`Excursion "${excursionId}" was not found.`);
   }
 
-  const [details, { reviews, totalCount }, availabilityDays] = await Promise.all([
-    fetchExcursionDetails(excursionId, lang),
-    fetchExcursionReviews(excursionId),
-    fetchAvailabilityDays(excursionId),
-  ]);
+  const [details, faqs, { reviews, totalCount }, availabilityDays] =
+    await Promise.all([
+      fetchExcursionDetails(excursionId, lang),
+      getExcursionFaqs(excursionId, lang).catch(() => [] as ExcursionFaqItem[]),
+      fetchExcursionReviews(excursionId),
+      fetchAvailabilityDays(excursionId),
+    ]);
 
   // Review statistics are only accurate when every review fit in one page;
   // otherwise fall back to the curated `stars` value. The API `rating` field
@@ -226,6 +230,7 @@ export async function getGroupExcursionFullDetails(
   return {
     excursion: normalizeExcursionImages(excursion),
     details,
+    faqs: faqs.length > 0 ? faqs : excursion.faqs || [],
     reviews,
     availabilityDays,
     reviewStats: {

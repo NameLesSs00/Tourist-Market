@@ -41,14 +41,7 @@ async function CarRentalResolved({ params }: PageProps) {
 
 export default function CarRentalPage(props: PageProps) {
   return (
-    <Suspense
-      fallback={
-        // the fallback repeats the section, so its heading is demoted here
-        <FallbackHeadingScope>
-          <CarRentalSection locale="en" />
-        </FallbackHeadingScope>
-      }
-    >
+    <Suspense fallback={<div className="min-h-screen w-full bg-[#FFF8ED]" />}>
       <CarRentalResolved {...props} />
     </Suspense>
   );

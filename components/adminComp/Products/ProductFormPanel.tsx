@@ -86,7 +86,7 @@ export function ProductFormPanel({
           ? "Update product details, pricing, specifications, and photo gallery."
           : "Add a new product with multilingual details, specifications, and photos."
       }
-      widthClassName="max-w-2xl"
+      widthClassName="max-w-5xl"
       footer={
         <div className="flex items-center justify-end gap-3">
           <button
