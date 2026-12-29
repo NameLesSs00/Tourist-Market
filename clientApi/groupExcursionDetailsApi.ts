@@ -59,9 +59,7 @@ function normalizeExcursionImages(
     ...excursion,
     imageList,
     primaryImageUrl: matchedPrimary,
-    // The hero is its own image (set via the admin hero-image endpoint). When
-    // absent we keep it null so the UI shows a placeholder, never the primary.
-    heroImageUrl: getBackendImageUrl(excursion.heroImageUrl || excursion.heroImage) || null,
+    heroImageUrl: matchedPrimary,
   };
 }
 

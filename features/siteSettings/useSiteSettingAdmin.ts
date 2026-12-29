@@ -12,41 +12,18 @@ import {
   SITE_CONTACT_SETTING_FIELDS,
   type SiteContactSettingKey,
 } from "./siteContactSettings";
+import {
+  clearPublicSiteSettingsCache,
+  parsePageContentSetting,
+  PUBLIC_SITE_SETTINGS_QUERY_KEY,
+} from "./usePublicSiteSetting";
 import type {
   PageContentSettingValue,
   SiteSettingItem,
 } from "@/models/siteSetting";
-import type { LocalizedText } from "@/models/localization";
 
 export const SITE_SETTINGS_KEY = ["admin", "site-settings"] as const;
-
-const EMPTY_LOCALIZED: LocalizedText = { en: "", fr: "", de: "", ru: "" };
-
-export function parsePageContentSetting(
-  item?: SiteSettingItem | null
-): PageContentSettingValue {
-  if (!item?.value) {
-    return {
-      tagline: { ...EMPTY_LOCALIZED },
-      title: { ...EMPTY_LOCALIZED },
-      description: { ...EMPTY_LOCALIZED },
-    };
-  }
-  try {
-    const parsed = JSON.parse(item.value) as Partial<PageContentSettingValue>;
-    return {
-      tagline: { ...EMPTY_LOCALIZED, ...(parsed.tagline || {}) },
-      title: { ...EMPTY_LOCALIZED, ...(parsed.title || {}) },
-      description: { ...EMPTY_LOCALIZED, ...(parsed.description || {}) },
-    };
-  } catch {
-    return {
-      tagline: { ...EMPTY_LOCALIZED },
-      title: { ...EMPTY_LOCALIZED },
-      description: { ...EMPTY_LOCALIZED },
-    };
-  }
-}
+export { parsePageContentSetting };
 
 export function useSiteSettingByKeyQuery(key: string) {
   return useQuery({
@@ -99,8 +76,9 @@ export function useSaveSiteContactSettingsMutation() {
     },
     onSuccess: () => {
       toast.success("Site settings saved.");
+      clearPublicSiteSettingsCache();
       void qc.invalidateQueries({ queryKey: SITE_SETTINGS_KEY });
-      void qc.invalidateQueries({ queryKey: ["public", "site-settings"] });
+      void qc.invalidateQueries({ queryKey: PUBLIC_SITE_SETTINGS_QUERY_KEY });
     },
     onError: (err: unknown) => {
       void qc.invalidateQueries({ queryKey: SITE_SETTINGS_KEY });
@@ -120,7 +98,9 @@ export function useDeleteDummySiteSettingMutation() {
     },
     onSuccess: () => {
       toast.success("Placeholder setting removed.");
+      clearPublicSiteSettingsCache();
       void qc.invalidateQueries({ queryKey: SITE_SETTINGS_KEY });
+      void qc.invalidateQueries({ queryKey: PUBLIC_SITE_SETTINGS_QUERY_KEY });
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err, "Failed to remove placeholder setting."));
@@ -148,9 +128,11 @@ export function useSavePageContentSettingMutation() {
     },
     onSuccess: (_res, vars) => {
       toast.success("Page title and description saved.");
-      qc.invalidateQueries({
+      clearPublicSiteSettingsCache();
+      void qc.invalidateQueries({
         queryKey: [...SITE_SETTINGS_KEY, "by-key", vars.key],
       });
+      void qc.invalidateQueries({ queryKey: PUBLIC_SITE_SETTINGS_QUERY_KEY });
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err, "Failed to save page settings."));

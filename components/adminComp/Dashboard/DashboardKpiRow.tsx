@@ -30,7 +30,7 @@ export function DashboardKpiRow({ isLoading, totals }: DashboardKpiRowProps) {
       label: "Total Bookings",
       value: totals.totalBookings,
       sub: "Across all 5 verticals",
-      href: "/admin/dashboard/group-bookings",
+      href: "/admin/dashboard/bookings",
       icon: FiCalendar,
       iconBg: "bg-[#0E4A6814] text-[#0E4A68]",
       accent: "border-[#0E4A681A]",
@@ -39,7 +39,7 @@ export function DashboardKpiRow({ isLoading, totals }: DashboardKpiRowProps) {
       label: "Pending Review",
       value: totals.totalPending,
       sub: totals.totalPending > 0 ? "Awaiting confirmation" : "All caught up",
-      href: "/admin/dashboard/private-bookings",
+      href: "/admin/dashboard/bookings",
       icon: FiClock,
       iconBg:
         totals.totalPending > 0

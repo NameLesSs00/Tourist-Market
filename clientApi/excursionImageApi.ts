@@ -93,38 +93,3 @@ export async function deleteExcursionImage(
   );
   return data;
 }
-
-/**
- * Uploads or replaces the hero image for an excursion.
- */
-export async function uploadExcursionHeroImage(
-  excursionId: string,
-  file: File
-): Promise<{ success?: boolean; message?: string; heroImageUrl?: string }> {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  const { data } = await apiClient.post<
-    | { success?: boolean; message?: string; heroImageUrl?: string }
-    | { data: { success?: boolean; message?: string; heroImageUrl?: string } }
-  >(
-    `/admin/excursions/${excursionId}/hero-image`,
-    formData,
-    {
-      headers: { "Content-Type": "multipart/form-data" },
-    }
-  );
-  return "data" in data ? data.data : data;
-}
-
-/**
- * Deletes the hero image for an excursion.
- */
-export async function deleteExcursionHeroImage(
-  excursionId: string
-): Promise<{ success?: boolean; message?: string }> {
-  const { data } = await apiClient.delete<{ success?: boolean; message?: string }>(
-    `/admin/excursions/${excursionId}/hero-image`
-  );
-  return data;
-}

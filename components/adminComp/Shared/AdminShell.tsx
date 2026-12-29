@@ -4,11 +4,14 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiMenu } from "react-icons/fi";
 import { toast } from "sonner";
 import useAuthStore from "@/features/auth/authStore";
 import { useMeQuery } from "@/features/auth/useAuth";
+import { useAdminDashboardStats } from "@/features/dashboard/useAdminDashboardStats";
+import { isSuperAdmin } from "@/models/admin";
 import { AdminSidebar } from "./AdminSidebar";
+import { AdminTopBar } from "./AdminTopBar";
+import { AdminCommandModal } from "./AdminCommandModal";
 import { ChangePasswordPanel } from "./ChangePasswordPanel";
 
 /**
@@ -20,10 +23,29 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const { user, expiresAt, logout, isTokenValid } = useAuthStore();
   const { data: profile } = useMeQuery();
+  const { totals } = useAdminDashboardStats();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [minutesRemaining, setMinutesRemaining] = useState(720);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Global Ctrl+K / Cmd+K quick-jump shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const endSession = useCallback(
     (reason: "logout" | "expired") => {
@@ -54,9 +76,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => clearInterval(id);
   }, [expiresAt, endSession]);
 
+  const currentUser = profile || user;
   const sidebarProps = {
-    user: profile || user,
+    user: currentUser,
     minutesRemaining,
+    pendingBookings: mounted ? totals.totalPending : 0,
     onLogout: () => endSession("logout"),
     onChangePassword: () => {
       setIsDrawerOpen(false);
@@ -101,23 +125,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Content */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-72">
-        {/* Mobile-only menu trigger (no header on desktop) */}
-        <div className="sticky top-0 z-20 flex items-center px-4 pt-4 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setIsDrawerOpen(true)}
-            aria-label="Open menu"
-            className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-2.5 text-[#0E4A68] shadow-sm cursor-pointer"
-          >
-            <FiMenu className="h-5 w-5" />
-          </button>
-        </div>
+        <AdminTopBar
+          pendingBookings={mounted ? totals.totalPending : 0}
+          onOpenMobileMenu={() => setIsDrawerOpen(true)}
+          onOpenSearch={() => setIsSearchOpen(true)}
+        />
 
         <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>
 
+      <AdminCommandModal
+        open={isSearchOpen}
+        isSuper={mounted && isSuperAdmin(currentUser)}
+        onClose={() => setIsSearchOpen(false)}
+      />
       <ChangePasswordPanel open={isPasswordOpen} onClose={() => setIsPasswordOpen(false)} />
     </div>
   );

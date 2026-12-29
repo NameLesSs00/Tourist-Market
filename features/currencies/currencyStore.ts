@@ -82,7 +82,7 @@ export const useCurrencyStore = create<CurrencyStoreState>()(
 
         set({
           currencies: newCurrencies,
-          selectedCurrency: matchingCurrent || get().selectedCurrency,
+          selectedCurrency: matchingCurrent || newCurrencies[0],
         });
       },
 

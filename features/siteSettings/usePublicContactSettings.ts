@@ -1,35 +1,17 @@
 "use client";
 
-import { useQueries } from "@tanstack/react-query";
-import { getSiteSettingByKey } from "@/clientApi/siteSettingApi";
 import {
   SITE_CONTACT_SETTING_DEFAULTS,
-  SITE_CONTACT_SETTING_FIELDS,
   type PublicSiteContactSettings,
   type SiteContactSettingKey,
 } from "./siteContactSettings";
-import type { SiteSettingItem } from "@/models/siteSetting";
-
-const PUBLIC_CONTACT_SETTINGS_STALE_TIME = 5 * 60 * 1000;
+import { useAllPublicSiteSettings } from "./usePublicSiteSetting";
 
 export function usePublicContactSettings(): PublicSiteContactSettings {
-  const queries = useQueries({
-    queries: SITE_CONTACT_SETTING_FIELDS.map(({ key }) => ({
-      queryKey: ["public", "site-settings", "by-key", key],
-      queryFn: () => getSiteSettingByKey(key),
-      staleTime: PUBLIC_CONTACT_SETTINGS_STALE_TIME,
-    })),
-  });
-
-  const settings = Object.fromEntries(
-    SITE_CONTACT_SETTING_FIELDS.map(({ key }, index) => [
-      key,
-      queries[index]?.data,
-    ])
-  ) as Partial<Record<SiteContactSettingKey, SiteSettingItem | null>>;
+  const { byKey } = useAllPublicSiteSettings();
 
   const value = (key: SiteContactSettingKey): string => {
-    const item = settings[key];
+    const item = byKey.get(key);
     if (!item) return SITE_CONTACT_SETTING_DEFAULTS[key];
     const configuredValue = item.value.trim();
     return configuredValue === "#" ? "" : configuredValue;

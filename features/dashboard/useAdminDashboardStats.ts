@@ -135,7 +135,7 @@ export function useAdminDashboardStats() {
       {
         id: "group",
         label: "Group Excursions",
-        href: "/admin/dashboard/group-bookings",
+        href: "/admin/dashboard/bookings?tab=group",
         total: groupQ.data?.totalCount ?? 0,
         pending: groupPendingQ.data?.totalCount ?? 0,
         color: "#0E4A68",
@@ -143,7 +143,7 @@ export function useAdminDashboardStats() {
       {
         id: "private",
         label: "Private Excursions",
-        href: "/admin/dashboard/private-bookings",
+        href: "/admin/dashboard/bookings?tab=private",
         total: privateQ.data?.totalCount ?? 0,
         pending: privatePendingQ.data?.totalCount ?? 0,
         color: "#D48C28",
@@ -151,7 +151,7 @@ export function useAdminDashboardStats() {
       {
         id: "transfer",
         label: "Transfers",
-        href: "/admin/dashboard/transfer-bookings",
+        href: "/admin/dashboard/bookings?tab=transfers",
         total: transferItems.length,
         pending: transferPendingCount,
         color: "#1B6B93",
@@ -159,7 +159,7 @@ export function useAdminDashboardStats() {
       {
         id: "products",
         label: "Hotel Deliveries",
-        href: "/admin/dashboard/product-bookings",
+        href: "/admin/dashboard/bookings?tab=products",
         total: productQ.data?.totalCount ?? 0,
         pending: productPendingQ.data?.totalCount ?? 0,
         color: "#2E8B57",
@@ -167,7 +167,7 @@ export function useAdminDashboardStats() {
       {
         id: "services",
         label: "Site Services",
-        href: "/admin/dashboard/services-bookings",
+        href: "/admin/dashboard/bookings?tab=services",
         total: servicesTotal,
         pending: servicesPending,
         color: "#7C5CBF",
@@ -225,7 +225,7 @@ export function useAdminDashboardStats() {
         subtitle: b.bookingReference || b.hotelName || "Group Tour",
         createdAt: b.createdAt,
         status: mapNumericStatus(b.bookingStatus),
-        href: "/admin/dashboard/group-bookings",
+        href: "/admin/dashboard/bookings?tab=group",
       });
     }
 
@@ -238,7 +238,7 @@ export function useAdminDashboardStats() {
         subtitle: b.bookingReference || b.hotelName || "Private Tour",
         createdAt: b.createdAt,
         status: mapNumericStatus(b.bookingStatus),
-        href: "/admin/dashboard/private-bookings",
+        href: "/admin/dashboard/bookings?tab=private",
       });
     }
 
@@ -251,7 +251,7 @@ export function useAdminDashboardStats() {
         subtitle: b.tripDate ? `Trip: ${b.tripDate}` : b.email || "Transfer",
         createdAt: b.createdAt,
         status: mapNumericStatus(b.status),
-        href: "/admin/dashboard/transfer-bookings",
+        href: "/admin/dashboard/bookings?tab=transfers",
       });
     }
 
@@ -264,7 +264,7 @@ export function useAdminDashboardStats() {
         subtitle: b.bookingReference || b.hotelName || "Hotel Delivery",
         createdAt: b.bookingDate,
         status: mapNumericStatus(b.status),
-        href: "/admin/dashboard/product-bookings",
+        href: "/admin/dashboard/bookings?tab=products",
       });
     }
 
@@ -284,7 +284,7 @@ export function useAdminDashboardStats() {
         subtitle: b.subServiceTitle || b.hotel || "Service Request",
         createdAt: b.createdAt,
         status: mapNumericStatus(b.status),
-        href: "/admin/dashboard/services-bookings",
+        href: "/admin/dashboard/bookings?tab=services",
       });
     }
 

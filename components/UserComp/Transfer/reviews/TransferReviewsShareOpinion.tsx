@@ -178,7 +178,7 @@ export function TransferReviewsShareOpinion({ locale = "en" }: TransferReviewsSh
                     className={`${
                       star <= userRating
                         ? "text-[#F5A623] fill-[#F5A623]"
-                        : "text-[#88C43F]"
+                        : "text-gray-300 hover:text-[#F5A623]"
                     }`}
                   />
                 </button>

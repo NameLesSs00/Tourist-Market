@@ -76,7 +76,7 @@ export function GroupExcursionCard({
             className="relative inline-block w-[16px] sm:w-[18px] md:w-[16px] lg:w-[22px] h-[16px] sm:h-[18px] md:h-[16px] lg:h-[22px]"
           >
             <svg
-              className="w-full h-full fill-[#8CC63F]/25 text-[#8CC63F]/25"
+              className="w-full h-full fill-[#F5A623]/25 text-[#F5A623]/25"
               viewBox="0 0 20 20"
             >
               <path d={STAR_D} />
@@ -87,7 +87,7 @@ export function GroupExcursionCard({
                 style={{ width: isHalf ? "50%" : "100%" }}
               >
                 <svg
-                  className="w-full h-full fill-[#8CC63F] text-[#8CC63F]"
+                  className="w-full h-full fill-[#F5A623] text-[#F5A623]"
                   viewBox="0 0 20 20"
                 >
                   <path d={STAR_D} />
@@ -203,24 +203,22 @@ export function GroupExcursionCard({
             {/* Pricing Info Row */}
             {priceItems.length > 0 && (
               <div
-                className={`w-full flex flex-wrap items-center gap-y-1 ${
-                  hasAllPrices ? "justify-between" : "justify-start gap-2 sm:gap-2.5"
-                } text-[#0E4A68] font-poppins font-medium text-[11.5px] sm:text-[13px] md:text-[11.5px] lg:text-[15px] leading-[18px] sm:leading-[22px] md:leading-[18px] lg:leading-[25px] tracking-normal align-middle my-2.5 sm:my-3.5 md:my-2.5 lg:my-4.5`}
+                className="w-full flex flex-nowrap items-center justify-center gap-x-1.5 sm:gap-x-2.5 text-[#0E4A68] font-poppins font-medium text-[11px] sm:text-[12px] lg:text-[13px] leading-[18px] tracking-normal align-middle my-2.5 sm:my-3.5 md:my-2.5 lg:my-4"
               >
                 {priceItems.map((item, idx) => (
                   <React.Fragment key={item.label}>
-                    <span className="inline-flex flex-col leading-tight">
+                    <span className="inline-flex flex-col items-center text-center leading-tight whitespace-nowrap shrink-0">
                       <span>
                         {item.label}: {formatPrice(item.value)}
                       </span>
                       {item.age && (
-                        <span className="text-[10px] font-normal text-[#64748B]">
+                        <span className="text-[9.5px] sm:text-[10px] font-normal text-[#64748B]">
                           ({item.age})
                         </span>
                       )}
                     </span>
                     {idx < priceItems.length - 1 && (
-                      <span className="text-[#0E4A68]/40 select-none">|</span>
+                      <span className="text-[#0E4A68]/35 select-none shrink-0">|</span>
                     )}
                   </React.Fragment>
                 ))}

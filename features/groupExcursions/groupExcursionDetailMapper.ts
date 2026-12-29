@@ -104,9 +104,8 @@ export function mapGroupExcursionFullDetail(
   // Deduplicate URLs while preserving order
   const gallery = Array.from(new Set(allImages));
 
-  // The hero background image uses heroImageUrl if set, or falls back to primaryImageUrl or the first gallery image
+  // Derive fallback cover image from primaryImageUrl or the first gallery image
   const heroImage =
-    excursion.heroImageUrl ||
     excursion.primaryImageUrl ||
     gallery[0] ||
     "";

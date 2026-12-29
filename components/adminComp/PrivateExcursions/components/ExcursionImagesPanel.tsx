@@ -118,7 +118,7 @@ export function ExcursionImagesPanel({
                 onChange={(e) => setIsPrimary(e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-[#0E4A68] focus:ring-[#0E4A68]"
               />
-              <span>Set as Primary (Hero) Image</span>
+              <span>Set as Primary Thumbnail</span>
             </label>
           </div>
         </div>

@@ -94,7 +94,7 @@ export function GroupExcursionManagerComp() {
     <div className="space-y-6 p-6 sm:p-8">
       <PageHeader
         title="Group Excursions"
-        description="Create and manage scheduled group tours, per-person rates (adult, child, infant), photos, hero banners, and detailed itineraries."
+        description="Create and manage scheduled group tours, per-person rates (adult, child, infant), photos, and detailed itineraries."
         actionLabel="New Group Excursion"
         onAction={() => setFormTarget(null)}
       />

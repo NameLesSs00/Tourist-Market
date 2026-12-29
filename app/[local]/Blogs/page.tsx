@@ -23,6 +23,7 @@ interface PageProps {
   }>;
   searchParams: Promise<{
     page?: string | string[];
+    search?: string | string[];
   }>;
 }
 
@@ -31,6 +32,11 @@ function readPage(value?: string | string[]): number {
   const raw = Array.isArray(value) ? value[0] : value;
   const parsed = Number.parseInt(raw ?? "", 10);
   return Number.isFinite(parsed) && parsed > 1 ? parsed : 1;
+}
+
+function readSearch(value?: string | string[]): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return raw?.trim() || "";
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
@@ -48,8 +54,10 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 
 async function BlogsResolved({ params, searchParams }: PageProps) {
   const { local } = await params;
-  const page = readPage((await searchParams).page);
-  return <BlogsSection locale={local} initialPage={page} />;
+  const resolvedSearch = await searchParams;
+  const page = readPage(resolvedSearch.page);
+  const search = readSearch(resolvedSearch.search);
+  return <BlogsSection locale={local} initialPage={page} initialSearch={search} />;
 }
 
 export default async function LocalBlogsPage(props: PageProps) {

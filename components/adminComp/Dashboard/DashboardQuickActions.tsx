@@ -55,7 +55,7 @@ export function DashboardQuickActions({ totals }: DashboardQuickActionsProps) {
     {
       title: "Currency Rates",
       desc: "Manage exchange rates",
-      href: "/admin/dashboard/currencies",
+      href: "/admin/dashboard/localization?tab=currencies",
       icon: FiDollarSign,
     },
   ];

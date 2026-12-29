@@ -1505,10 +1505,13 @@
       "private": "Private Excursions",
       "products": "Hotel Deliveries",
       "transfer": "Transfers",
-      "services": "Services"
+      "services": "Services",
+      "blogs": "Travel Guides"
     },
     "searchPlaceholder": "Search tours or destinations...",
     "productSearchPlaceholder": "Search food, sweets, pharmacy, gifts...",
+    "serviceSearchPlaceholder": "Search cars, villas, VIP airport, services...",
+    "blogSearchPlaceholder": "Search Egypt travel guides, tips, places...",
     "allSubcategories": "All Categories",
     "fromLocation": "Pick-up Location",
     "toLocation": "Drop-off Location",
@@ -1524,6 +1527,7 @@
     "ctaProducts": "Search Products",
     "ctaTransfer": "Check Transfer",
     "ctaServices": "Explore Service",
+    "ctaBlogs": "Search Guides",
     "moreFilters": "More Filters",
     "lessFilters": "Less Filters",
     "scrollForMore": "Scroll to explore"

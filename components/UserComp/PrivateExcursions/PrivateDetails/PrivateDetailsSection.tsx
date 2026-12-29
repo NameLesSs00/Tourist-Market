@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { extractErrorMessage } from "@/features/auth/useAuth";
 import {
@@ -9,7 +9,7 @@ import {
 } from "@/features/privateExcursions/usePrivateExcursionDetails";
 import { mapPrivateExcursionFullDetail } from "@/features/privateExcursions/privateExcursionDetailMapper";
 import { isBookingDateValid } from "@/shared/utils/dateAvailability";
-import { PrivateDetailsHero } from "./PrivateDetailsHero";
+import { PrivateDetailsHero, PrivateDetailsStatsBar } from "./PrivateDetailsHero";
 import { PrivateDetailsGallery } from "./PrivateDetailsGallery";
 import { PrivateDetailsTabs } from "./PrivateDetailsTabs";
 import { PrivateDetailsAttractions } from "./PrivateDetailsAttractions";
@@ -37,6 +37,21 @@ export function PrivateDetailsSection({
   const identifier = excursionId || slug || "";
 
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const pushedBookingHistoryRef = useRef(false);
+
+  // Pressing the browser Back button while in the booking form returns one step
+  // back to the trip details instead of leaving the page.
+  useEffect(() => {
+    const onPopState = () => {
+      if (pushedBookingHistoryRef.current) {
+        pushedBookingHistoryRef.current = false;
+        setIsBookingOpen(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
   const [bookingDate, setBookingDate] = useState<string>("");
   const [adults, setAdults] = useState<number>(1);
   const [children, setChildren] = useState<number>(0);
@@ -72,11 +87,19 @@ export function PrivateDetailsSection({
   };
 
   const handleOpenBooking = () => {
+    if (typeof window !== "undefined" && !pushedBookingHistoryRef.current) {
+      window.history.pushState({ bookingOpen: true }, "");
+      pushedBookingHistoryRef.current = true;
+    }
     setIsBookingOpen(true);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleCloseBooking = () => {
+    if (typeof window !== "undefined" && pushedBookingHistoryRef.current) {
+      window.history.back();
+      return;
+    }
     setIsBookingOpen(false);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -127,25 +150,12 @@ export function PrivateDetailsSection({
 
   return (
     <div className="w-full min-h-screen bg-[#FFF8ED] text-[#083952] font-poppins pb-16">
-      {/* --- 1. HERO SECTION (Hidden when booking form is active) --- */}
-      {!isBookingOpen && (
-        <PrivateDetailsHero
-          title={detail.title}
-          subtitle={detail.subtitle}
-          badge={detail.badge}
-          duration={detail.duration}
-          pickup={t.defaultPickup || "From Your Hotel"}
-          heroImage={detail.imageUrl}
-          locale={locale}
-        />
-      )}
-
-      {/* --- 2. MAIN 2-COLUMN SECTION (Left Content vs Sticky Sidebar) --- */}
+      {/* --- MAIN 2-COLUMN SECTION (Left Content vs Sticky Sidebar) --- */}
       <div
         className={`w-full px-3.5 sm:px-6 lg:px-10 xl:px-16 ${
           isBookingOpen
-            ? "pt-28 sm:pt-36 lg:pt-44 pb-12 sm:pb-16"
-            : "pt-6 sm:pt-10 lg:pt-12"
+            ? "pt-6 sm:pt-8 pb-12 sm:pb-16"
+            : "pt-6 sm:pt-8"
         }`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
@@ -165,12 +175,26 @@ export function PrivateDetailsSection({
               />
             ) : (
               <>
+                {/* Compact Header (Back link, Badge, Title, Subtitle) */}
+                <PrivateDetailsHero
+                  title={detail.title}
+                  subtitle={detail.subtitle}
+                  badge={detail.badge}
+                  locale={locale}
+                />
+
                 {/* Gallery */}
                 <PrivateDetailsGallery
                   images={detail.gallery}
                   badge={detail.badge}
                   title={detail.title}
                   locale={locale}
+                />
+
+                {/* Trip Specs Strip */}
+                <PrivateDetailsStatsBar
+                  duration={detail.duration}
+                  pickup={t.defaultPickup || "From Your Hotel"}
                 />
 
                 {/* Mobile / Tablet Booking Sidebar (visible below gallery on screens < lg) */}

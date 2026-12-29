@@ -129,7 +129,7 @@ export function TransferReviewsCommentsList({
                         size={16}
                         className={`${
                           s <= comment.rate
-                            ? "text-[#88C43F] fill-[#88C43F]"
+                            ? "text-[#F5A623] fill-[#F5A623]"
                             : "text-gray-300"
                         }`}
                       />

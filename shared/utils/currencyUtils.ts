@@ -1,8 +1,6 @@
 import type { CurrencyItem } from "@/models/currency";
 
-// Fallback rates follow the backend convention: exchangeRate = USD value of 1 unit
-// of the currency (e.g. EUR 1.12 means 1 EUR = 1.12 USD). Mirrors the active
-// currencies returned by GET /api/currency in the sandbox backend.
+// Fallback rates match the active currencies returned by GET /api/currencies/active.
 export const DEFAULT_CURRENCIES: CurrencyItem[] = [
   {
     id: 1,
@@ -17,7 +15,7 @@ export const DEFAULT_CURRENCIES: CurrencyItem[] = [
     code: "EUR",
     name: "Euro",
     symbol: "€",
-    exchangeRate: 1.12,
+    exchangeRate: 0.92,
     isActive: true,
   },
   {
@@ -25,23 +23,7 @@ export const DEFAULT_CURRENCIES: CurrencyItem[] = [
     code: "GBP",
     name: "British Pound",
     symbol: "£",
-    exchangeRate: 1.34,
-    isActive: true,
-  },
-  {
-    id: 4,
-    code: "RUB",
-    name: "Russian Ruble",
-    symbol: "₽",
-    exchangeRate: 0.011,
-    isActive: true,
-  },
-  {
-    id: 5,
-    code: "CAD",
-    name: "Canadian Dollar",
-    symbol: "CA$",
-    exchangeRate: 0.71,
+    exchangeRate: 0.79,
     isActive: true,
   },
 ];

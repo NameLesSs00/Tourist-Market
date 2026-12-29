@@ -67,7 +67,7 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
       {/* Background layer: Isolated so backdrop-blur never traps fixed descendants */}
       <div className="absolute inset-0 -z-10 bg-[#F4DAB6E6] backdrop-blur-md shadow-sm border-b border-[#0839521A]" />
 
-      <div className="flex h-20 w-full items-center justify-between px-4 sm:px-8 lg:px-6 xl:px-10 2xl:px-16">
+      <div className="flex h-20 w-full items-center justify-between gap-1.5 px-2.5 sm:px-8 lg:px-6 xl:px-10 2xl:px-16">
         {/* Left: Brand Logo with subtle hover interaction */}
         <motion.div
           className="flex shrink-0 items-center"
@@ -82,7 +82,7 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
               width={200}
               height={50}
               priority
-              className="h-10 w-auto min-w-[150px] sm:min-w-[180px] object-contain sm:h-12"
+              className="h-8 w-auto max-w-[115px] object-contain sm:h-12 sm:max-w-none sm:min-w-[180px]"
             />
           </Link>
         </motion.div>
@@ -93,8 +93,8 @@ export function Header({ currentLocale = "en" }: HeaderProps) {
         </div>
 
         {/* Right: Currency, Language Selectors & Mobile Hamburger Button */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
-          <div className="hidden items-center gap-1.5 sm:flex sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5 lg:gap-3">
+          <div className="flex items-center gap-1 sm:gap-2.5">
             <CurrencySelector />
             <LanguageSelector currentLocale={activeLocale} />
           </div>

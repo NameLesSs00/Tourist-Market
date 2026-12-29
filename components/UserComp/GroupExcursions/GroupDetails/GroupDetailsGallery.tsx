@@ -50,9 +50,9 @@ export function GroupDetailsGallery({
 
   return (
     <div className="w-full">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 md:items-stretch gap-3 sm:gap-4">
         {/* Main Featured Image */}
-        <div className="md:col-span-9 lg:col-span-9 relative w-full aspect-[540/380] overflow-hidden rounded-[14px] sm:rounded-[20px] border-[2px] sm:border-[4px] border-[#FFFFFF] shadow-[0px_4px_25px_0px_rgba(0,0,0,0.18)] sm:shadow-[0px_4px_25px_0px_rgba(0,0,0,0.25)] bg-slate-100 cursor-pointer"
+        <div className="md:col-span-9 lg:col-span-9 relative w-full aspect-[540/380] md:aspect-auto md:min-h-[420px] lg:min-h-[460px] md:h-full overflow-hidden rounded-[14px] sm:rounded-[20px] border-[2px] sm:border-[4px] border-[#FFFFFF] shadow-[0px_4px_25px_0px_rgba(0,0,0,0.18)] sm:shadow-[0px_4px_25px_0px_rgba(0,0,0,0.25)] bg-slate-100 cursor-pointer"
           onClick={() => setLightboxOpen(true)}
         >
           <AnimatePresence mode="wait">
@@ -139,7 +139,7 @@ export function GroupDetailsGallery({
         </div>
 
         {/* Thumbnails Column */}
-        <div className="md:col-span-3 grid grid-cols-4 md:grid-cols-1 gap-2.5 sm:gap-3">
+        <div className="md:col-span-3 grid grid-cols-4 md:grid-cols-1 md:grid-rows-4 gap-2.5 sm:gap-3 md:h-full">
           {thumbnails.map((thumb, idx) => {
             const isSelected = idx === activeIndex;
             return (
@@ -149,7 +149,7 @@ export function GroupDetailsGallery({
                 onClick={() => setActiveIndex(idx)}
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                className={`relative w-full aspect-[130/84] overflow-hidden rounded-[10px] border-[0.5px] border-[#888888] bg-[#FFFFFF] transition-shadow cursor-pointer ${
+                className={`relative w-full aspect-[130/84] md:aspect-auto md:h-full overflow-hidden rounded-[10px] border-[0.5px] border-[#888888] bg-[#FFFFFF] transition-shadow cursor-pointer ${
                   isSelected ? "ring-2 ring-[#0E4A68] opacity-100 shadow-sm" : "opacity-80 hover:opacity-100"
                 }`}
               >

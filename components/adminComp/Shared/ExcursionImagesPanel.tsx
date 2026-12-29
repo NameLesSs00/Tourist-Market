@@ -11,7 +11,6 @@ import {
   useUploadExcursionImageMutation,
 } from "@/features/privateExcursions/useExcursionImagesAdmin";
 import { ExcursionGalleryCard } from "./ExcursionGalleryCard";
-import { ExcursionHeroSection } from "./ExcursionHeroSection";
 import { ACCEPT_IMAGE_TYPES, validateImageFile } from "@/shared/utils/imageValidation";
 import { extractErrorMessage } from "@/shared/utils/errorUtils";
 
@@ -19,7 +18,6 @@ export interface ExcursionImageTarget {
   id: string;
   title: string;
   primaryImageUrl?: string | null;
-  heroImageUrl?: string | null;
 }
 
 interface ExcursionImagesPanelProps {
@@ -33,13 +31,11 @@ export function ExcursionImagesPanel({ open, onClose, excursion }: ExcursionImag
   const [isPrimary, setIsPrimary] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [primaryUrl, setPrimaryUrl] = useState<string | null>(null);
-  const [heroUrl, setHeroUrl] = useState<string | null>(null);
   const [uploadQueue, setUploadQueue] = useState<{ current: number; total: number; name: string } | null>(null);
 
   useEffect(() => {
     if (excursion) {
       setPrimaryUrl(excursion.primaryImageUrl ?? null);
-      setHeroUrl(excursion.heroImageUrl ?? null);
     }
   }, [excursion]);
 
@@ -107,18 +103,11 @@ export function ExcursionImagesPanel({ open, onClose, excursion }: ExcursionImag
     <SlidePanel
       open={open}
       onClose={onClose}
-      title="Excursion Photos & Hero Image"
-      subtitle={excursion ? `Manage media for "${excursion.title}"` : undefined}
+      title="Excursion Photos"
+      subtitle={excursion ? `Manage gallery photos for "${excursion.title}"` : undefined}
       widthClassName="max-w-2xl"
     >
       <div className="space-y-6 pb-6">
-        <ExcursionHeroSection
-          excursionId={excursion?.id}
-          heroUrl={heroUrl}
-          onHeroUrlChange={setHeroUrl}
-          formatUrl={formatUrl}
-        />
-
         {/* Gallery Multi-upload Queue Box */}
         <div className="rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-5 text-center transition hover:border-[#0E4A68]">
           <input ref={fileInputRef} type="file" multiple accept={ACCEPT_IMAGE_TYPES} className="hidden" id="gallery-img-upload" disabled={isUploading} onChange={handleBatchGalleryUpload} />

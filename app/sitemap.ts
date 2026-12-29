@@ -214,7 +214,7 @@ async function excursionEntries(): Promise<MetadataRoute.Sitemap> {
     },
     (row) =>
       page(excursionPath("group", row.slug || row.id), "excursionItem", {
-        images: imageUrls([row.primaryImageUrl, row.heroImageUrl]),
+        images: imageUrls([row.primaryImageUrl]),
       })
   );
 

@@ -60,8 +60,7 @@ export function normalizePrivateExcursionImages(
     ...excursion,
     imageList,
     primaryImageUrl: matchedPrimary,
-    heroImageUrl:
-      getBackendImageUrl(excursion.heroImageUrl || excursion.heroImage) || null,
+    heroImageUrl: matchedPrimary,
   };
 }
 

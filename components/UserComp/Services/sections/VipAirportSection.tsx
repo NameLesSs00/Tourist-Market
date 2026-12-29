@@ -1,8 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ServiceHero, ServiceGrid } from "../components";
+import {
+  filterServiceCardsByQuery,
+  ServiceSearchChip,
+  useServiceSearchQuery,
+} from "../components/ServiceSearchFilter";
 import {
   usePublicServiceSubItems,
   mapSubItemToCard,
@@ -31,9 +36,13 @@ export function VipAirportSection({ locale = "en" }: VipAirportSectionProps) {
     locale
   );
 
-  const cards = subItems
-    ? subItems.map((item) => mapSubItemToCard(item, "vip-airport", billingLabels))
-    : [];
+  const { query: searchQuery, clearQuery } = useServiceSearchQuery();
+  const cards = useMemo(() => {
+    const mapped = subItems
+      ? subItems.map((item) => mapSubItemToCard(item, "vip-airport", billingLabels))
+      : [];
+    return filterServiceCardsByQuery(mapped, searchQuery);
+  }, [subItems, searchQuery]);
 
   const heroImage =
     getBackendImageUrl(siteService?.imageUrl) || "/Services/Vip-airport/hero.png";
@@ -52,6 +61,11 @@ export function VipAirportSection({ locale = "en" }: VipAirportSectionProps) {
         altText={heroTitle || t.heroAlt}
         title={heroTitle}
         description={heroDescription}
+      />
+      <ServiceSearchChip
+        query={searchQuery}
+        count={cards.length}
+        onClear={clearQuery}
       />
       <ServiceGrid
         title={t.title}

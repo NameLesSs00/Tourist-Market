@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  FiBookOpen,
+  FiBriefcase,
   FiChevronDown,
   FiCompass,
   FiNavigation,
@@ -14,12 +16,20 @@ import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext"
 import { ExcursionFilterFields } from "../components/filter/ExcursionFilterFields";
 import { ProductsFilterFields } from "../components/filter/ProductsFilterFields";
 import { TransferFilterFields } from "../components/filter/TransferFilterFields";
+import { ServicesFilterFields } from "../components/filter/ServicesFilterFields";
+import { BlogsFilterFields } from "../components/filter/BlogsFilterFields";
 
 interface HomeFilterSectionProps {
   locale?: string;
 }
 
-type FilterTabKey = "group" | "private" | "products" | "transfer";
+type FilterTabKey =
+  | "group"
+  | "private"
+  | "products"
+  | "transfer"
+  | "services"
+  | "blogs";
 
 export function HomeFilterSection({ locale = "en" }: HomeFilterSectionProps) {
   const [activeTab, setActiveTab] = useState<FilterTabKey>("group");
@@ -36,6 +46,8 @@ export function HomeFilterSection({ locale = "en" }: HomeFilterSectionProps) {
     { key: "private", label: hf.tabs.private, icon: FiNavigation },
     { key: "products", label: hf.tabs.products, icon: FiShoppingBag },
     { key: "transfer", label: hf.tabs.transfer, icon: FiRepeat },
+    { key: "services", label: hf.tabs.services, icon: FiBriefcase },
+    { key: "blogs", label: hf.tabs.blogs, icon: FiBookOpen },
   ];
 
   return (
@@ -100,25 +112,34 @@ export function HomeFilterSection({ locale = "en" }: HomeFilterSectionProps) {
                 showMoreMobile={showMoreMobile}
               />
             )}
+            {activeTab === "services" && (
+              <ServicesFilterFields
+                locale={locale}
+                showMoreMobile={showMoreMobile}
+              />
+            )}
+            {activeTab === "blogs" && <BlogsFilterFields locale={locale} />}
           </div>
 
           {/* Mobile-only View More / Less Filters toggle */}
-          <div className="mt-3 flex justify-center sm:hidden">
-            <button
-              type="button"
-              onClick={() => setShowMoreMobile((prev) => !prev)}
-              aria-expanded={showMoreMobile}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#08395220] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#083952] transition hover:bg-[#08395208] cursor-pointer"
-            >
-              <FiSliders className="h-3.5 w-3.5 text-[#D48C28]" />
-              <span>{showMoreMobile ? hf.lessFilters : hf.moreFilters}</span>
-              <FiChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  showMoreMobile ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-          </div>
+          {activeTab !== "blogs" && (
+            <div className="mt-3 flex justify-center sm:hidden">
+              <button
+                type="button"
+                onClick={() => setShowMoreMobile((prev) => !prev)}
+                aria-expanded={showMoreMobile}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#08395220] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#083952] transition hover:bg-[#08395208] cursor-pointer"
+              >
+                <FiSliders className="h-3.5 w-3.5 text-[#D48C28]" />
+                <span>{showMoreMobile ? hf.lessFilters : hf.moreFilters}</span>
+                <FiChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    showMoreMobile ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+            </div>
+          )}
         </motion.div>
         <a
           href="#group-excursions"

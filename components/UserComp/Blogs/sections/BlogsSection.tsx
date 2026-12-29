@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { FiX } from "react-icons/fi";
 import { useClientBlogsQuery } from "@/features/blogs/useClientBlogs";
 import { paginatedHref } from "@/shared/utils/contentUrl";
 import {
@@ -14,11 +15,13 @@ interface BlogsSectionProps {
   locale?: string;
   /** the page the URL asks for: `?page=N`, page 1 when the query is absent */
   initialPage?: number;
+  initialSearch?: string;
 }
 
 export function BlogsSection({
   locale = "en",
   initialPage = 1,
+  initialSearch = "",
 }: BlogsSectionProps) {
   const router = useRouter();
 
@@ -28,9 +31,26 @@ export function BlogsSection({
   const currentPage = initialPage;
 
   const { data, isLoading, isFetching } = useClientBlogsQuery(
-    { pageNumber: currentPage, pageSize: 12 },
+    {
+      pageNumber: currentPage,
+      pageSize: 12,
+      ...(initialSearch ? { search: initialSearch } : {}),
+    },
     locale
   );
+
+  const filteredBlogs = useMemo(() => {
+    const items = data?.items ?? [];
+    const q = initialSearch.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((b) =>
+      [b.title, b.description].filter(Boolean).join(" ").toLowerCase().includes(q)
+    );
+  }, [data?.items, initialSearch]);
+
+  const handleClearSearch = () => {
+    router.replace(`/${locale}/Blogs`, { scroll: false });
+  };
 
   const handlePageChange = (newPage: number) => {
     router.push(paginatedHref(locale, "/Blogs", newPage), { scroll: false });
@@ -65,9 +85,31 @@ export function BlogsSection({
         id="blogs-content"
         className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pt-10 sm:pt-14 pb-16 sm:pb-24"
       >
+        {initialSearch && (
+          <div className="mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#0E4A6826] bg-white px-4 py-1.5 text-xs sm:text-sm font-medium text-[#083952] shadow-2xs">
+              <span>
+                Showing {filteredBlogs.length}{" "}
+                {filteredBlogs.length === 1 ? "guide" : "guides"} for{" "}
+                <strong className="font-semibold text-[#0E4A68]">
+                  &ldquo;{initialSearch}&rdquo;
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                aria-label="Clear search filter"
+                className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0E4A6810] text-[#0E4A68] hover:bg-[#0E4A6820] cursor-pointer"
+              >
+                <FiX className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Blog Cards 3-Column Responsive Grid */}
         <BlogsGrid
-          blogs={data?.items ?? []}
+          blogs={filteredBlogs}
           // a page change refetches through the URL, so the grid keeps showing its
           // skeleton for as long as the new page is on its way
           isLoading={isLoading || isFetching}

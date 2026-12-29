@@ -1,8 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ServiceHero, ServiceGrid } from "../components";
+import {
+  filterServiceCardsByQuery,
+  ServiceSearchChip,
+  useServiceSearchQuery,
+} from "../components/ServiceSearchFilter";
 import {
   usePublicServiceSubItems,
   mapSubItemToCard,
@@ -31,10 +36,13 @@ export function TouristServicesSection({ locale = "en" }: TouristServicesSection
     locale
   );
 
-  // Derive cards directly from API data
-  const cards = subItems
-    ? subItems.map((item) => mapSubItemToCard(item, "tourist", billingLabels))
-    : [];
+  const { query: searchQuery, clearQuery } = useServiceSearchQuery();
+  const cards = useMemo(() => {
+    const mapped = subItems
+      ? subItems.map((item) => mapSubItemToCard(item, "tourist", billingLabels))
+      : [];
+    return filterServiceCardsByQuery(mapped, searchQuery);
+  }, [subItems, searchQuery]);
 
   const heroImage =
     getBackendImageUrl(siteService?.imageUrl) || "/Services/Touristservices/hero.png";
@@ -53,6 +61,11 @@ export function TouristServicesSection({ locale = "en" }: TouristServicesSection
         altText={heroTitle || t.heroAlt}
         title={heroTitle}
         description={heroDescription}
+      />
+      <ServiceSearchChip
+        query={searchQuery}
+        count={cards.length}
+        onClear={clearQuery}
       />
       <ServiceGrid
         title={t.title}

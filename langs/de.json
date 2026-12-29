@@ -1505,10 +1505,13 @@
       "private": "Private Ausflüge",
       "products": "Hotellieferungen",
       "transfer": "Transfers",
-      "services": "Services"
+      "services": "Services",
+      "blogs": "Reiseführer"
     },
     "searchPlaceholder": "Touren oder Reiseziele suchen...",
     "productSearchPlaceholder": "Speisen, Süßigkeiten, Apotheke, Geschenke suchen...",
+    "serviceSearchPlaceholder": "Autos, Villen, VIP-Flughafen, Services suchen...",
+    "blogSearchPlaceholder": "Ägypten-Reiseführer, Tipps, Orte suchen...",
     "allSubcategories": "Alle Kategorien",
     "fromLocation": "Abholort",
     "toLocation": "Zielort",
@@ -1524,6 +1527,7 @@
     "ctaProducts": "Produkte suchen",
     "ctaTransfer": "Transfer prüfen",
     "ctaServices": "Service entdecken",
+    "ctaBlogs": "Guides suchen",
     "moreFilters": "Mehr Filter",
     "lessFilters": "Weniger Filter",
     "scrollForMore": "Weiter entdecken"

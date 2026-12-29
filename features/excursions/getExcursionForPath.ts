@@ -69,7 +69,7 @@ function excursionImages(entity: ExcursionEntity): string[] {
     .slice()
     .sort((a, b) => Number(b.isPrimary ?? false) - Number(a.isPrimary ?? false))
     .map((image) => getBackendImageUrl(image.imageUrl) ?? "");
-  const singles = [entity.primaryImageUrl, entity.heroImageUrl]
+  const singles = [entity.primaryImageUrl]
     .map((url) => (url ? getBackendImageUrl(url) ?? "" : ""))
     .filter(Boolean);
   return [...new Set([...singles, ...gallery])].filter(Boolean);

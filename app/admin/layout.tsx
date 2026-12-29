@@ -23,7 +23,7 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={HTML_FONT_CLASSES}>
+    <html lang="en" className={HTML_FONT_CLASSES} suppressHydrationWarning>
       {/* Fixed full-viewport layer so the public layout's offsets (main -mt-20) don't affect admin pages.
           dir="ltr" is enforced so the admin interface stays on the left side regardless of client locale. */}
       <body className={BODY_FONT_CLASSES}>

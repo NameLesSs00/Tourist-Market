@@ -1505,10 +1505,13 @@
       "private": "Индивидуальные",
       "products": "Доставка в отель",
       "transfer": "Трансфер",
-      "services": "Услуги"
+      "services": "Услуги",
+      "blogs": "Гиды"
     },
     "searchPlaceholder": "Поиск экскурсий и направлений...",
     "productSearchPlaceholder": "Поиск еды, сладостей, аптеки, сувениров...",
+    "serviceSearchPlaceholder": "Поиск авто, вилл, VIP-аэропорта, услуг...",
+    "blogSearchPlaceholder": "Поиск гидов, советов и мест в Египте...",
     "allSubcategories": "Все категории",
     "fromLocation": "Откуда забрать",
     "toLocation": "Куда доставить",
@@ -1524,6 +1527,7 @@
     "ctaProducts": "Искать товары",
     "ctaTransfer": "Проверить трансфер",
     "ctaServices": "Перейти к услуге",
+    "ctaBlogs": "Найти гиды",
     "moreFilters": "Больше фильтров",
     "lessFilters": "Меньше фильтров",
     "scrollForMore": "Листайте дальше"

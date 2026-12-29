@@ -1505,10 +1505,13 @@
       "private": "Excursions Privées",
       "products": "Livraisons Hôtel",
       "transfer": "Transferts",
-      "services": "Services"
+      "services": "Services",
+      "blogs": "Guides"
     },
     "searchPlaceholder": "Rechercher une excursion ou destination...",
     "productSearchPlaceholder": "Rechercher plats, douceurs, pharmacie, cadeaux...",
+    "serviceSearchPlaceholder": "Rechercher voitures, villas, VIP aéroport, services...",
+    "blogSearchPlaceholder": "Rechercher guides, conseils, lieux en Égypte...",
     "allSubcategories": "Toutes les catégories",
     "fromLocation": "Lieu de prise en charge",
     "toLocation": "Lieu de dépose",
@@ -1524,6 +1527,7 @@
     "ctaProducts": "Rechercher produits",
     "ctaTransfer": "Vérifier le transfert",
     "ctaServices": "Explorer le service",
+    "ctaBlogs": "Chercher des guides",
     "moreFilters": "Plus de filtres",
     "lessFilters": "Moins de filtres",
     "scrollForMore": "Défiler pour découvrir"

@@ -131,7 +131,7 @@ export function buildPrivateExcursionColumns({
           <button
             type="button"
             onClick={() => onManagePhotos?.(item)}
-            title="Manage Photos & Hero Image"
+            title="Manage Photos"
             className="inline-flex items-center gap-1 rounded-lg border border-[#0E4A6833] bg-[#0E4A680C] px-2 py-1 text-xs font-semibold text-[#0E4A68] hover:bg-[#0E4A6818] transition cursor-pointer shadow-2xs"
           >
             <FiImage className="h-3 w-3 text-[#0E4A68]" />
