@@ -19,6 +19,7 @@ import {
 import type { GroupExcursionListItem } from "@/models/groupExcursion";
 import { ExcursionDetailsPanel, PrivateExcursionAvailabilityPanel } from "@/components/adminComp/PrivateExcursions/components";
 import { buildGroupExcursionColumns } from "./components";
+import { useSwapReorderMutation } from "@/features/shared/useSwapReorder";
 import { GroupExcursionFormPanel } from "./GroupExcursionFormPanel";
 
 const PAGE_SIZE = 10;
@@ -41,6 +42,18 @@ export function GroupExcursionManagerComp() {
         : undefined,
   });
 
+  // Backend list/detail DTOs currently omit `isActive`; fetch unpublished IDs to show accurate status badges and edit toggle state.
+  const unpublishedQuery = useGroupExcursionsQuery({
+    page: 1,
+    pageSize: 100,
+    isActive: false,
+  });
+
+  const unpublishedIds = useMemo(
+    () => new Set((unpublishedQuery.data?.items ?? []).map((item) => item.id)),
+    [unpublishedQuery.data]
+  );
+
   const categoriesQuery = useExcursionCategoriesQuery({ pageSize: 100 });
   const categoryList = categoriesQuery.data?.items ?? [];
 
@@ -58,12 +71,15 @@ export function GroupExcursionManagerComp() {
   const rawItems = listQuery.data?.items ?? [];
 
   const displayedItems = useMemo(() => {
-    let items = rawItems;
-    if (statusFilter === "published") {
-      items = items.filter((item) => item.isActive !== false);
-    } else if (statusFilter === "unpublished") {
-      items = items.filter((item) => item.isActive === false);
-    }
+    const items = rawItems.map((item) => ({
+      ...item,
+      isActive:
+        typeof item.isActive === "boolean"
+          ? item.isActive
+          : statusFilter === "unpublished"
+          ? false
+          : !unpublishedIds.has(item.id),
+    }));
 
     if (!search.trim()) return items;
     const q = search.trim().toLowerCase();
@@ -74,10 +90,12 @@ export function GroupExcursionManagerComp() {
         item.excursionType?.toLowerCase().includes(q) ||
         item.slug?.toLowerCase().includes(q)
     );
-  }, [rawItems, search, statusFilter]);
+  }, [rawItems, search, statusFilter, unpublishedIds]);
 
   const totalCount = listQuery.data?.totalCount ?? displayedItems.length;
   const totalPages = Math.max(1, listQuery.data?.totalPages ?? 1);
+
+  const reorderMutation = useSwapReorderMutation("group-excursion", "Group excursion");
 
   const columns = useMemo(
     () =>
@@ -86,8 +104,11 @@ export function GroupExcursionManagerComp() {
         onManagePhotos: (item) => setPhotosTarget(item),
         onManageAvailability: (item) => setAvailabilityTarget(item),
         onManageFaqs: (item) => setFaqsTarget(item),
+        onReorder: (id, newDisplayOrder) =>
+          reorderMutation.mutate({ id, newDisplayOrder }),
+        isReordering: reorderMutation.isPending,
       }),
-    [setDetailsTarget, setPhotosTarget, setAvailabilityTarget, setFaqsTarget]
+    [setDetailsTarget, setPhotosTarget, setAvailabilityTarget, setFaqsTarget, reorderMutation]
   );
 
   return (

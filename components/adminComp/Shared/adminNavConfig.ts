@@ -9,6 +9,7 @@ import {
   FiHelpCircle,
   FiImage,
   FiLayers,
+  FiLayout,
   FiNavigation,
   FiRepeat,
   FiSettings,
@@ -17,6 +18,7 @@ import {
   FiSliders,
   FiStar,
   FiUsers,
+  FiVolume2,
 } from "react-icons/fi";
 
 export interface NavItem {
@@ -138,6 +140,8 @@ export const NAV_GROUPS: NavGroup[] = [
     collapsible: true,
     defaultOpen: true,
     items: [
+      { label: "Banners", href: "/admin/dashboard/banners", icon: FiLayout },
+      { label: "News Ticker", href: "/admin/dashboard/news", icon: FiVolume2 },
       { label: "Blogs", href: "/admin/dashboard/blogs", icon: FiBookOpen },
       { label: "FAQs", href: "/admin/dashboard/faqs", icon: FiHelpCircle },
       { label: "Site Images & Heroes", href: "/admin/dashboard/site-images", icon: FiImage },

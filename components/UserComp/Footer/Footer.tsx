@@ -71,6 +71,7 @@ export function Footer({ currentLocale = "en" }: FooterProps) {
     { label: t.quickLinks.services, href: `/${activeLocale}/services` },
     { label: t.quickLinks.blogs, href: `/${activeLocale}/Blogs` },
     { label: t.quickLinks.faq, href: `/${activeLocale}/faq` },
+    { label: t.quickLinks.trackBooking, href: `/${activeLocale}/track-booking` },
     { label: t.quickLinks.contact, href: `/${activeLocale}/Contact` },
     { label: t.privacyPolicy, href: `/${activeLocale}/privacy` },
   ];

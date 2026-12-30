@@ -3,7 +3,7 @@
 import React from "react";
 import { FaCar } from "react-icons/fa6";
 import { FiCalendar, FiClock, FiFileText, FiHelpCircle, FiImage, FiStar } from "react-icons/fi";
-import type { DataTableColumn } from "@/components/adminComp/Shared";
+import { OrderCell, type DataTableColumn } from "@/components/adminComp/Shared";
 import type { PrivateExcursionListItem } from "@/models/privateExcursion";
 
 interface BuildColumnsOptions {
@@ -12,6 +12,8 @@ interface BuildColumnsOptions {
   onManageDetails?: (item: PrivateExcursionListItem) => void;
   onManagePhotos?: (item: PrivateExcursionListItem) => void;
   onManageFaqs?: (item: PrivateExcursionListItem) => void;
+  onReorder?: (id: string, newOrder: number) => void;
+  isReordering?: boolean;
 }
 
 const formatThumbnailUrl = (url?: string | null) => {
@@ -27,8 +29,26 @@ export function buildPrivateExcursionColumns({
   onManageDetails,
   onManagePhotos,
   onManageFaqs,
+  onReorder,
+  isReordering = false,
 }: BuildColumnsOptions = {}): DataTableColumn<PrivateExcursionListItem>[] {
   return [
+    ...(onReorder
+      ? [
+          {
+            key: "displayOrder",
+            header: "Order",
+            className: "w-32",
+            render: (item: PrivateExcursionListItem) => (
+              <OrderCell
+                order={(item as { displayOrder?: number }).displayOrder ?? 1}
+                disabled={isReordering}
+                onChangeOrder={(next) => onReorder(item.id, next)}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "excursion",
       header: "Private Excursion",

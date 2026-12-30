@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { animate, motion, useMotionValue } from "framer-motion";
 import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import {
   useClientProductCategoriesQuery,
@@ -11,6 +11,8 @@ import {
 } from "@/features/productCategories/useClientProductCategories";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
+import { useMobileCarouselPeek } from "@/features/shared/useMobileCarouselPeek";
+import { GoldenCtaButton } from "@/components/UserComp/Shared/GoldenCtaButton";
 
 interface HotelDeliveriesHomeSectionProps {
   locale?: string;
@@ -30,7 +32,14 @@ export function HotelDeliveriesHomeSection({
   const dict = useClientDictionary();
   const t = dict.hotelDeliveriesPage;
   const serviceLabel = dict.services.items.hotelDeliveries.title;
-  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const suppressClickRef = useRef(false);
+  const pointerStartXRef = useRef<number | null>(null);
+  const x = useMotionValue(0);
+  const [maxScroll, setMaxScroll] = useState(0);
+  const [cardStep, setCardStep] = useState(280);
 
   const { data: categories = [], isLoading: isCategoriesLoading } =
     useClientProductCategoriesQuery(locale);
@@ -81,18 +90,62 @@ export function HotelDeliveriesHomeSection({
     return resolved;
   }, [categories, subcategories, locale]);
 
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+
+    const measure = () => {
+      const firstCard = track.firstElementChild as HTMLElement | null;
+      const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 16;
+      if (firstCard) {
+        setCardStep(firstCard.offsetWidth + gap);
+      }
+      const nextMax = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      setMaxScroll(nextMax);
+      const clamped = Math.max(-nextMax, Math.min(0, x.get()));
+      if (clamped !== x.get()) x.set(clamped);
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(viewport);
+    ro.observe(track);
+    measure();
+
+    return () => ro.disconnect();
+  }, [cards.length, isLoading, x]);
+
+  useMobileCarouselPeek({
+    containerRef: viewportRef,
+    x,
+    maxOffset: maxScroll,
+  });
+
   if (!isLoading && cards.length === 0) {
     return null;
   }
 
   const handleScroll = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const distance = Math.max(280, el.clientWidth * 0.72);
-    el.scrollBy({
-      left: direction === "left" ? -distance : distance,
-      behavior: "smooth",
+    if (maxScroll <= 0) return;
+    const viewportWidth = viewportRef.current?.clientWidth ?? cardStep * 2;
+    const step = Math.max(cardStep, viewportWidth * 0.72);
+    const target =
+      direction === "left"
+        ? Math.min(0, x.get() + step)
+        : Math.max(-maxScroll, x.get() - step);
+
+    animate(x, target, {
+      type: "spring",
+      stiffness: 220,
+      damping: 26,
+      mass: 0.85,
     });
+  };
+
+  const clearPendingDrag = () => {
+    window.setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 300);
   };
 
   const titleText = t.hero.title || serviceLabel;
@@ -145,7 +198,7 @@ export function HotelDeliveriesHomeSection({
           </div>
         ) : (
           <div className="relative px-0 sm:px-12 lg:px-14">
-            {/* Prev Arrow */}
+            {/* Prev Arrow (Desktop only) */}
             <button
               type="button"
               onClick={() => handleScroll("left")}
@@ -155,60 +208,101 @@ export function HotelDeliveriesHomeSection({
               <FiChevronLeft className="h-4 w-4 lg:h-5 lg:w-5" />
             </button>
 
-            {/* Scrollable Track */}
+            {/* Draggable Framer Motion Viewport */}
             <div
-              ref={scrollRef}
-              className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-2"
+              ref={viewportRef}
+              role="region"
+              aria-label="Hotel delivery categories carousel"
+              onWheel={(e) => {
+                if (maxScroll <= 0 || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+                e.preventDefault();
+                const next = Math.max(-maxScroll, Math.min(0, x.get() - e.deltaX * 1.4));
+                x.set(next);
+              }}
+              onPointerDownCapture={(e) => {
+                pointerStartXRef.current = e.clientX;
+                suppressClickRef.current = false;
+              }}
+              onPointerMoveCapture={(e) => {
+                const startX = pointerStartXRef.current;
+                if (startX !== null && Math.abs(e.clientX - startX) > 6) {
+                  suppressClickRef.current = true;
+                }
+              }}
+              onPointerUpCapture={() => {
+                pointerStartXRef.current = null;
+                if (suppressClickRef.current) clearPendingDrag();
+              }}
+              onPointerCancelCapture={() => {
+                pointerStartXRef.current = null;
+                if (suppressClickRef.current) clearPendingDrag();
+              }}
+              onClickCapture={(e) => {
+                if (!suppressClickRef.current) return;
+                e.preventDefault();
+                e.stopPropagation();
+                suppressClickRef.current = false;
+              }}
+              className="overflow-x-clip py-2 select-none"
             >
-              {cards.map((card, idx) => (
-                <motion.div
-                  key={card.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: Math.min(idx * 0.05, 0.25),
-                    ease: "easeOut",
-                  }}
-                  className="snap-start shrink-0 w-[72%] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)]"
-                >
-                  <Link
-                    href={card.href}
-                    className="group relative block aspect-[4/4.2] w-full overflow-hidden rounded-2xl bg-[#083952]/10 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+              <motion.div
+                ref={trackRef}
+                drag={maxScroll > 0 ? "x" : false}
+                dragConstraints={{ left: -maxScroll, right: 0 }}
+                dragElastic={0.1}
+                dragMomentum
+                dragTransition={{
+                  power: 0.35,
+                  timeConstant: 420,
+                  bounceStiffness: 320,
+                  bounceDamping: 32,
+                }}
+                style={{ x, touchAction: "pan-y" }}
+                className="flex gap-4 sm:gap-5 cursor-grab active:cursor-grabbing will-change-transform"
+              >
+                {cards.map((card) => (
+                  <div
+                    key={card.id}
+                    className="shrink-0 w-[72%] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)]"
                   >
-                    <Image
-                      src={card.imageUrl}
-                      alt={card.name}
-                      fill
-                      sizes="(max-width: 640px) 72vw, (max-width: 1024px) 45vw, 24vw"
-                      className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
+                    <Link
+                      href={card.href}
+                      draggable={false}
+                      className="group relative block aspect-[4/4.2] w-full overflow-hidden rounded-2xl bg-[#083952]/10 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    >
+                      <Image
+                        src={card.imageUrl}
+                        alt={card.name}
+                        fill
+                        sizes="(max-width: 640px) 72vw, (max-width: 1024px) 45vw, 24vw"
+                        className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 pointer-events-none"
+                      />
 
-                    {/* Subtle Gradient Overlay for Text Contrast */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#062A3D]/85 via-[#062A3D]/25 to-transparent" />
+                      {/* Subtle Gradient Overlay for Text Contrast */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#062A3D]/85 via-[#062A3D]/25 to-transparent" />
 
-                    {/* Item Count Pill */}
-                    <div className="absolute top-3 right-3 rounded-full bg-white/90 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#0E4A68] shadow-xs">
-                      {card.itemCount} items
-                    </div>
+                      {/* Item Count Pill */}
+                      <div className="absolute top-3 right-3 rounded-full bg-white/90 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#0E4A68] shadow-xs">
+                        {card.itemCount} items
+                      </div>
 
-                    {/* Category Title */}
-                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                      <h3 className="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2 drop-shadow-xs">
-                        {card.name}
-                      </h3>
-                      <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#F4DAB6] group-hover:translate-x-0.5 transition-transform">
-                        <span>{dict.privateExcursions?.explore || "Explore"}</span>
-                        <FiArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
+                      {/* Category Title */}
+                      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                        <h3 className="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2 drop-shadow-xs">
+                          {card.name}
+                        </h3>
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#F4DAB6] group-hover:translate-x-0.5 transition-transform">
+                          <span>{dict.privateExcursions?.explore || "Explore"}</span>
+                          <FiArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  </div>
+                ))}
+              </motion.div>
             </div>
 
-            {/* Next Arrow */}
+            {/* Next Arrow (Desktop only) */}
             <button
               type="button"
               onClick={() => handleScroll("right")}
@@ -221,14 +315,11 @@ export function HotelDeliveriesHomeSection({
         )}
 
         {/* Bottom CTA */}
-        <div className="mt-8 sm:mt-10 text-center">
-          <Link
+        <div className="mt-8 sm:mt-12 text-center">
+          <GoldenCtaButton
             href={`/${locale}/hotel-deliveries`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0E4A68] px-6 py-3 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#09344A] hover:-translate-y-0.5"
-          >
-            <span>{t.hero.exploreAll || "Explore All Products"}</span>
-            <FiArrowRight className="h-4 w-4" />
-          </Link>
+            label={t.hero.exploreAll || "Explore All Products"}
+          />
         </div>
       </div>
     </section>

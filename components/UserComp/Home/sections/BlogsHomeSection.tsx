@@ -2,9 +2,9 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import { BlogCard } from "@/components/UserComp/Blogs/components/BlogCard";
+import { GoldenCtaButton } from "@/components/UserComp/Shared/GoldenCtaButton";
 import { useClientBlogsQuery } from "@/features/blogs/useClientBlogs";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 
@@ -139,21 +139,7 @@ export function BlogsHomeSection({ locale = "en" }: BlogsHomeSectionProps) {
           transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }}
           className="mt-12 sm:mt-14 flex justify-center"
         >
-          <motion.div
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Link
-              href={`/${locale}/Blogs`}
-              className="inline-flex items-center justify-center bg-[#165F84] hover:bg-[#0E4A68] text-white font-poppins font-semibold text-sm sm:text-base py-3 px-12 rounded-[14px] transition-colors cursor-pointer"
-              style={{
-                boxShadow: "0px 4px 16px 0px rgba(0, 0, 0, 0.2)",
-              }}
-            >
-              {t.readMore}
-            </Link>
-          </motion.div>
+          <GoldenCtaButton href={`/${locale}/Blogs`} label={t.readMore} />
         </motion.div>
       </div>
     </section>

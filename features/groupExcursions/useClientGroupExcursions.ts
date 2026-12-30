@@ -7,6 +7,10 @@ import type {
   GroupExcursionQueryParams,
 } from "@/models/groupExcursion";
 import type { ExcursionCategoryItem } from "@/models/excursionCategory";
+import {
+  sortTripsByDestinationOrder,
+  sortTripTypesByDestinationOrder,
+} from "@/shared/utils/tripDestinationOrder";
 
 export const CLIENT_GROUP_EXCURSIONS_KEY = ["client", "group-excursions"] as const;
 export const CLIENT_EXCURSION_CATEGORIES_KEY = ["client", "excursion-categories"] as const;
@@ -25,11 +29,19 @@ export function useClientGroupExcursionsQuery(
   return useQuery<GroupExcursionListResponse>({
     queryKey: [...CLIENT_GROUP_EXCURSIONS_KEY, "list", params, locale, currency],
     queryFn: async () => {
-      return await getGroupExcursions({
+      const res = await getGroupExcursions({
         lang: locale,
         currency,
         ...params,
       });
+      return {
+        ...res,
+        items: sortTripsByDestinationOrder(
+          res.items ?? [],
+          (item) => `${item.title || ""} ${item.slug || ""}`,
+          (item) => (item as { displayOrder?: number }).displayOrder
+        ),
+      };
     },
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
@@ -51,13 +63,21 @@ export function useClientInfiniteGroupExcursionsQuery(
   return useInfiniteQuery<GroupExcursionListResponse>({
     queryKey: [...CLIENT_GROUP_EXCURSIONS_KEY, "infinite", params, locale, currency],
     queryFn: async ({ pageParam = 1 }) => {
-      return await getGroupExcursions({
+      const res = await getGroupExcursions({
         lang: locale,
         currency,
         ...params,
         page: pageParam as number,
         pageSize,
       });
+      return {
+        ...res,
+        items: sortTripsByDestinationOrder(
+          res.items ?? [],
+          (item) => `${item.title || ""} ${item.slug || ""}`,
+          (item) => (item as { displayOrder?: number }).displayOrder
+        ),
+      };
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
@@ -86,7 +106,9 @@ export function useExcursionCategoriesQuery(
         pageSize: 50,
         isPrivate,
       });
-      return response.data.items as ExcursionCategoryItem[];
+      return sortTripTypesByDestinationOrder(
+        (response.data.items as ExcursionCategoryItem[]) ?? []
+      );
     },
     staleTime: 5 * 60 * 1000,
   });

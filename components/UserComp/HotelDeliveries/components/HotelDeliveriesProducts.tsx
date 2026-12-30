@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { FiChevronDown, FiLoader } from "react-icons/fi";
+import { GoldenCtaButton } from "@/components/UserComp/Shared/GoldenCtaButton";
 import { motion } from "framer-motion";
 import { HotelDeliveriesCard, type HotelProduct } from "./HotelDeliveriesCard";
 import { useClientProductsInfiniteQuery } from "@/features/products/useClientProducts";
@@ -323,21 +324,19 @@ export function HotelDeliveriesProducts({
               <span>{t.loadingProducts}</span>
             </div>
           ) : hasNextPage ? (
-            <button
-              type="button"
+            <GoldenCtaButton
               onClick={() => void fetchNextPage()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#0E4A6840] bg-white px-7 py-2.5 text-sm font-semibold text-[#0E4A68] shadow-2xs transition-all hover:border-[#0E4A68] hover:bg-[#0E4A68] hover:text-white active:scale-[0.98] cursor-pointer"
-            >
-              <span>
-                {locale === "fr"
+              showArrow={false}
+              label={
+                locale === "fr"
                   ? "Afficher plus"
                   : locale === "de"
                   ? "Mehr anzeigen"
                   : locale === "ru"
                   ? "Показать ещё"
-                  : "Show More"}
-              </span>
-            </button>
+                  : "Show More"
+              }
+            />
           ) : null}
         </div>
       </div>

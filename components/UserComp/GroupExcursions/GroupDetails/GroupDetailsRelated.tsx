@@ -5,6 +5,7 @@ import { motion, type Variants } from "framer-motion";
 import { GroupExcursion } from "../types";
 import { GroupExcursionCard } from "../components/GroupExcursionCard";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { sortTripsByDestinationOrder } from "@/shared/utils/tripDestinationOrder";
 
 interface GroupDetailsRelatedProps {
   relatedTrips: GroupExcursion[];
@@ -41,13 +42,14 @@ export function GroupDetailsRelated({
   const dict = useClientDictionary();
   const t = dict.groupExcursions.details.related;
 
-  const displayTrips = (relatedTrips || [])
-    .filter(
+  const displayTrips = sortTripsByDestinationOrder(
+    (relatedTrips || []).filter(
       (trip) =>
         (!currentId || (trip.id !== currentId && trip.slug !== currentId)) &&
         (!currentSlug || (trip.slug !== currentSlug && trip.id !== currentSlug))
-    )
-    .slice(0, 3);
+    ),
+    (trip) => `${trip.title || ""} ${trip.slug || ""}`
+  ).slice(0, 3);
 
   if (displayTrips.length === 0) return null;
 

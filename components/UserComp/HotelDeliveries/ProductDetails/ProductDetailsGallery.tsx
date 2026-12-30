@@ -5,6 +5,7 @@ import Image from "next/image";
 import { FiChevronLeft, FiChevronRight, FiCamera } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { MobileSwipeImageTrack } from "@/components/UserComp/Shared/MobileSwipeImageTrack";
 import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface ProductDetailsGalleryProps {
@@ -67,29 +68,52 @@ export function ProductDetailsGallery({
           <ShareButton title={title} />
         </div>
 
-        {/* Left Arrow Button */}
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label={t.ariaPrev}
-          className="absolute left-4 z-20 w-8 h-8 flex items-center justify-center text-[#0E4A68] hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm"
-          style={{
-            background: "#F3F3F3E5",
-            border: "0.39px solid rgba(0, 0, 0, 0.4)",
-            borderRadius: "15.65px",
-          }}
-        >
-          <FiChevronLeft size={18} />
-        </button>
+        {/* Mobile (< md): Native Horizontal Scroll-Snap Carousel */}
+        <MobileSwipeImageTrack
+          images={displayImages}
+          activeIndex={activeIndex}
+          onIndexChange={setActiveIndex}
+          getAlt={(idx) => `${title ? `${title} - ` : ""}${t.imageAlt} ${idx + 1}`}
+          getSrc={(img, idx) =>
+            failedImages[idx] || !img ? DEFAULT_IMAGES[0] : img
+          }
+          getImageClassName={() => "object-contain"}
+          slideWrapperClassName="flex items-center justify-center p-6"
+          slideInnerClassName="relative w-[78%] h-[78%]"
+          isUnoptimized={(src) => typeof src === "string" && src.startsWith("http")}
+          onImageError={(idx) =>
+            setFailedImages((prev) => ({ ...prev, [idx]: true }))
+          }
+        />
 
-        {/* Product Image */}
-        <div className="relative w-[78%] h-[78%] transition-transform duration-300">
+        {/* Left Arrow Button (Desktop only when > 1 image) */}
+        {displayImages.length > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handlePrev();
+            }}
+            aria-label={t.ariaPrev}
+            className="hidden md:flex absolute left-4 z-20 w-8 h-8 items-center justify-center text-[#0E4A68] hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm"
+            style={{
+              background: "#F3F3F3E5",
+              border: "0.39px solid rgba(0, 0, 0, 0.4)",
+              borderRadius: "15.65px",
+            }}
+          >
+            <FiChevronLeft size={18} />
+          </button>
+        )}
+
+        {/* Desktop Product Image */}
+        <div className="hidden md:block relative w-[78%] h-[78%] transition-transform duration-300">
           <Image
             src={currentImage}
             alt={`${title ? `${title} - ` : ""}${t.imageAlt} ${activeIndex + 1}`}
             fill
             priority
-            sizes="(max-width: 768px) 100vw, 550px"
+            sizes="550px"
             className="object-contain"
             unoptimized={typeof currentImage === "string" && currentImage.startsWith("http")}
             onError={() => {
@@ -98,20 +122,25 @@ export function ProductDetailsGallery({
           />
         </div>
 
-        {/* Right Arrow Button */}
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label={t.ariaNext}
-          className="absolute right-4 z-20 w-8 h-8 flex items-center justify-center text-[#0E4A68] hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm"
-          style={{
-            background: "#F3F3F3E5",
-            border: "0.39px solid rgba(0, 0, 0, 0.4)",
-            borderRadius: "15.65px",
-          }}
-        >
-          <FiChevronRight size={18} />
-        </button>
+        {/* Right Arrow Button (Desktop only when > 1 image) */}
+        {displayImages.length > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNext();
+            }}
+            aria-label={t.ariaNext}
+            className="hidden md:flex absolute right-4 z-20 w-8 h-8 items-center justify-center text-[#0E4A68] hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm"
+            style={{
+              background: "#F3F3F3E5",
+              border: "0.39px solid rgba(0, 0, 0, 0.4)",
+              borderRadius: "15.65px",
+            }}
+          >
+            <FiChevronRight size={18} />
+          </button>
+        )}
 
         {/* Bottom Counter Badge */}
         <div

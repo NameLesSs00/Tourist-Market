@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useEffect, useRef } from "react";
+import React, { useMemo, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { extractErrorMessage } from "@/features/auth/useAuth";
 import {
@@ -20,6 +20,7 @@ import { GroupDetailsRelated } from "./GroupDetailsRelated";
 import { GroupBookingForm, type GroupConfirmedTicket } from "./GroupBookingForm";
 import { BookingConfirmationCard as GroupBookingConfirmationCard } from "./booking/BookingConfirmationCard";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { useScrollToBookingSection } from "@/features/shared/useScrollToHash";
 
 interface GroupDetailsSectionProps {
   excursionId: string;
@@ -36,6 +37,7 @@ export function GroupDetailsSection({
   const [confirmedTicket, setConfirmedTicket] = useState<GroupConfirmedTicket | null>(null);
   const [minBookingDate, setMinBookingDate] = useState("");
   const pushedBookingHistoryRef = useRef(false);
+  const autoOpenedBookingRef = useRef(false);
 
   // Pressing the browser Back button while in the booking form returns one step
   // back to the trip details instead of leaving the page.
@@ -66,9 +68,31 @@ export function GroupDetailsSection({
     [data]
   );
 
-  // Guarantee scroll resets to top upon loading or switching excursion
+  // Auto-open the booking form synchronously before paint when navigated via "Book Now" (#booking-section)
+  useLayoutEffect(() => {
+    if (isLoading || !detail || autoOpenedBookingRef.current) return;
+    if (typeof window !== "undefined" && window.location.hash === "#booking-section") {
+      autoOpenedBookingRef.current = true;
+      setMinBookingDate(
+        new Date(Date.now() + 86400000).toISOString().split("T")[0]
+      );
+      if (!pushedBookingHistoryRef.current) {
+        window.history.pushState({ bookingOpen: true }, "");
+        pushedBookingHistoryRef.current = true;
+      }
+      setConfirmedTicket(null);
+      setIsBookingOpen(true);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [isLoading, detail]);
+
+  // Guarantee scroll resets to top upon loading or switching excursion unless jumping to booking section
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    autoOpenedBookingRef.current = false;
+    if (
+      typeof window !== "undefined" &&
+      window.location.hash !== "#booking-section"
+    ) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
   }, [excursionId]);
@@ -214,7 +238,10 @@ export function GroupDetailsSection({
 
                   {/* Mobile / Tablet Booking Card (hidden after booking confirmation) */}
                   {!isBookingConfirmed && (
-                    <div className="block lg:hidden">
+                    <div
+                      data-booking-section="true"
+                      className="block lg:hidden scroll-mt-28"
+                    >
                       <GroupDetailsBookingSidebar
                         detail={detail}
                         locale={locale}
@@ -238,7 +265,10 @@ export function GroupDetailsSection({
 
           {/* Sidebar (Right Column - hidden after booking confirmation) */}
           {!isBookingConfirmed && (
-            <div className="hidden lg:block lg:col-span-4 lg:self-stretch">
+            <div
+              data-booking-section="true"
+              className="hidden lg:block lg:col-span-4 lg:self-stretch scroll-mt-28"
+            >
               <GroupDetailsBookingSidebar
                 detail={detail}
                 locale={locale}

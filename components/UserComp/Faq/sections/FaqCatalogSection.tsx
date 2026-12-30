@@ -1,16 +1,73 @@
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
-import Link from "next/link";
-import { FiSearch, FiChevronUp, FiChevronDown } from "react-icons/fi";
-import { getDictionary } from "@/shared/utils/getDictionary";
-import { useClientFaqsQuery } from "@/features/faq/useClientFaqs";
+import React, { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  FaqAccordionItem,
-  FaqAnswerPanel,
-  FaqHelpCard,
-  FaqSkeleton,
-} from "@/components/UserComp/Home/components";
+  FiChevronDown,
+  FiHelpCircle,
+  FiMaximize2,
+  FiSearch,
+  FiThumbsUp,
+  FiX,
+} from "react-icons/fi";
+import {
+  readVotedFaqIds,
+  useMarkWebsiteFaqHelpfulMutation,
+  usePublicFaqCategories,
+  usePublicWebsiteFaqs,
+} from "@/features/faq/useWebsiteFaqs";
+import { NeedHelpCard } from "@/components/UserComp/Shared/NeedHelpCard";
+import type { WebsiteFaqItem } from "@/models/websiteFaq";
+
+const UI_COPY: Record<
+  string,
+  {
+    allCategories: string;
+    searchPlaceholder: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    helpfulQuestion: string;
+    helpfulDone: string;
+    zoomHint: string;
+  }
+> = {
+  en: {
+    allCategories: "All Categories",
+    searchPlaceholder: "Search questions, answers, or topics...",
+    emptyTitle: "No matching questions found",
+    emptyDesc: "Try selecting another category or clearing your search.",
+    helpfulQuestion: "Helpful",
+    helpfulDone: "Marked helpful",
+    zoomHint: "Click to enlarge",
+  },
+  fr: {
+    allCategories: "Toutes les catégories",
+    searchPlaceholder: "Rechercher une question, réponse ou sujet...",
+    emptyTitle: "Aucune question trouvée",
+    emptyDesc: "Essayez une autre catégorie ou effacez votre recherche.",
+    helpfulQuestion: "Utile",
+    helpfulDone: "Marqué utile",
+    zoomHint: "Cliquer pour agrandir",
+  },
+  de: {
+    allCategories: "Alle Kategorien",
+    searchPlaceholder: "Fragen, Antworten oder Themen suchen...",
+    emptyTitle: "Keine passenden Fragen gefunden",
+    emptyDesc: "Wählen Sie eine andere Kategorie oder ändern Sie die Suche.",
+    helpfulQuestion: "Hilfreich",
+    helpfulDone: "Als hilfreich markiert",
+    zoomHint: "Zum Vergrößern klicken",
+  },
+  ru: {
+    allCategories: "Все категории",
+    searchPlaceholder: "Поиск по вопросам, ответам или темам...",
+    emptyTitle: "Вопросы не найдены",
+    emptyDesc: "Выберите другую категорию или измените поисковый запрос.",
+    helpfulQuestion: "Полезно",
+    helpfulDone: "Отмечено полезным",
+    zoomHint: "Нажмите, чтобы увеличить",
+  },
+};
 
 interface FaqCatalogSectionProps {
   locale?: string;
@@ -21,311 +78,430 @@ export function FaqCatalogSection({
   locale = "en",
   showSearch = true,
 }: FaqCatalogSectionProps) {
-  const dict = getDictionary(locale);
-  const [selectedId, setSelectedId] = useState<string | null | undefined>(
-    undefined
+  const langKey = (locale || "en").toLowerCase().split("-")[0];
+  const copy = UI_COPY[langKey] || UI_COPY.en;
+
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    null
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [mobileExpanded, setMobileExpanded] = useState(false);
-  const [scrollTop, setScrollTop] = useState(0);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<{
+    url: string;
+    title: string;
+  } | null>(null);
+  const [votedIds, setVotedIds] = useState<number[]>([]);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const rafId = useRef<number | null>(null);
+  useEffect(() => {
+    setVotedIds(readVotedFaqIds());
+  }, []);
 
-  // Fetch full Website FAQ catalog for the dedicated FAQ page
-  const { items, isLoading, isError, refetch } = useClientFaqsQuery(
-    { entityType: "Website", isActive: true, pageSize: 50 },
+  const { categories } = usePublicFaqCategories(locale);
+  const { items, isLoading, isError, refetch } = usePublicWebsiteFaqs(
+    { pageSize: 100 },
     locale
   );
+  const helpfulMutation = useMarkWebsiteFaqHelpfulMutation();
 
-  // Client-side real-time keyword filtering (scoped to Website FAQs)
+  // Filter by selected category + search query
   const filteredItems = useMemo(() => {
-    const websiteItems = items.filter(
-      (item) => !item.entityType || item.entityType === "Website"
-    );
-    if (!searchQuery.trim()) return websiteItems;
-    const q = searchQuery.toLowerCase().trim();
-    return websiteItems.filter(
-      (item) =>
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (selectedCategoryId !== null && item.faqCategoryId !== selectedCategoryId) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         item.question.toLowerCase().includes(q) ||
-        item.answer.toLowerCase().includes(q)
-    );
-  }, [items, searchQuery]);
-
-  // Undefined means the initial first-answer state; null means the visitor closed it.
-  const activeItem = useMemo(() => {
-    if (selectedId === undefined) return filteredItems[0] ?? null;
-    if (selectedId === null) return null;
-    return (
-      filteredItems.find(
-        (item) => (item.id || item.question) === selectedId
-      ) ?? (filteredItems[0] ?? null)
-    );
-  }, [filteredItems, selectedId]);
-
-  const toggleQuestion = (questionId: string) => {
-    setSelectedId((previous) => {
-      const currentId =
-        previous === undefined
-          ? filteredItems[0]?.id || filteredItems[0]?.question
-          : previous;
-      return currentId === questionId ? null : questionId;
+        item.answer.toLowerCase().includes(q) ||
+        (item.faqCategoryName || "").toLowerCase().includes(q)
+      );
     });
+  }, [items, selectedCategoryId, searchQuery]);
+
+  // Auto-open first FAQ when list loads or filter changes
+  useEffect(() => {
+    if (filteredItems.length > 0) {
+      setOpenId((prev) =>
+        filteredItems.some((i) => i.id === prev) ? prev : filteredItems[0].id
+      );
+    } else {
+      setOpenId(null);
+    }
+  }, [filteredItems]);
+
+  // Esc key closes lightbox
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxImage(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxImage]);
+
+  // Count FAQs per category for pill badges
+  const categoryCounts = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const item of items) {
+      map.set(item.faqCategoryId, (map.get(item.faqCategoryId) || 0) + 1);
+    }
+    return map;
+  }, [items]);
+
+  const handleHelpfulClick = (faq: WebsiteFaqItem) => {
+    if (votedIds.includes(faq.id) || helpfulMutation.isPending) return;
+    setVotedIds((prev) => [...prev, faq.id]);
+    helpfulMutation.mutate(faq.id);
   };
-
-  // Handle native scroll and update dynamic crescent contour
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const targetTop = e.currentTarget.scrollTop;
-    if (rafId.current) cancelAnimationFrame(rafId.current);
-    rafId.current = requestAnimationFrame(() => {
-      setScrollTop(targetTop);
-    });
-  };
-
-  // Dynamic crescent arc offset matching FAQDesktop.png:
-  // Card 0: 0px, Card 1: 65px, Card 2 (Apex): 92px, Card 3: 65px, Card 4: 0px
-  const getCurveOffset = (index: number) => {
-    const ITEM_HEIGHT = 102;
-    const APEX_CENTER = 248; // Position of Card 2 center
-    const HALF_SPAN = 204;   // Distance to Card 0 / Card 4 center
-
-    const itemCenterY = index * ITEM_HEIGHT + 44;
-    const relativeY = itemCenterY - scrollTop;
-    const distFromCenter = Math.abs(relativeY - APEX_CENTER);
-
-    if (distFromCenter >= HALF_SPAN) return 0;
-
-    const normalized = distFromCenter / HALF_SPAN; // 0 at apex, 1 at edge
-    const curveFactor = Math.max(0, 1 - Math.pow(normalized, 1.8));
-    return Math.round(curveFactor * 92);
-  };
-
-  const scrollByAmount = (amount: number) => {
-    if (!containerRef.current) return;
-    containerRef.current.scrollBy({ top: amount, behavior: "smooth" });
-  };
-
-  const hasManyItems = filteredItems.length > 5;
-  const isSearchActive = showSearch && searchQuery.trim().length > 0;
-  const mobileDisplayItems = mobileExpanded || isSearchActive
-    ? filteredItems
-    : filteredItems.slice(0, 5);
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#FFF2DF] font-poppins py-10 sm:py-14 lg:py-16">
-      <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        {/* Real-time Search & Filter Input */}
-        {showSearch && !isError && (
-          <div className="mt-2 mb-8 max-w-md mx-auto">
-            <div className="relative flex items-center">
-              <span className="absolute left-4 text-[#0E4A6880] pointer-events-none">
-                <FiSearch className="h-4 w-4" />
-              </span>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search questions or keywords..."
-                disabled={isLoading}
-                className="w-full h-11 pl-11 pr-16 rounded-full border border-[#0E4A6833] bg-[#FFF8EF] font-poppins text-sm text-[#0E4A68] placeholder:text-[#0E4A6860] focus:outline-none focus:border-[#D48C28] focus:ring-2 focus:ring-[#D48C2826] transition-all shadow-2xs disabled:opacity-60"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 text-[#0E4A6880] hover:text-[#0E4A68] text-xs font-semibold p-1 cursor-pointer"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            {searchQuery && !isLoading && (
-              <p className="text-center font-poppins text-xs text-[#0E4A6899] mt-2">
-                Showing {filteredItems.length} {filteredItems.length === 1 ? "result" : "results"}
-              </p>
+    <section className="relative w-full bg-[#FFF8ED] font-poppins py-10 sm:py-14">
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 space-y-7">
+        {/* Search & Category Filter Controls (hidden if entire catalog is empty) */}
+        {(isLoading || items.length > 0) && (
+        <div className="rounded-2xl border border-[#0E4A68]/15 bg-white p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            {showSearch && (
+              <div className="relative flex-1 min-w-0">
+                <FiSearch
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={copy.searchPlaceholder}
+                  className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-10 text-sm text-[#083952] placeholder:text-slate-400 focus:border-[#0E4A68] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4A68]/15 transition"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    <FiX size={16} />
+                  </button>
+                )}
+              </div>
             )}
+
+            {/* Always-clean Category Select Dropdown (mobile & desktop) */}
+            {categories.length > 0 && (
+              <div className="relative w-full sm:w-64 md:w-72 shrink-0">
+                <select
+                  aria-label={copy.allCategories}
+                  value={selectedCategoryId ?? ""}
+                  onChange={(e) =>
+                    setSelectedCategoryId(
+                      e.target.value ? Number(e.target.value) : null
+                    )
+                  }
+                  className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 pl-4 pr-10 text-sm font-semibold text-[#083952] focus:border-[#0E4A68] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4A68]/15 transition cursor-pointer"
+                >
+                  <option value="">
+                    {copy.allCategories} ({items.length})
+                  </option>
+                  {categories.map((cat) => {
+                    const count = categoryCounts.get(cat.id) || 0;
+                    return (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name} ({count})
+                      </option>
+                    );
+                  })}
+                </select>
+                <FiChevronDown
+                  size={17}
+                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Quick Pills: single non-wrapping scrollable row (never becomes a wall) */}
+          {categories.length > 0 && (
+            <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-nowrap">
+              <button
+                type="button"
+                onClick={() => setSelectedCategoryId(null)}
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  selectedCategoryId === null
+                    ? "bg-[#0E4A68] text-white shadow-2xs"
+                    : "bg-slate-100 text-[#083952] hover:bg-slate-200"
+                }`}
+              >
+                <span>{copy.allCategories}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                    selectedCategoryId === null
+                      ? "bg-white/20 text-white"
+                      : "bg-white text-[#0E4A68]"
+                  }`}
+                >
+                  {items.length}
+                </span>
+              </button>
+
+              {categories.map((cat) => {
+                const count = categoryCounts.get(cat.id) || 0;
+                const active = selectedCategoryId === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategoryId(cat.id)}
+                    className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                      active
+                        ? "bg-[#D48C28] text-white shadow-2xs"
+                        : "bg-slate-100 text-[#083952] hover:bg-slate-200"
+                    }`}
+                  >
+                    <span>{cat.name}</span>
+                    {count > 0 && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                          active
+                            ? "bg-white/25 text-white"
+                            : "bg-white text-[#0E4A68]"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        )}
+
+        {/* Loading State */}
+        {isLoading && (
+          <div className="space-y-3">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-18 rounded-2xl border border-slate-200 bg-white animate-pulse"
+              />
+            ))}
           </div>
         )}
 
-        {/* 1. Loading State */}
-        {isLoading && <FaqSkeleton />}
-
-        {/* 2. Error State */}
+        {/* Error State */}
         {!isLoading && isError && (
-          <div className="mt-12 mx-auto max-w-xl rounded-2xl border border-[#0E4A6840] bg-[#FFF8EF] p-8 text-center shadow-xs">
-            <h3 className="font-poppins text-lg font-semibold text-[#0E4A68]">
-              Unable to load frequently asked questions
-            </h3>
-            <p className="mt-2 text-sm text-[#0E4A6899]">
-              Something went wrong while fetching FAQs from the server.
+          <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center space-y-3">
+            <p className="text-sm font-semibold text-rose-700">
+              Unable to load FAQs right now.
             </p>
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-5 inline-flex items-center justify-center rounded-xl bg-[#0E4A68] px-6 py-2.5 font-poppins text-sm font-medium text-white shadow-sm transition hover:bg-[#083952] active:scale-95 cursor-pointer"
+              className="rounded-xl bg-[#0E4A68] px-5 py-2 text-xs font-semibold text-white hover:bg-[#083952] cursor-pointer"
             >
-              Try Again
+              Retry
             </button>
           </div>
         )}
 
-        {/* 3. Empty Catalog State */}
-        {!isLoading && !isError && items.length === 0 && (
-          <div className="mt-12 mx-auto max-w-xl rounded-2xl border border-[#0E4A6833] bg-[#FFF8EF] p-8 text-center shadow-xs">
-            <h3 className="font-poppins text-lg font-semibold text-[#0E4A68]">
-              No Questions Available
+        {/* Empty State */}
+        {!isLoading && !isError && filteredItems.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-[#0E4A68]/25 bg-white p-10 text-center space-y-2">
+            <FiHelpCircle className="mx-auto h-9 w-9 text-[#D48C28]" />
+            <h3 className="text-base font-bold text-[#083952]">
+              {copy.emptyTitle}
             </h3>
-            <p className="mt-2 text-sm text-[#0E4A6899]">
-              Frequently asked questions are currently being updated. If you
-              have any inquiries, feel free to contact us directly.
-            </p>
-            <div className="mt-5 flex justify-center">
-              <Link
-                href={`/${locale}/Contact`}
-                className="inline-flex items-center justify-center rounded-xl bg-[#0E4A68] px-6 py-2.5 font-poppins text-sm font-medium text-white shadow-sm transition hover:bg-[#083952] active:scale-95 cursor-pointer"
-              >
-                Contact Us
-              </Link>
-            </div>
+            <p className="text-xs sm:text-sm text-slate-500">{copy.emptyDesc}</p>
           </div>
         )}
 
-        {/* 3.1 No Search Results Match */}
-        {!isLoading && !isError && items.length > 0 && filteredItems.length === 0 && (
-          <div className="mt-10 mx-auto max-w-md rounded-2xl border border-[#0E4A6826] bg-[#FFF8EF] p-8 text-center shadow-xs">
-            <p className="font-poppins text-base font-semibold text-[#0E4A68]">
-              No questions found matching &ldquo;{searchQuery}&rdquo;
-            </p>
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#0E4A68] px-5 py-2 font-poppins text-xs font-medium text-white shadow-sm transition hover:bg-[#083952] active:scale-95 cursor-pointer"
-            >
-              Show All Questions
-            </button>
-          </div>
-        )}
-
-        {/* 4. Live Data State */}
+        {/* Clean Expandable FAQ Accordion Cards */}
         {!isLoading && !isError && filteredItems.length > 0 && (
-          <>
-            {/* Desktop View (>= 1280px): 3 Columns with Scrollable Crescent Viewport */}
-            <div className="mt-8 hidden xl:flex xl:items-start xl:justify-between xl:gap-3 2xl:gap-6">
-              {/* Left Column: Help Card - Sticky Pinned */}
-              <div className="w-[350px] 2xl:w-[380px] shrink-0 sticky top-28 self-start">
-                <FaqHelpCard dict={dict} currentLocale={locale} />
-              </div>
+          <div className="space-y-3.5">
+            {filteredItems.map((faq) => {
+              const isOpen = openId === faq.id;
+              const isVoted = votedIds.includes(faq.id);
 
-              {/* Center Column: Scrollable Viewport with Dynamic Contour & All Questions */}
-              <div className="w-[520px] 2xl:w-[560px] shrink-0 xl:-ml-4 2xl:-ml-6 flex flex-col">
-                {/* Crescent Header: Title + Quick Scroll Chevrons (no total count) */}
-                {hasManyItems && (
-                  <div className="flex items-center justify-between pb-3 px-3 text-xs text-[#0E4A6899] select-none">
-                    <span className="font-medium text-[#0E4A68]">
-                      Frequently Asked Questions
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => scrollByAmount(-102)}
-                        aria-label="Scroll up"
-                        className="h-7 w-7 rounded-full border border-[#0E4A6833] bg-[#FFF8EF] flex items-center justify-center transition-all hover:bg-[#0E4A68] hover:text-white text-[#0E4A68] shadow-2xs cursor-pointer active:scale-95"
-                      >
-                        <FiChevronUp className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => scrollByAmount(102)}
-                        aria-label="Scroll down"
-                        className="h-7 w-7 rounded-full border border-[#0E4A6833] bg-[#FFF8EF] flex items-center justify-center transition-all hover:bg-[#0E4A68] hover:text-white text-[#0E4A68] shadow-2xs cursor-pointer active:scale-95"
-                      >
-                        <FiChevronDown className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Native Scrollable Viewport with Dynamic Circle Contour */}
+              return (
                 <div
-                  ref={containerRef}
-                  onScroll={handleScroll}
-                  className="faq-scrollbar overflow-y-auto overflow-x-hidden max-h-[524px] pl-10 pr-2 py-1 space-y-3.5 select-none scroll-smooth snap-y snap-mandatory"
+                  key={faq.id}
+                  className={`rounded-2xl border bg-white transition-all overflow-hidden ${
+                    isOpen
+                      ? "border-[#0E4A68]/35 shadow-sm"
+                      : "border-[#0E4A68]/15 hover:border-[#0E4A68]/30"
+                  }`}
                 >
-                  {filteredItems.map((item, index) => {
-                    const isCurrentActive =
-                      (item.id || item.question) ===
-                      (activeItem?.id || activeItem?.question);
-
-                    const offset = getCurveOffset(index);
-
-                    return (
-                      <div
-                        key={item.id || item.question || index}
-                        style={{
-                          transform: `translateX(${offset}px)`,
-                          transition: "transform 0.15s ease-out",
-                        }}
-                        className="w-[370px] 2xl:w-[400px] snap-start will-change-transform"
-                      >
-                        <FaqAccordionItem
-                          item={item}
-                          isOpen={isCurrentActive}
-                          onToggle={() => toggleQuestion(item.id || item.question)}
-                          isDesktop
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Right Column: Solution Callout Box - Sticky Pinned */}
-              <div className="flex-1 max-w-[420px] 2xl:max-w-[450px] sticky top-28 self-start">
-                <FaqAnswerPanel item={activeItem ?? undefined} />
-              </div>
-            </div>
-
-            {/* Tablet & Mobile View (< 1280px): Clean Vertical Accordion Stack */}
-            <div className="mt-8 xl:hidden">
-              <div className="mx-auto max-w-2xl space-y-3.5">
-                {mobileDisplayItems.map((item, index) => {
-                  const isCurrentActive =
-                    (item.id || item.question) ===
-                    (activeItem?.id || activeItem?.question);
-
-                  return (
-                    <FaqAccordionItem
-                      key={item.id || item.question || index}
-                      item={item}
-                      isOpen={isCurrentActive}
-                      onToggle={() => toggleQuestion(item.id || item.question)}
-                      isDesktop={false}
-                    />
-                  );
-                })}
-              </div>
-
-              {/* Show More / Show Less Toggle (no total count numbers) */}
-              {!isSearchActive && filteredItems.length > 5 && (
-                <div className="mt-6 flex justify-center">
                   <button
                     type="button"
-                    onClick={() => setMobileExpanded((prev) => !prev)}
-                    className="inline-flex items-center justify-center rounded-xl border border-[#0E4A6840] bg-[#FFF8EF] px-5 py-2.5 font-poppins text-xs font-semibold text-[#0E4A68] shadow-2xs hover:bg-[#0E4A68] hover:text-white transition-colors cursor-pointer"
+                    onClick={() => setOpenId(isOpen ? null : faq.id)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 text-left cursor-pointer"
                   >
-                    {mobileExpanded ? "Show Less" : "View All FAQs"}
-                  </button>
-                </div>
-              )}
+                    <div className="min-w-0 space-y-1.5">
+                      {faq.faqCategoryName && (
+                        <span className="inline-flex items-center rounded-full bg-[#FFF4E0] px-2.5 py-0.5 text-[11px] font-bold text-[#B9741A]">
+                          {faq.faqCategoryName}
+                        </span>
+                      )}
+                      <h3 className="text-sm sm:text-base md:text-[17px] font-bold text-[#083952] leading-snug break-words">
+                        {faq.question}
+                      </h3>
+                    </div>
 
-              {/* Centered Help Card below questions */}
-              <div className="mt-8 flex justify-center">
-                <FaqHelpCard dict={dict} currentLocale={locale} isMobile />
-              </div>
-            </div>
-          </>
+                    <span
+                      className={`shrink-0 flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 ${
+                        isOpen
+                          ? "rotate-45 bg-[#0E4A68] text-white"
+                          : "bg-[#FFF8EF] text-[#0E4A68]"
+                      }`}
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 5v14M5 12h14"
+                        />
+                      </svg>
+                    </span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: "easeOut" }}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-slate-100 px-5 sm:px-6 pb-5 pt-4 space-y-4">
+                          <div
+                            className={`grid grid-cols-1 gap-5 ${
+                              faq.imageUrl ? "md:grid-cols-12 items-start" : ""
+                            }`}
+                          >
+                            <div
+                              className={
+                                faq.imageUrl ? "md:col-span-7 space-y-3" : "space-y-3"
+                              }
+                            >
+                              <p className="text-sm sm:text-[15px] text-[#334155] leading-relaxed whitespace-pre-line break-words">
+                                {faq.answer}
+                              </p>
+                            </div>
+
+                            {faq.imageUrl && (
+                              <div className="md:col-span-5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setLightboxImage({
+                                      url: faq.imageUrl!,
+                                      title: faq.question,
+                                    })
+                                  }
+                                  className="group relative block w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 cursor-zoom-in"
+                                >
+                                  <img
+                                    src={faq.imageUrl}
+                                    alt={faq.question}
+                                    className="w-full aspect-[16/10] object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                  />
+                                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                                    <FiMaximize2 size={12} />
+                                    <span>{copy.zoomHint}</span>
+                                  </span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Helpful Button */}
+                          <div className="flex items-center justify-end pt-2 border-t border-slate-100">
+                            <button
+                              type="button"
+                              disabled={isVoted || helpfulMutation.isPending}
+                              onClick={() => handleHelpfulClick(faq)}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                                isVoted
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default"
+                                  : "bg-slate-100 text-[#0E4A68] hover:bg-[#0E4A68]/10 cursor-pointer"
+                              }`}
+                            >
+                              <FiThumbsUp size={13} />
+                              <span>
+                                {isVoted ? copy.helpfulDone : copy.helpfulQuestion}
+                              </span>
+                              <span className="rounded-full bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#0E4A68]">
+                                {faq.helpfulCount}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         )}
+
+        {/* Need Help Inline Bar */}
+        <div className="pt-4">
+          <NeedHelpCard locale={locale} layout="inline" />
+        </div>
       </div>
+
+      {/* Fullscreen Image Lightbox */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={lightboxImage.title}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 sm:p-8"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full overflow-hidden rounded-2xl bg-[#083952] shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxImage(null)}
+                aria-label="Close image preview"
+                className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white hover:bg-black/85 transition cursor-pointer"
+              >
+                <FiX size={19} />
+              </button>
+              <img
+                src={lightboxImage.url}
+                alt={lightboxImage.title}
+                className="max-h-[80vh] w-full object-contain bg-black"
+              />
+              <div className="px-5 py-3 text-xs sm:text-sm font-semibold text-white/95">
+                {lightboxImage.title}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

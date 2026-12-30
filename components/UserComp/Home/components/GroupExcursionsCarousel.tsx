@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "framer-motion";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { GroupExcursionCard } from "@/components/UserComp/GroupExcursions/components/GroupExcursionCard";
+import { ExcursionViewMoreCard } from "@/components/UserComp/Home/components/ExcursionViewMoreCard";
 import type { GroupExcursion } from "@/components/UserComp/GroupExcursions/types";
 import type { Dictionary } from "@/shared/utils/getDictionary";
+import { useMobileCarouselPeek } from "@/features/shared/useMobileCarouselPeek";
 
 interface GroupExcursionsCarouselProps {
   excursions: GroupExcursion[];
@@ -23,11 +25,16 @@ export function GroupExcursionsCarousel({
   const suppressClickRef = useRef(false);
   const pointerStartXRef = useRef<number | null>(null);
   const [cardStep, setCardStep] = useState(0);
-  const [visibleCards, setVisibleCards] = useState(1);
+  const [maxScroll, setMaxScroll] = useState(0);
   const x = useMotionValue(0);
 
-  const maxIndex = Math.max(0, excursions.length - visibleCards);
-  const minX = -maxIndex * cardStep;
+  const minX = -maxScroll;
+
+  useMobileCarouselPeek({
+    containerRef: viewportRef,
+    x,
+    maxOffset: maxScroll,
+  });
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -40,11 +47,11 @@ export function GroupExcursionsCarousel({
 
       const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
       const step = card.offsetWidth + gap;
-      const visible = Math.max(1, Math.floor((viewport.clientWidth + gap) / step));
+      const nextMax = Math.max(0, track.scrollWidth - viewport.clientWidth);
 
       setCardStep(step);
-      setVisibleCards(visible);
-      const resizedMinX = -Math.max(0, excursions.length - visible) * step;
+      setMaxScroll(nextMax);
+      const resizedMinX = -nextMax;
       x.set(Math.max(resizedMinX, Math.min(0, x.get())));
     };
 
@@ -120,16 +127,16 @@ export function GroupExcursionsCarousel({
           ref={trackRef}
           drag="x"
           dragConstraints={{ left: minX, right: 0 }}
-          dragElastic={0.08}
+          dragElastic={0.22}
           dragMomentum
           dragTransition={{ power: 0.35, timeConstant: 500, bounceStiffness: 300, bounceDamping: 30 }}
           style={{ x, touchAction: "pan-y" }}
-          className="flex gap-4 cursor-grab select-none active:cursor-grabbing sm:gap-5"
+          className="flex items-stretch gap-4 cursor-grab select-none active:cursor-grabbing sm:gap-5"
         >
           {excursions.map((excursion) => (
             <div
               key={excursion.id}
-              className="w-full shrink-0 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+              className="w-[82%] shrink-0 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
             >
               <GroupExcursionCard
                 excursion={excursion}
@@ -139,29 +146,20 @@ export function GroupExcursionsCarousel({
               />
             </div>
           ))}
+          <div className="shrink-0 flex items-stretch">
+            <ExcursionViewMoreCard
+              href={`/${locale}/group-excursions`}
+              variant="group"
+              buttonLabel={dict.groupExcursions.viewMoreCard?.button || "View More"}
+              x={x}
+              maxScroll={maxScroll}
+            />
+          </div>
         </motion.div>
       </div>
 
       {excursions.length > 1 && (
         <>
-          <div className="mt-4 flex justify-center gap-3 sm:hidden">
-            <button
-              type="button"
-              onClick={() => move(-1)}
-              aria-label="Previous excursions"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0E4A68]/25 bg-white text-[#0E4A68] shadow-sm transition-colors hover:bg-[#0E4A68] hover:text-white focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/25"
-            >
-              <FaChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => move(1)}
-              aria-label="Next excursions"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0E4A68] text-white shadow-sm transition-colors hover:bg-[#083952] focus:outline-none focus:ring-4 focus:ring-[#0E4A68]/35"
-            >
-              <FaChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </button>
-          </div>
           <motion.button
             type="button"
             onClick={() => move(-1)}

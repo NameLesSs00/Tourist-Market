@@ -13,12 +13,14 @@ interface PrivateExcursionCardProps {
   excursion: PrivateExcursion;
   locale?: string;
   index?: number;
+  showShadow?: boolean;
 }
 
 export function PrivateExcursionCard({
   excursion,
   locale = "en",
   index = 0,
+  showShadow = true,
 }: PrivateExcursionCardProps) {
   const dict = useClientDictionary();
   const t = dict.privateExcursions.grid;
@@ -66,9 +68,13 @@ export function PrivateExcursionCard({
         backgroundColor: "#FFFFFF",
         borderRadius: "12px",
         border: "0.5px solid #888888",
-        boxShadow: "0px 2px 20px 2px rgba(0, 0, 0, 0.2)",
+        boxShadow: showShadow ? "0px 2px 20px 2px rgba(0, 0, 0, 0.2)" : undefined,
       }}
-      className="group relative w-full flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0px_8px_30px_rgba(0,0,0,0.25)]"
+      className={`group relative w-full h-full flex flex-col overflow-hidden transition-all duration-300 ${
+        showShadow
+          ? "hover:-translate-y-1 hover:shadow-[0px_8px_30px_rgba(0,0,0,0.25)]"
+          : "hover:border-[#0E4A68]/50"
+      }`}
     >
       {/* 1. Excursion Image Banner with Pill Badge */}
       <div className="relative w-full h-[220px] sm:h-[240px] overflow-hidden bg-slate-100 flex items-center justify-center">
@@ -195,26 +201,35 @@ export function PrivateExcursionCard({
           );
         })()}
 
-        {/* View Details Action Button */}
-        <Link
-          href={targetLink}
-          style={{
-            backgroundColor: "#DE7423",
-            border: "0.31px solid #DE7423",
-            boxShadow: "0px 2px 20px 2px rgba(0, 0, 0, 0.25)",
-            borderRadius: "8px",
-          }}
-          className="w-full mt-1 py-2.5 px-4 text-white font-poppins text-sm font-semibold tracking-wide text-center transition-all duration-200 hover:brightness-105 active:scale-[0.99] block cursor-pointer"
-        >
-          {t.viewDetails || "View Details"}
-        </Link>
+        {/* Dual Action Buttons: View Details + Book Now */}
+        <div className="relative z-20 grid grid-cols-2 gap-2.5 mt-1">
+          <Link
+            href={targetLink}
+            className="py-2.5 px-2.5 rounded-[10px] border border-[#0E4A68] bg-white hover:bg-[#0E4A68] text-[#0E4A68] hover:text-white font-poppins text-xs sm:text-sm font-semibold text-center whitespace-nowrap transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          >
+            {t.viewDetails || "View Details"}
+          </Link>
+          <Link
+            href={`${targetLink}#booking-section`}
+            className="py-2.5 px-2.5 rounded-[10px] bg-[#D48C28] hover:bg-[#B9741A] text-white font-poppins text-xs sm:text-sm font-semibold text-center whitespace-nowrap shadow-sm transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          >
+            {dict.privateExcursions?.details?.sidebar?.bookNow ||
+              (locale === "fr"
+                ? "Réserver"
+                : locale === "de"
+                ? "Jetzt buchen"
+                : locale === "ru"
+                ? "Забронировать"
+                : "Book Now")}
+          </Link>
+        </div>
       </div>
 
       {/* Entire Card Clickable Overlay */}
       <Link
         href={targetLink}
         aria-label={`${t.viewDetails || "View details"} - ${title}`}
-        className="absolute inset-0 z-0 opacity-0"
+        className="absolute inset-0 z-10 opacity-0 cursor-pointer"
         tabIndex={-1}
       />
     </motion.div>

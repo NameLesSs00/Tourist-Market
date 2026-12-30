@@ -11,6 +11,7 @@ import {
   FaqSection,
 } from "@/components/UserComp/Home";
 import { JsonLd } from "@/components/UserComp/Shared/JsonLd";
+import { HomeBannerModal } from "@/components/UserComp/Home/components/HomeBannerModal";
 import { FallbackHeadingScope } from "@/components/UserComp/Shared/ContentHeading";
 import { homeGraph } from "@/features/seo/structuredData";
 import { buildMetadata } from "@/shared/utils/localizedMetadata";
@@ -41,6 +42,7 @@ async function HomeResolved({ params }: PageProps) {
   const { local } = await params;
   return (
     <>
+      <HomeBannerModal locale={local} />
       <HeroSection locale={local} />
       <HomeFilterSection locale={local} />
       <GroupExcursionsHomeSection locale={local} />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { extractErrorMessage } from "@/features/auth/useAuth";
 import {
@@ -23,6 +23,7 @@ import { PrivateDetailsRelated } from "./PrivateDetailsRelated";
 import { PrivateBookingForm, type PrivateConfirmedTicket } from "./PrivateBookingForm";
 import { BookingConfirmationCard as PrivateBookingConfirmationCard } from "./booking/BookingConfirmationCard";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { useScrollToBookingSection } from "@/features/shared/useScrollToHash";
 
 interface PrivateDetailsSectionProps {
   excursionId?: string;
@@ -42,6 +43,7 @@ export function PrivateDetailsSection({
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [confirmedTicket, setConfirmedTicket] = useState<PrivateConfirmedTicket | null>(null);
   const pushedBookingHistoryRef = useRef(false);
+  const autoOpenedBookingRef = useRef(false);
 
   // Pressing the browser Back button while in the booking form returns one step
   // back to the trip details instead of leaving the page.
@@ -74,6 +76,25 @@ export function PrivateDetailsSection({
     () => (data ? mapPrivateExcursionFullDetail(data, locale, dict) : null),
     [data, locale, dict]
   );
+
+  // Auto-open the booking form synchronously before paint when navigated via "Book Now" (#booking-section)
+  useLayoutEffect(() => {
+    if (isLoading || !detail || autoOpenedBookingRef.current) return;
+    if (typeof window !== "undefined" && window.location.hash === "#booking-section") {
+      autoOpenedBookingRef.current = true;
+      if (!pushedBookingHistoryRef.current) {
+        window.history.pushState({ bookingOpen: true }, "");
+        pushedBookingHistoryRef.current = true;
+      }
+      setConfirmedTicket(null);
+      setIsBookingOpen(true);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [isLoading, detail]);
+
+  useEffect(() => {
+    autoOpenedBookingRef.current = false;
+  }, [identifier]);
 
   const { data: relatedExcursions = [] } = useRelatedPrivateExcursionsQuery(
     detail?.id || identifier,
@@ -232,7 +253,10 @@ export function PrivateDetailsSection({
 
                 {/* Mobile / Tablet Booking Sidebar (hidden after booking confirmation) */}
                 {!isBookingConfirmed && (
-                  <div className="block lg:hidden">
+                  <div
+                    data-booking-section="true"
+                    className="block lg:hidden scroll-mt-28"
+                  >
                     <PrivateDetailsBookingSidebar
                       excursionId={detail.id}
                       excursionTitle={detail.title}
@@ -303,7 +327,10 @@ export function PrivateDetailsSection({
 
           {/* --- RIGHT COLUMN: BOOKING SIDEBAR (hidden after booking confirmation) --- */}
           {!isBookingConfirmed && (
-            <div className="hidden lg:block lg:col-span-4 lg:self-stretch">
+            <div
+              data-booking-section="true"
+              className="hidden lg:block lg:col-span-4 lg:self-stretch scroll-mt-28"
+            >
               <PrivateDetailsBookingSidebar
                 excursionId={detail.id}
                 excursionTitle={detail.title}

@@ -5,6 +5,7 @@ import type {
   PrivateExcursionListResponse,
   PrivateExcursionQueryParams,
 } from "@/models/privateExcursion";
+import { sortTripsByDestinationOrder } from "@/shared/utils/tripDestinationOrder";
 
 export const CLIENT_PRIVATE_EXCURSIONS_KEY = ["client", "private-excursions"] as const;
 
@@ -22,11 +23,19 @@ export function useClientPrivateExcursionsQuery(
   return useQuery<PrivateExcursionListResponse>({
     queryKey: [...CLIENT_PRIVATE_EXCURSIONS_KEY, "list", params, locale, currency],
     queryFn: async () => {
-      return await getClientPrivateExcursions({
+      const res = await getClientPrivateExcursions({
         lang: locale,
         currency,
         ...params,
       });
+      return {
+        ...res,
+        items: sortTripsByDestinationOrder(
+          res.items ?? [],
+          (item) => `${item.title || ""} ${item.slug || ""}`,
+          (item) => (item as { displayOrder?: number }).displayOrder
+        ),
+      };
     },
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
@@ -48,13 +57,21 @@ export function useClientInfinitePrivateExcursionsQuery(
   return useInfiniteQuery<PrivateExcursionListResponse>({
     queryKey: [...CLIENT_PRIVATE_EXCURSIONS_KEY, "infinite", params, locale, currency],
     queryFn: async ({ pageParam = 1 }) => {
-      return await getClientPrivateExcursions({
+      const res = await getClientPrivateExcursions({
         lang: locale,
         currency,
         ...params,
         page: pageParam as number,
         pageSize,
       });
+      return {
+        ...res,
+        items: sortTripsByDestinationOrder(
+          res.items ?? [],
+          (item) => `${item.title || ""} ${item.slug || ""}`,
+          (item) => (item as { displayOrder?: number }).displayOrder
+        ),
+      };
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {

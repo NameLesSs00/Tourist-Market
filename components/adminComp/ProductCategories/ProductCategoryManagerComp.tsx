@@ -11,10 +11,12 @@ import {
 import {
   ConfirmDialog,
   DataTable,
+  OrderCell,
   PageHeader,
   SearchInput,
   type DataTableColumn,
 } from "@/components/adminComp/Shared";
+import { useReorderProductCategoriesMutation } from "@/features/shared/useSwapReorder";
 import { ProductCategoryFormPanel } from "./ProductCategoryFormPanel";
 import {
   useCreateProductCategoryMutation,
@@ -71,6 +73,24 @@ export function ProductCategoryManagerComp() {
   const items = pagedData?.items ?? [];
   const totalCount = pagedData?.totalCount ?? items.length;
   const totalPages = Math.max(1, pagedData?.totalPages ?? 1);
+  const reorderMutation = useReorderProductCategoriesMutation();
+
+  const handleReorderCategory = (targetRow: ProductCategoryItem, newOrder: number) => {
+    const sorted = [...items].sort(
+      (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+    );
+    const currentIndex = sorted.findIndex((c) => c.id === targetRow.id);
+    if (currentIndex === -1) return;
+    const targetIndex = Math.max(0, Math.min(sorted.length - 1, newOrder - 1));
+    if (targetIndex === currentIndex) return;
+    const [moved] = sorted.splice(currentIndex, 1);
+    sorted.splice(targetIndex, 0, moved);
+    const payload = sorted.map((c, idx) => ({
+      id: String(c.id),
+      displayOrder: idx + 1,
+    }));
+    reorderMutation.mutate(payload);
+  };
 
   const handleCreateSubmit = (data: {
     body: ProductCategoryUpsertRequest;
@@ -105,6 +125,18 @@ export function ProductCategoryManagerComp() {
 
   // Full-width columns configuration
   const columns: DataTableColumn<ProductCategoryItem>[] = [
+    {
+      key: "displayOrder",
+      header: "Order",
+      className: "w-32",
+      render: (row) => (
+        <OrderCell
+          order={row.displayOrder ?? 1}
+          disabled={reorderMutation.isPending}
+          onChangeOrder={(next) => handleReorderCategory(row, next)}
+        />
+      ),
+    },
     {
       key: "imageUrl",
       header: "Cover Image",

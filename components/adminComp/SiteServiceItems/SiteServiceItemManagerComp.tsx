@@ -22,6 +22,7 @@ import {
   useUpdateSiteServiceSubItemMutation,
 } from "@/features/siteServiceItems/useSiteServiceItems";
 import { useSiteServicesQuery } from "@/features/siteServices/useSiteServices";
+import { useSwapReorderMutation } from "@/features/shared/useSwapReorder";
 import { SiteServiceItemFormPanel } from "./SiteServiceItemFormPanel";
 import { createSiteServiceItemColumns } from "./components";
 
@@ -86,6 +87,7 @@ export function SiteServiceItemManagerComp() {
   const updateMutation = useUpdateSiteServiceSubItemMutation();
   const deleteMutation = useDeleteSiteServiceSubItemMutation();
   const restoreMutation = useRestoreSiteServiceSubItemMutation();
+  const reorderMutation = useSwapReorderMutation("sub-service", "Service item");
 
   const currentQuery = isDeletedTab ? deletedQuery : activeQuery;
   const pagedData = currentQuery.data;
@@ -101,8 +103,11 @@ export function SiteServiceItemManagerComp() {
         onRestore: (item) => setRestoreTarget(item),
         isRestoring: restoreMutation.isPending,
         onManageFaqs: (item) => setFaqTarget({ id: item.id, title: item.title }),
+        onReorder: (item, newDisplayOrder) =>
+          reorderMutation.mutate({ id: item.id, newDisplayOrder }),
+        isReordering: reorderMutation.isPending,
       }),
-    [serviceMap, isDeletedTab, restoreMutation.isPending]
+    [serviceMap, isDeletedTab, restoreMutation.isPending, reorderMutation]
   );
 
   const handleCreateSubmit = (data: {

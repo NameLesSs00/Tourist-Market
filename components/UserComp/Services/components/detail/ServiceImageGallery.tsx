@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { FiCamera } from "react-icons/fi";
 import { SERVICE_FALLBACK_IMAGE } from "@/features/siteServiceItems/usePublicServiceItems";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { MobileSwipeImageTrack } from "@/components/UserComp/Shared/MobileSwipeImageTrack";
 import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface ServiceImageGalleryProps {
@@ -48,19 +50,53 @@ export function ServiceImageGallery({
           <ShareButton title={title} />
         </div>
 
-        <Image
-          src={activeSrc}
-          alt={`${title} - Photo ${activeIndex + 1}`}
-          fill
-          priority
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 960px"
-          onError={() => {
-            setFailedIndices((prev) => ({ ...prev, [activeIndex]: true }));
-          }}
-          className={`transition-all duration-300 ${
-            isFallback ? "object-contain p-8 sm:p-12 opacity-60" : "object-cover object-center"
-          }`}
+        {/* Mobile (< md): Native Horizontal Scroll-Snap Carousel */}
+        <MobileSwipeImageTrack
+          images={displayImages}
+          activeIndex={activeIndex}
+          onIndexChange={setActiveIndex}
+          getAlt={(idx) => `${title} - Photo ${idx + 1}`}
+          getSrc={(img, idx) =>
+            failedIndices[idx] ? SERVICE_FALLBACK_IMAGE : img || SERVICE_FALLBACK_IMAGE
+          }
+          getImageClassName={(src) =>
+            src === SERVICE_FALLBACK_IMAGE
+              ? "object-contain p-8 sm:p-12 opacity-60"
+              : "object-cover object-center"
+          }
+          onImageError={(idx) =>
+            setFailedIndices((prev) => ({ ...prev, [idx]: true }))
+          }
         />
+
+        {/* Desktop (md+): Active Featured Image */}
+        <div className="hidden md:block absolute inset-0">
+          <Image
+            src={activeSrc}
+            alt={`${title} - Photo ${activeIndex + 1}`}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 960px"
+            onError={() => {
+              setFailedIndices((prev) => ({ ...prev, [activeIndex]: true }));
+            }}
+            className={`transition-all duration-300 ${
+              isFallback ? "object-contain p-8 sm:p-12 opacity-60" : "object-cover object-center"
+            }`}
+          />
+        </div>
+
+        {/* Mobile Counter Pill when multiple images */}
+        {displayImages.length > 1 && (
+          <div
+            className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 text-white text-xs font-medium backdrop-blur-sm shadow pointer-events-none"
+          >
+            <FiCamera size={13} className="text-white" />
+            <span>
+              {activeIndex + 1}/{displayImages.length}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Thumbnails Row if multiple images */}

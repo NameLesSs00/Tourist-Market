@@ -262,3 +262,31 @@ footer button {
     filter: drop-shadow(0px 4px 30px rgba(0, 0, 0, 0.08));
   }
 }
+
+
+/* Smooth continuous News Ticker marquee under Header */
+@keyframes news-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.news-marquee-track {
+  animation-name: news-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.group:hover .news-marquee-track,
+.group:focus-within .news-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-marquee-track {
+    animation: none;
+  }
+}

@@ -27,16 +27,6 @@ export function EntityFaqSection({
     `${dict.faq?.titlePrefix || ""} ${dict.faq?.titleAccent || ""}`.trim() ||
     "Frequently Asked Questions";
 
-  const emptyByEntity = dict.faq?.emptyByEntity;
-  const emptyText =
-    entityType === "SubService"
-      ? emptyByEntity?.subService || "No FAQs for this service yet."
-      : entityType === "Product"
-      ? emptyByEntity?.product || "No FAQs for this product yet."
-      : entityType === "Transfer"
-      ? emptyByEntity?.transfer || "No FAQs for transfer services yet."
-      : emptyByEntity?.website || "No FAQs available yet.";
-
   const needsEntityId = entityType === "SubService" || entityType === "Product";
   const enabled = !needsEntityId || Boolean(entityId);
 
@@ -82,71 +72,65 @@ export function EntityFaqSection({
         </h2>
       </div>
 
-      {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#0E4A68]/20 bg-white/80 px-5 py-8 text-center">
-          <p className="text-sm font-medium text-[#64748B]">{emptyText}</p>
-        </div>
-      ) : (
-        <div className="space-y-2.5 sm:space-y-3">
-          {items.map((faq, index) => {
-            const isOpen = openIndex === index;
-            return (
-              <div
-                key={faq.id || index}
-                className={`rounded-xl border bg-white transition-colors overflow-hidden ${
-                  isOpen
-                    ? "border-[#0E4A68]/35 shadow-xs"
-                    : "border-[#0E4A68]/15 hover:border-[#0E4A68]/30"
-                }`}
+      <div className="space-y-2.5 sm:space-y-3">
+        {items.map((faq, index) => {
+          const isOpen = openIndex === index;
+          return (
+            <div
+              key={faq.id || index}
+              className={`rounded-xl border bg-white transition-colors overflow-hidden ${
+                isOpen
+                  ? "border-[#0E4A68]/35 shadow-xs"
+                  : "border-[#0E4A68]/15 hover:border-[#0E4A68]/30"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer"
               >
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer"
+                <span className="font-poppins text-xs sm:text-sm md:text-base font-semibold text-[#0E4A68] break-words">
+                  {faq.question}
+                </span>
+                <span
+                  className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full transition-all duration-200 ${
+                    isOpen
+                      ? "rotate-45 bg-[#0E4A68] text-white"
+                      : "bg-[#FFF8EF] text-[#0E4A68]"
+                  }`}
                 >
-                  <span className="font-poppins text-xs sm:text-sm md:text-base font-semibold text-[#0E4A68] break-words">
-                    {faq.question}
-                  </span>
-                  <span
-                    className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full transition-all duration-200 ${
-                      isOpen
-                        ? "rotate-45 bg-[#0E4A68] text-white"
-                        : "bg-[#FFF8EF] text-[#0E4A68]"
-                    }`}
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    viewBox="0 0 24 24"
                   >
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
-                    </svg>
-                  </span>
-                </button>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2, ease: "easeOut" }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-4 sm:px-5 pb-4 pt-2 text-xs sm:text-sm text-[#475569] leading-relaxed border-t border-[#0E4A68]/10 whitespace-pre-line">
-                        {faq.answer}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-4 sm:px-5 pb-4 pt-2 text-xs sm:text-sm text-[#475569] leading-relaxed border-t border-[#0E4A68]/10 whitespace-pre-line">
+                      {faq.answer}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronLeft, FiChevronRight, FiCamera } from "react-icons/fi";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { MobileSwipeImageTrack } from "@/components/UserComp/Shared/MobileSwipeImageTrack";
 import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface PrivateDetailsGalleryProps {
@@ -55,25 +56,36 @@ export function PrivateDetailsGallery({
         }}
         onClick={() => setLightboxOpen(true)}
       >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeIndex}
-            initial={{ opacity: 0.85 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0.9 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="absolute inset-0"
-          >
-            <Image
-              src={safeImages[activeIndex]}
-              alt={`${title} - ${t.photoCount || "Photo"} ${activeIndex + 1}`}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 55vw"
-              className="object-cover"
-            />
-          </motion.div>
-        </AnimatePresence>
+        {/* Mobile (< md): Native Horizontal Scroll-Snap Carousel */}
+        <MobileSwipeImageTrack
+          images={safeImages}
+          activeIndex={activeIndex}
+          onIndexChange={setActiveIndex}
+          getAlt={(idx) => `${title} - ${t.photoCount || "Photo"} ${idx + 1}`}
+        />
+
+        {/* Desktop (md+): Animated Featured Image */}
+        <div className="hidden md:block absolute inset-0">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeIndex}
+              initial={{ opacity: 0.85 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0.9 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              className="absolute inset-0"
+            >
+              <Image
+                src={safeImages[activeIndex]}
+                alt={`${title} - ${t.photoCount || "Photo"} ${activeIndex + 1}`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 55vw"
+                className="object-cover"
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
         {/* Top-Left Badge */}
         {resolvedBadge && (
@@ -92,26 +104,32 @@ export function PrivateDetailsGallery({
           <ShareButton title={title} />
         </div>
 
-        {/* Bottom Navigation Row: Prev Arrow + Counter Pill + Next Arrow */}
+        {/* Bottom Navigation Row: Prev Arrow (Desktop) + Counter Pill + Next Arrow (Desktop) */}
         <div
-          className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none"
+          className={`absolute bottom-4 left-4 right-4 z-10 flex items-center ${
+            safeImages.length > 1
+              ? "justify-center md:justify-between"
+              : "justify-center"
+          } pointer-events-none`}
           onClick={(event) => event.stopPropagation()}
         >
-          <motion.button
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.94 }}
-            type="button"
-            onClick={handlePrev}
-            aria-label={t.prevImage || "Previous image"}
-            className="pointer-events-auto w-9 h-9 flex items-center justify-center text-[#0E4A68] shadow-sm cursor-pointer"
-            style={{
-              background: "#F5F5F5",
-              border: "0.39px solid rgba(0, 0, 0, 0.4)",
-              borderRadius: "15.65px",
-            }}
-          >
-            <FiChevronLeft size={20} />
-          </motion.button>
+          {safeImages.length > 1 && (
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.94 }}
+              type="button"
+              onClick={handlePrev}
+              aria-label={t.prevImage || "Previous image"}
+              className="pointer-events-auto hidden md:flex w-9 h-9 items-center justify-center text-[#0E4A68] shadow-sm cursor-pointer"
+              style={{
+                background: "#F5F5F5",
+                border: "0.39px solid rgba(0, 0, 0, 0.4)",
+                borderRadius: "15.65px",
+              }}
+            >
+              <FiChevronLeft size={20} />
+            </motion.button>
+          )}
 
           <div className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-black/60 text-white text-[13px] font-medium flex items-center gap-1.5 backdrop-blur-sm shadow">
             <FiCamera size={14} className="text-white" />
@@ -120,21 +138,23 @@ export function PrivateDetailsGallery({
             </span>
           </div>
 
-          <motion.button
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.94 }}
-            type="button"
-            onClick={handleNext}
-            aria-label={t.nextImage || "Next image"}
-            className="pointer-events-auto w-9 h-9 flex items-center justify-center text-[#0E4A68] shadow-sm cursor-pointer"
-            style={{
-              background: "#F5F5F5",
-              border: "0.39px solid rgba(0, 0, 0, 0.4)",
-              borderRadius: "15.65px",
-            }}
-          >
-            <FiChevronRight size={20} />
-          </motion.button>
+          {safeImages.length > 1 && (
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.94 }}
+              type="button"
+              onClick={handleNext}
+              aria-label={t.nextImage || "Next image"}
+              className="pointer-events-auto hidden md:flex w-9 h-9 items-center justify-center text-[#0E4A68] shadow-sm cursor-pointer"
+              style={{
+                background: "#F5F5F5",
+                border: "0.39px solid rgba(0, 0, 0, 0.4)",
+                borderRadius: "15.65px",
+              }}
+            >
+              <FiChevronRight size={20} />
+            </motion.button>
+          )}
         </div>
       </div>
 

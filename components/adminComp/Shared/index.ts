@@ -9,6 +9,7 @@ export * from "./DataTable";
 export * from "./EntityFormPanel";
 export * from "./ExcursionGalleryCard";
 export * from "./ExcursionImagesPanel";
+export * from "./OrderCell";
 export * from "./PageHeader";
 export * from "./ReviewReplyEditor";
 export * from "./SlidePanel";

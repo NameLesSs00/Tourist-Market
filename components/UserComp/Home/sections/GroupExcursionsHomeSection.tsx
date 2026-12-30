@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { GroupExcursionsCarousel } from "@/components/UserComp/Home/components/GroupExcursionsCarousel";
+import { GoldenCtaButton } from "@/components/UserComp/Shared/GoldenCtaButton";
 import { useClientGroupExcursionsQuery } from "@/features/groupExcursions/useClientGroupExcursions";
 import { mapBackendGroupExcursionToCard } from "@/components/UserComp/GroupExcursions/utils/groupExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
@@ -166,21 +167,10 @@ export function GroupExcursionsHomeSection({
               transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }}
               className="mt-8 flex justify-center sm:mt-12"
             >
-              <motion.div
-                whileHover={{ scale: 1.04, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.2 }}
-              >
-                <Link
-                  href={`/${locale}/group-excursions`}
-                  className="inline-flex items-center justify-center bg-[#165F84] hover:bg-[#0E4A68] text-white font-poppins font-semibold text-sm sm:text-base py-3 px-10 rounded-[14px] shadow-[0px_4px_16px_rgba(0,0,0,0.2)] transition-colors cursor-pointer"
-                  style={{
-                    boxShadow: "0px 4px 16px 0px rgba(0, 0, 0, 0.2)",
-                  }}
-                >
-                  {t.viewAll}
-                </Link>
-              </motion.div>
+              <GoldenCtaButton
+                href={`/${locale}/group-excursions`}
+                label={t.viewAll}
+              />
             </motion.div>
           </>
         )}

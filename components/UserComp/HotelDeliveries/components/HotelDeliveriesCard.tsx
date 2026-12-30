@@ -164,13 +164,16 @@ export function HotelDeliveriesCard({
         )}
 
         {/* Price & Cart Icon */}
-        <div className="flex items-center justify-between gap-1">
-          <p className="text-[13px] sm:text-[15px] lg:text-[16px] font-bold text-[#0E4A68]">
+        <div className="relative z-20 flex items-center justify-between gap-1">
+          <Link href={productHref} className="text-[13px] sm:text-[15px] lg:text-[16px] font-bold text-[#0E4A68] hover:underline">
             {priceFormatted}
-          </p>
+          </Link>
           <button
             type="button"
-            onClick={() => onAddToCart?.(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToCart?.(product);
+            }}
             aria-label={t.ariaAddToCart.replace("{title}", title)}
             className="p-0.5 sm:p-1 text-[#0E4A68] hover:opacity-80 transition-opacity cursor-pointer shrink-0 active:scale-95"
           >
@@ -182,6 +185,34 @@ export function HotelDeliveriesCard({
               className="object-contain w-3.5 h-3.5 sm:w-4 sm:h-4"
             />
           </button>
+        </div>
+
+        {/* Dual Action Buttons: View Details + Book Now */}
+        <div className="relative z-20 mt-2 grid grid-cols-2 gap-1.5 sm:gap-2">
+          <Link
+            href={productHref}
+            className="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-lg border border-[#0E4A68] bg-white hover:bg-[#0E4A68] text-[#0E4A68] hover:text-white text-[10.5px] sm:text-xs font-semibold text-center whitespace-nowrap transition-colors active:scale-[0.98]"
+          >
+            {locale === "fr"
+              ? "Voir détails"
+              : locale === "de"
+              ? "Details"
+              : locale === "ru"
+              ? "Подробнее"
+              : "View Details"}
+          </Link>
+          <Link
+            href={`${productHref}#booking-section`}
+            className="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-lg bg-[#D48C28] hover:bg-[#B9741A] text-white text-[10.5px] sm:text-xs font-semibold text-center whitespace-nowrap shadow-2xs transition-colors active:scale-[0.98]"
+          >
+            {locale === "fr"
+              ? "Réserver"
+              : locale === "de"
+              ? "Jetzt buchen"
+              : locale === "ru"
+              ? "Заказать"
+              : "Book Now"}
+          </Link>
         </div>
       </div>
     </motion.div>

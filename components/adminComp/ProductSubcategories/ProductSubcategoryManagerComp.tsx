@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
-  FiHash,
   FiImage,
   FiLayers,
   FiShoppingBag,
@@ -11,6 +10,7 @@ import {
 import {
   ConfirmDialog,
   DataTable,
+  OrderCell,
   PageHeader,
   SearchInput,
   type DataTableColumn,
@@ -23,6 +23,7 @@ import {
   useUpdateProductSubcategoryMutation,
 } from "@/features/productSubcategories/useProductSubcategories";
 import { useAllProductCategoriesQuery } from "@/features/productCategories/useProductCategoryAdmin";
+import { useSwapReorderMutation } from "@/features/shared/useSwapReorder";
 import { LANG_FLAGS } from "@/models/localization";
 import type { ProductCategoryItem } from "@/models/productCategory";
 import type {
@@ -71,6 +72,10 @@ export function ProductSubcategoryManagerComp() {
   const createMutation = useCreateProductSubcategoryMutation();
   const updateMutation = useUpdateProductSubcategoryMutation();
   const deleteMutation = useDeleteProductSubcategoryMutation();
+  const reorderMutation = useSwapReorderMutation(
+    "product-subcategory",
+    "Product subcategory"
+  );
 
   const [formTarget, setFormTarget] = useState<
     ProductSubcategoryItem | null | undefined
@@ -123,6 +128,20 @@ export function ProductSubcategoryManagerComp() {
 
   const columns: DataTableColumn<ProductSubcategoryItem>[] = [
     {
+      key: "order",
+      header: "Order",
+      className: "w-32",
+      render: (item) => (
+        <OrderCell
+          order={item.displayOrder ?? 1}
+          disabled={reorderMutation.isPending}
+          onChangeOrder={(newDisplayOrder) =>
+            reorderMutation.mutate({ id: String(item.id), newDisplayOrder })
+          }
+        />
+      ),
+    },
+    {
       key: "photo",
       header: "Photo",
       className: "w-20",
@@ -169,16 +188,6 @@ export function ProductSubcategoryManagerComp() {
           </span>
         );
       },
-    },
-    {
-      key: "order",
-      header: "Order",
-      render: (item) => (
-        <span className="inline-flex items-center gap-1 rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-mono font-medium text-[#475569]">
-          <FiHash className="h-3 w-3" />
-          {item.displayOrder ?? 0}
-        </span>
-      ),
     },
     {
       key: "items",

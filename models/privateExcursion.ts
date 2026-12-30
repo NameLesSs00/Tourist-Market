@@ -74,7 +74,7 @@ export interface PrivateExcursionUpsertRequest {
   durationHours: number;
   videoUrl: string;
   isFeatured: boolean;
-  isActive: boolean;
+  isActive?: boolean;
   title: LocalizedText;
   subtitle: LocalizedText;
   excursionType: LocalizedText;
@@ -91,7 +91,7 @@ export interface PrivateExcursionAllLanguagesDetail {
   durationHours: number;
   videoUrl: string;
   isFeatured: boolean;
-  isActive: boolean;
+  isActive?: boolean;
   title: LocalizedText;
   subtitle: LocalizedText;
   excursionType: LocalizedText;

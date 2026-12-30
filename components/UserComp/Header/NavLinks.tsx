@@ -228,6 +228,17 @@ export function NavLinks({
           {nav.contact}
         </Link>
       </motion.div>
+
+      {/* Track Booking */}
+      <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}>
+        <Link
+          href={`/${currentLocale}/track-booking`}
+          onClick={handleNavClick}
+          className={navItemClass}
+        >
+          {nav.trackBooking}
+        </Link>
+      </motion.div>
     </nav>
   );
 }

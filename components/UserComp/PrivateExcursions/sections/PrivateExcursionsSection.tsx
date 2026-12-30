@@ -12,6 +12,7 @@ import { useClientInfinitePrivateExcursionsQuery } from "@/features/privateExcur
 import { useExcursionCategoriesQuery } from "@/features/groupExcursions/useClientGroupExcursions";
 import { mapBackendPrivateExcursionToCard } from "../utils/privateExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { sortTripsByDestinationOrder } from "@/shared/utils/tripDestinationOrder";
 
 interface PrivateExcursionsSectionProps {
   locale?: string;
@@ -154,7 +155,10 @@ export function PrivateExcursionsSection({
       }
     }
 
-    return items;
+    return sortTripsByDestinationOrder(
+      items,
+      (item) => `${item.title || ""} ${item.slug || ""}`
+    );
   }, [allLoadedExcursions, filterValues]);
 
   // 7. Setup IntersectionObserver on sentinel element for endless scrolling

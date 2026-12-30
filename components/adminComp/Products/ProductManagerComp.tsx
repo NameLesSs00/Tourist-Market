@@ -18,6 +18,7 @@ import {
 } from "@/features/products/useProductAdmin";
 import { useProductSubcategoriesQuery } from "@/features/productSubcategories/useProductSubcategories";
 import { createProductColumns } from "./components";
+import { useSwapReorderMutation } from "@/features/shared/useSwapReorder";
 import { ProductFormPanel } from "./ProductFormPanel";
 import { EntityFaqsPanel, type EntityFaqTarget } from "@/components/adminComp/Shared/EntityFaqsPanel";
 
@@ -70,6 +71,7 @@ export function ProductManagerComp() {
   const updateMutation = useUpdateProductMutation();
   const deleteMutation = useDeleteProductMutation();
   const restoreMutation = useRestoreProductMutation();
+  const reorderMutation = useSwapReorderMutation("product", "Product");
 
   const currentQuery = isDeletedTab ? deletedQuery : activeQuery;
   const pagedData = currentQuery.data?.data;
@@ -85,8 +87,11 @@ export function ProductManagerComp() {
         onRestore: (item) => setRestoreTarget(item),
         isRestoring: restoreMutation.isPending,
         onManageFaqs: (item) => setFaqTarget({ id: String(item.id), title: item.title }),
+        onReorder: (id, newDisplayOrder) =>
+          reorderMutation.mutate({ id, newDisplayOrder }),
+        isReordering: reorderMutation.isPending,
       }),
-    [subCategoryMap, isDeletedTab, restoreMutation.isPending]
+    [subCategoryMap, isDeletedTab, restoreMutation.isPending, reorderMutation]
   );
 
   const handleCreate = (data: {

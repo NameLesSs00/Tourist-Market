@@ -8,6 +8,7 @@ import { FiClock, FiStar } from "react-icons/fi";
 import type { PrivateExcursion } from "../types";
 import { PRIVATE_EXCURSION_FALLBACK_IMAGE } from "../utils/privateExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { sortTripsByDestinationOrder } from "@/shared/utils/tripDestinationOrder";
 
 interface PrivateDetailsRelatedProps {
   excursions: PrivateExcursion[];
@@ -21,7 +22,10 @@ export function PrivateDetailsRelated({
   const dict = useClientDictionary();
   const t = dict.privateExcursions.details.related;
 
-  const displayExcursions = (excursions || []).slice(0, 3);
+  const displayExcursions = sortTripsByDestinationOrder(
+    excursions || [],
+    (trip) => `${trip.title || ""} ${trip.slug || ""}`
+  ).slice(0, 3);
 
   if (displayExcursions.length === 0) return null;
 
@@ -54,14 +58,19 @@ export function PrivateDetailsRelated({
               transition={{ duration: 0.4, delay: idx * 0.08, ease: "easeOut" }}
               className="h-full"
             >
-              <Link
-                href={targetUrl}
-                className="bg-white rounded-2xl overflow-hidden flex flex-col justify-between h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group cursor-pointer block text-inherit no-underline select-none"
+              <div
+                className="relative bg-white rounded-2xl overflow-hidden flex flex-col justify-between h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group select-none cursor-pointer"
                 style={{
                   boxShadow: "0px 4px 20px 0px rgba(0, 0, 0, 0.08)",
                   border: "0.8px solid #EFEFEF",
                 }}
               >
+                <Link
+                  href={targetUrl}
+                  aria-label={`${t.viewDetails || "View Details"} - ${item.title}`}
+                  className="absolute inset-0 z-10"
+                  tabIndex={-1}
+                />
                 <div>
                   {/* Image & Badge */}
                   <div className="relative w-full aspect-[16/10] overflow-hidden bg-gray-100">
@@ -109,14 +118,31 @@ export function PrivateDetailsRelated({
                   </div>
                 </div>
 
-                {/* CTA */}
-                <div className="p-5 sm:p-6 pt-2">
-                  {/* View Details Action Button */}
-                  <div className="mt-2 w-full py-3 rounded-xl bg-[#DE7423] group-hover:bg-[#C9641B] text-white font-bold text-[15px] flex items-center justify-center transition-colors shadow-sm active:scale-[0.99]">
-                    {t.viewDetails || "View Details"}
+                {/* Dual Action Buttons: View Details + Book Now */}
+                <div className="relative z-20 p-5 sm:p-6 pt-2">
+                  <div className="mt-2 grid grid-cols-2 gap-2.5">
+                    <Link
+                      href={targetUrl}
+                      className="py-2.5 px-2.5 rounded-xl border border-[#0E4A68] bg-white hover:bg-[#0E4A68] text-[#0E4A68] hover:text-white font-semibold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition-colors active:scale-[0.98]"
+                    >
+                      {t.viewDetails || "View Details"}
+                    </Link>
+                    <Link
+                      href={`${targetUrl}#booking-section`}
+                      className="py-2.5 px-2.5 rounded-xl bg-[#D48C28] hover:bg-[#B9741A] text-white font-semibold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition-colors shadow-sm active:scale-[0.98]"
+                    >
+                      {dict.privateExcursions?.details?.sidebar?.bookNow ||
+                        (locale === "fr"
+                          ? "Réserver"
+                          : locale === "de"
+                          ? "Jetzt buchen"
+                          : locale === "ru"
+                          ? "Забронировать"
+                          : "Book Now")}
+                    </Link>
                   </div>
                 </div>
-              </Link>
+              </div>
             </motion.div>
           );
         })}

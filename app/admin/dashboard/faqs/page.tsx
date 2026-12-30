@@ -1,10 +1,15 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { FaqManagerComp } from "@/components/adminComp/Faq";
+import { FaqsHubComp } from "@/components/adminComp/Faq/FaqsHubComp";
 
 export const metadata: Metadata = {
   title: "FAQs | Admin Portal",
 };
 
 export default function AdminFaqsPage() {
-  return <FaqManagerComp />;
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading FAQs...</div>}>
+      <FaqsHubComp />
+    </Suspense>
+  );
 }

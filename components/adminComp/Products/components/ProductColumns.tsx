@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { FiHelpCircle, FiImage, FiRotateCcw } from "react-icons/fi";
-import type { DataTableColumn } from "@/components/adminComp/Shared";
+import { OrderCell, type DataTableColumn } from "@/components/adminComp/Shared";
 import type { ProductListItem } from "@/models/product";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 
@@ -11,6 +11,8 @@ interface CreateProductColumnsOptions {
   onRestore?: (item: ProductListItem) => void;
   isRestoring?: boolean;
   onManageFaqs?: (item: ProductListItem) => void;
+  onReorder?: (id: string, newOrder: number) => void;
+  isReordering?: boolean;
 }
 
 export function createProductColumns({
@@ -19,8 +21,26 @@ export function createProductColumns({
   onRestore,
   isRestoring,
   onManageFaqs,
+  onReorder,
+  isReordering = false,
 }: CreateProductColumnsOptions): DataTableColumn<ProductListItem>[] {
   const baseColumns: DataTableColumn<ProductListItem>[] = [
+    ...(!isDeletedView && onReorder
+      ? [
+          {
+            key: "displayOrder",
+            header: "Order",
+            className: "w-32",
+            render: (item: ProductListItem) => (
+              <OrderCell
+                order={(item as { displayOrder?: number }).displayOrder ?? 1}
+                disabled={isReordering}
+                onChangeOrder={(next) => onReorder(String(item.id), next)}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "thumbnail",
       header: "Photo",

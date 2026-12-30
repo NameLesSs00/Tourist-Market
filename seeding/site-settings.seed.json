@@ -46,5 +46,13 @@
   {
     "key": "site_social_tiktok",
     "value": "https://www.tiktok.com/@touristmarketegypt"
+  },
+  {
+    "key": "site_news_ticker_enabled",
+    "value": "true"
+  },
+  {
+    "key": "site_news_ticker_speed",
+    "value": "1"
   }
 ]

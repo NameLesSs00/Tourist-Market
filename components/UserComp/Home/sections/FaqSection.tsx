@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
-import { useClientFaqsQuery } from "@/features/faq/useClientFaqs";
+import { usePublicWebsiteFaqs } from "@/features/faq/useWebsiteFaqs";
 import {
   FaqHeader,
   FaqAccordionItem,
@@ -48,36 +48,10 @@ const itemVariants: Variants = {
   },
 };
 
+import { GoldenCtaButton } from "@/components/UserComp/Shared/GoldenCtaButton";
+
 function ViewAllFaqButton({ href, label }: { href: string; label: string }) {
-  return (
-    <motion.div
-      whileHover={{ scale: 1.05, y: -1 }}
-      whileTap={{ scale: 0.97 }}
-      transition={{ duration: 0.2 }}
-    >
-      <Link
-        href={href}
-        className="inline-flex items-center gap-2 rounded-xl border border-[#0E4A6840] bg-[#FFF8EF] px-5 py-2.5 font-poppins text-xs font-semibold text-[#0E4A68] shadow-2xs hover:bg-[#0E4A68] hover:text-white transition-colors cursor-pointer"
-      >
-        <span>{label}</span>
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M6 12L10 8L6 4"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </Link>
-    </motion.div>
-  );
+  return <GoldenCtaButton href={href} label={label} />;
 }
 
 export function FaqSection({ locale = "en" }: FaqSectionProps) {
@@ -87,17 +61,20 @@ export function FaqSection({ locale = "en" }: FaqSectionProps) {
     undefined
   );
 
-  // Fetch strictly 5 website questions for the homepage to minimize payload size
-  const { items, isLoading, isError, refetch } = useClientFaqsQuery(
-    { entityType: "Website", isActive: true, pageSize: 5 },
+  // Fetch strictly 5 website questions from /api/faqs/website for the homepage
+  const { items, isLoading, isError, refetch } = usePublicWebsiteFaqs(
+    { pageSize: 5 },
     locale
   );
 
   const displayItems = useMemo(
     () =>
-      items
-        .filter((item) => !item.entityType || item.entityType === "Website")
-        .slice(0, 5),
+      items.slice(0, 5).map((item) => ({
+        id: String(item.id),
+        question: item.question,
+        answer: item.answer,
+        displayOrder: item.displayOrder,
+      })),
     [items]
   );
 

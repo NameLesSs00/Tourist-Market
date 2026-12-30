@@ -15,6 +15,7 @@ import {
 } from "@/features/groupExcursions/useClientGroupExcursions";
 import { mapBackendGroupExcursionToCard } from "../utils/groupExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { sortTripsByDestinationOrder } from "@/shared/utils/tripDestinationOrder";
 
 interface GroupExcursionsSectionProps {
   locale?: string;
@@ -58,6 +59,7 @@ export function GroupExcursionsSection({
   } = useClientInfiniteGroupExcursionsQuery(
     {
       categoryId: selectedCategoryId,
+      isActive: true,
       pageSize: 9,
     },
     locale
@@ -127,7 +129,10 @@ export function GroupExcursionsSection({
       }
     }
 
-    return items;
+    return sortTripsByDestinationOrder(
+      items,
+      (item) => `${item.title || ""} ${item.slug || ""}`
+    );
   }, [allLoadedExcursions, filterValues]);
 
   // 6. Setup IntersectionObserver for endless scrolling

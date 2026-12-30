@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { GROUP_EXCURSION_FALLBACK_IMAGE } from "../utils/groupExcursionAdapter";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { ImageLightbox } from "@/components/UserComp/Shared/ImageLightbox";
+import { MobileSwipeImageTrack } from "@/components/UserComp/Shared/MobileSwipeImageTrack";
 import { ShareButton } from "@/components/UserComp/Shared/ShareButton";
 
 interface GroupDetailsGalleryProps {
@@ -55,29 +56,45 @@ export function GroupDetailsGallery({
         <div className="md:col-span-9 lg:col-span-9 relative w-full aspect-[540/380] md:aspect-auto md:min-h-[420px] lg:min-h-[460px] md:h-full overflow-hidden rounded-[14px] sm:rounded-[20px] border-[2px] sm:border-[4px] border-[#FFFFFF] shadow-[0px_4px_25px_0px_rgba(0,0,0,0.18)] sm:shadow-[0px_4px_25px_0px_rgba(0,0,0,0.25)] bg-slate-100 cursor-pointer"
           onClick={() => setLightboxOpen(true)}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeIndex}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-              className="absolute inset-0"
-            >
-              <Image
-                src={images[activeIndex]}
-                alt={photoAlt(activeIndex)}
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 700px"
-                className={`transition-all duration-300 ${
-                  isFallback
-                    ? "object-contain p-8 opacity-60"
-                    : "object-cover object-center"
-                }`}
-              />
-            </motion.div>
-          </AnimatePresence>
+          {/* Mobile (< md): Native Horizontal Scroll-Snap Carousel */}
+          <MobileSwipeImageTrack
+            images={images}
+            activeIndex={activeIndex}
+            onIndexChange={setActiveIndex}
+            getAlt={photoAlt}
+            getImageClassName={(src) =>
+              src === GROUP_EXCURSION_FALLBACK_IMAGE
+                ? "object-contain p-8 opacity-60"
+                : "object-cover object-center"
+            }
+          />
+
+          {/* Desktop (md+): Animated Featured Image */}
+          <div className="hidden md:block absolute inset-0">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeIndex}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src={images[activeIndex]}
+                  alt={photoAlt(activeIndex)}
+                  fill
+                  priority
+                  sizes="700px"
+                  className={`transition-all duration-300 ${
+                    isFallback
+                      ? "object-contain p-8 opacity-60"
+                      : "object-cover object-center"
+                  }`}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           {/* Badge */}
           {displayBadge && (
@@ -96,22 +113,26 @@ export function GroupDetailsGallery({
 
           {/* Bottom Navigation Controls Overlay */}
           <div
-            className="absolute bottom-3 sm:bottom-4 inset-x-0 z-10 flex items-center justify-between px-3 sm:px-6 pointer-events-none"
+            className={`absolute bottom-3 sm:bottom-4 inset-x-0 z-10 flex items-center ${
+              total > 1 ? "justify-center md:justify-between" : "justify-center"
+            } px-3 sm:px-6 pointer-events-none`}
             onClick={(event) => event.stopPropagation()}
           >
-            {/* Left Button */}
-            <motion.button
-              type="button"
-              onClick={handlePrev}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.92 }}
-              aria-label={t.prevImage}
-              className="pointer-events-auto flex items-center justify-center w-[29px] h-[29px] sm:w-[33px] sm:h-[33px] rounded-full bg-[#F3F3F3E5] border-[0.39px] border-[#00000066] shadow-sm cursor-pointer"
-            >
-              <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#1C3A27]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-            </motion.button>
+            {/* Left Button (Desktop only when > 1 image) */}
+            {total > 1 && (
+              <motion.button
+                type="button"
+                onClick={handlePrev}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.92 }}
+                aria-label={t.prevImage}
+                className="pointer-events-auto hidden md:flex items-center justify-center w-[33px] h-[33px] rounded-full bg-[#F3F3F3E5] border-[0.39px] border-[#00000066] shadow-sm cursor-pointer"
+              >
+                <svg className="w-4 h-4 text-[#1C3A27]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </motion.button>
+            )}
 
             {/* Counter with camera icon */}
             <div className="pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F3F3F3E5] border-[0.39px] border-[#00000066] shadow-sm font-poppins text-[11px] sm:text-xs font-semibold text-[#1C3A27]">
@@ -122,19 +143,21 @@ export function GroupDetailsGallery({
               <span>{activeIndex + 1}/{total}</span>
             </div>
 
-            {/* Right Button */}
-            <motion.button
-              type="button"
-              onClick={handleNext}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.92 }}
-              aria-label={t.nextImage}
-              className="pointer-events-auto flex items-center justify-center w-[29px] h-[29px] sm:w-[33px] sm:h-[33px] rounded-full bg-[#F3F3F3E5] border-[0.39px] border-[#00000066] shadow-sm cursor-pointer"
-            >
-              <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#1C3A27]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </motion.button>
+            {/* Right Button (Desktop only when > 1 image) */}
+            {total > 1 && (
+              <motion.button
+                type="button"
+                onClick={handleNext}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.92 }}
+                aria-label={t.nextImage}
+                className="pointer-events-auto hidden md:flex items-center justify-center w-[33px] h-[33px] rounded-full bg-[#F3F3F3E5] border-[0.39px] border-[#00000066] shadow-sm cursor-pointer"
+              >
+                <svg className="w-4 h-4 text-[#1C3A27]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </motion.button>
+            )}
           </div>
         </div>
 

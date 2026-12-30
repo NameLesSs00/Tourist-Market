@@ -102,6 +102,17 @@ export function GroupExcursionCard({
 
   const isFallback = !imgSrc || imgSrc === GROUP_EXCURSION_FALLBACK_IMAGE;
   const targetSlugOrId = excursion.slug || id;
+  const detailHref = `/${locale}/group-excursions/${targetSlugOrId}`;
+  const bookHref = `${detailHref}#booking-section`;
+  const bookNowLabel =
+    dict?.groupExcursions?.details?.sidebar?.bookNow ||
+    (locale === "fr"
+      ? "Réserver"
+      : locale === "de"
+      ? "Jetzt buchen"
+      : locale === "ru"
+      ? "Забронировать"
+      : "Book Now");
 
   return (
     <motion.div
@@ -110,18 +121,20 @@ export function GroupExcursionCard({
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="group relative h-full"
       >
-        <Link
-          href={`/${locale}/group-excursions/${targetSlugOrId}`}
-          prefetch={false}
-          className="block h-full text-inherit no-underline select-none cursor-pointer"
+        <div
+          className="relative bg-[#FFFFFF] text-[#0E4A68] rounded-[12px] overflow-hidden flex flex-col justify-between h-full min-h-[440px] sm:min-h-[490px] md:min-h-[440px] lg:min-h-[540px] select-none cursor-pointer"
+          style={{
+            border: "0.5px solid #888888",
+            boxShadow: showShadow ? "0px 2px 20px 2px #00000033" : "none",
+          }}
         >
-          <div
-            className="bg-[#FFFFFF] text-[#0E4A68] rounded-[12px] overflow-hidden flex flex-col justify-between h-full min-h-[440px] sm:min-h-[490px] md:min-h-[440px] lg:min-h-[540px] cursor-pointer"
-            style={{
-              border: "0.5px solid #888888",
-              boxShadow: showShadow ? "0px 2px 20px 2px #00000033" : "none",
-            }}
-          >
+        <Link
+          href={detailHref}
+          prefetch={false}
+          aria-label={`${t.viewDetails} - ${title}`}
+          className="absolute inset-0 z-10"
+          tabIndex={-1}
+        />
         {/* Card Image */}
         <div
           className={`relative w-full aspect-[16/10] lg:aspect-[390/248] overflow-hidden ${
@@ -225,20 +238,26 @@ export function GroupExcursionCard({
               </div>
             )}
 
-            {/* View Details Action Button */}
-            <div
-              className="w-full h-[42px] sm:h-[46px] md:h-[42px] lg:h-[50px] min-h-[42px] sm:min-h-[46px] md:min-h-[42px] lg:min-h-[50px] flex items-center justify-center bg-[#165F84] group-hover:bg-[#0E4A68] active:scale-[0.99] text-[#FFFFFF] font-poppins text-[13px] sm:text-[14px] md:text-[13px] lg:text-base font-semibold rounded-[12px] sm:rounded-[15px] md:rounded-[12px] transition-colors"
-              style={{
-                border: "0.31px solid #000000",
-                boxShadow: "0px 2px 20px 2px rgba(0, 0, 0, 0.25)",
-              }}
-            >
-              {t.viewDetails}
+            {/* Dual Action Buttons: View Details + Book Now */}
+            <div className="relative z-20 grid grid-cols-2 gap-2 sm:gap-2.5">
+              <Link
+                href={detailHref}
+                prefetch={false}
+                className="h-[42px] sm:h-[46px] md:h-[42px] lg:h-[48px] flex items-center justify-center rounded-[11px] sm:rounded-[13px] border border-[#0E4A68] bg-white hover:bg-[#0E4A68] text-[#0E4A68] hover:text-white font-poppins text-[12px] sm:text-[13.5px] lg:text-[14.5px] font-semibold px-2 text-center whitespace-nowrap transition-colors active:scale-[0.98]"
+              >
+                {t.viewDetails}
+              </Link>
+              <Link
+                href={bookHref}
+                prefetch={false}
+                className="h-[42px] sm:h-[46px] md:h-[42px] lg:h-[48px] flex items-center justify-center rounded-[11px] sm:rounded-[13px] bg-[#D48C28] hover:bg-[#B9741A] text-white font-poppins text-[12px] sm:text-[13.5px] lg:text-[14.5px] font-semibold px-2 text-center whitespace-nowrap shadow-sm transition-colors active:scale-[0.98]"
+              >
+                {bookNowLabel}
+              </Link>
             </div>
           </div>
         </div>
-          </div>
-        </Link>
+        </div>
     </motion.div>
   );
 }

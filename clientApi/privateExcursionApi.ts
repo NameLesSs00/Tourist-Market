@@ -19,13 +19,14 @@ type PrivateExcursionRelationItem = {
 export async function getPrivateExcursions(
   params: PrivateExcursionQueryParams = {}
 ): Promise<PagedPrivateExcursionsResult> {
-  const queryParams: Record<string, string | number> = {
+  const queryParams: Record<string, string | number | boolean> = {
     page: params.page ?? 1,
     pageSize: params.pageSize ?? 10,
     lang: params.lang || "en",
     currency: params.currency || "USD",
   };
   if (params.categoryId?.trim()) queryParams.categoryId = params.categoryId.trim();
+  if (typeof params.isActive === "boolean") queryParams.isActive = params.isActive;
   const { data: response } = await apiClient.get<
     PrivateExcursionListResponse | { data: PrivateExcursionListResponse }
   >("/admin/excursions/private", { params: queryParams });
@@ -170,7 +171,7 @@ export async function getPrivateExcursionAllLanguages(id: string): Promise<Priva
     durationHours: baseItem?.durationHours ?? 5,
     videoUrl: baseItem?.videoUrl ?? "",
     isFeatured: baseItem?.isFeatured ?? false,
-    isActive: baseItem?.isActive ?? true,
+    isActive: baseItem?.isActive,
     title,
     subtitle,
     excursionType,

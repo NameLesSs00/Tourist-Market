@@ -18,6 +18,7 @@ import {
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
 import { hotelDeliveryIdFromSlug } from "@/shared/utils/contentUrl";
+import { useScrollToBookingSection } from "@/features/shared/useScrollToHash";
 
 interface ProductDetailsSectionProps {
   slug?: string;
@@ -60,6 +61,8 @@ export function ProductDetailsSection({
   }, [productImages]);
 
   // Show dedicated skeleton while product data is being fetched
+  useScrollToBookingSection(!isProductLoading && Boolean(product));
+
   if (isProductLoading) {
     return <ProductDetailsSkeleton locale={locale} />;
   }
@@ -128,11 +131,13 @@ export function ProductDetailsSection({
 
           {/* Right Column (lg: 4 cols): Sticky Sidebar */}
           <motion.div
+            id="booking-section"
+            data-booking-section="true"
             initial={{ opacity: 0, x: isRTL ? -24 : 24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
-            className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-28"
+            className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-28 scroll-mt-28"
           >
             {/* Booking Card */}
             <ProductDetailsBookingCard

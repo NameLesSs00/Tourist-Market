@@ -77,7 +77,7 @@ export function usePrivateExcursionForm({
         setDurationHours(detailData.durationHours ?? 5);
         setVideoUrl(detailData.videoUrl || "");
         setIsFeatured(detailData.isFeatured ?? false);
-        setIsActive(detailData.isActive ?? true);
+        setIsActive(detailData.isActive ?? excursion.isActive ?? true);
         const aList = detailData.assignedAttractions || [];
         const sList = detailData.assignedServices || [];
         setSelectedAttractions(aList);

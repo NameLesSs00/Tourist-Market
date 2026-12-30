@@ -15,7 +15,7 @@ import {
   FiRotateCcw,
   FiSliders,
 } from "react-icons/fi";
-import type { DataTableColumn } from "@/components/adminComp/Shared";
+import { OrderCell, type DataTableColumn } from "@/components/adminComp/Shared";
 import { LANG_FLAGS } from "@/models/localization";
 import type { SiteServiceSubItem } from "@/models/siteServiceItem";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
@@ -26,6 +26,8 @@ interface CreateColumnsOptions {
   onRestore?: (item: SiteServiceSubItem) => void;
   isRestoring?: boolean;
   onManageFaqs?: (item: SiteServiceSubItem) => void;
+  onReorder?: (item: SiteServiceSubItem, newDisplayOrder: number) => void;
+  isReordering?: boolean;
 }
 
 export function createSiteServiceItemColumns({
@@ -34,8 +36,26 @@ export function createSiteServiceItemColumns({
   onRestore,
   isRestoring = false,
   onManageFaqs,
+  onReorder,
+  isReordering = false,
 }: CreateColumnsOptions): DataTableColumn<SiteServiceSubItem>[] {
   return [
+    ...(!isDeletedView && onReorder
+      ? [
+          {
+            key: "order",
+            header: "Order",
+            className: "w-32",
+            render: (item: SiteServiceSubItem) => (
+              <OrderCell
+                order={(item as { displayOrder?: number }).displayOrder ?? 1}
+                disabled={isReordering}
+                onChangeOrder={(newOrder) => onReorder(item, newOrder)}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "cover",
       header: "Cover",

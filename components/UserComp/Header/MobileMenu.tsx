@@ -259,6 +259,14 @@ export function MobileMenu({ isOpen, onClose, currentLocale = "en" }: MobileMenu
                 {nav.contact}
               </Link>
 
+              <Link
+                href={`/${currentLocale}/track-booking`}
+                onClick={onClose}
+                className={rowClass}
+              >
+                {nav.trackBooking}
+              </Link>
+
               {/* Dedicated full-width Currency & Language Selectors directly under the tabs */}
               <div className="pt-5 mt-2 border-t border-[#0839521A] px-1 w-full">
                 <MobileMenuSelectors currentLocale={currentLocale} onSelectLocale={onClose} />

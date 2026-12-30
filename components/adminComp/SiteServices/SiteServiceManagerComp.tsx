@@ -11,6 +11,7 @@ import {
 import {
   ConfirmDialog,
   DataTable,
+  OrderCell,
   PageHeader,
   SearchInput,
   type DataTableColumn,
@@ -26,6 +27,7 @@ import {
   useSiteServicesQuery,
   useUpdateSiteServiceMutation,
 } from "@/features/siteServices/useSiteServices";
+import { useSwapReorderMutation } from "@/features/shared/useSwapReorder";
 import { getBackendImageUrl } from "@/shared/utils/imageUrl";
 import { SiteServiceFormPanel } from "./SiteServiceFormPanel";
 
@@ -54,6 +56,10 @@ export function SiteServiceManagerComp() {
   const createMutation = useCreateSiteServiceMutation();
   const updateMutation = useUpdateSiteServiceMutation();
   const deleteMutation = useDeleteSiteServiceMutation();
+  const reorderMutation = useSwapReorderMutation(
+    "site-service",
+    "Site service"
+  );
 
   const pagedData = listQuery.data;
   const items = pagedData?.items ?? [];
@@ -92,6 +98,20 @@ export function SiteServiceManagerComp() {
   };
 
   const columns: DataTableColumn<SiteServiceItem>[] = [
+    {
+      key: "order",
+      header: "Order",
+      className: "w-32",
+      render: (row) => (
+        <OrderCell
+          order={(row as { displayOrder?: number }).displayOrder ?? 1}
+          disabled={reorderMutation.isPending}
+          onChangeOrder={(newDisplayOrder) =>
+            reorderMutation.mutate({ id: row.id, newDisplayOrder })
+          }
+        />
+      ),
+    },
     {
       key: "imageUrl",
       header: "Cover",

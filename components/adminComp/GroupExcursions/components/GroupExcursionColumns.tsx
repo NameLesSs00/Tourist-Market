@@ -2,7 +2,7 @@
 
 import React from "react";
 import { FiCalendar, FiClock, FiFileText, FiHelpCircle, FiImage, FiStar, FiUsers } from "react-icons/fi";
-import type { DataTableColumn } from "@/components/adminComp/Shared";
+import { OrderCell, type DataTableColumn } from "@/components/adminComp/Shared";
 import type { GroupExcursionListItem } from "@/models/groupExcursion";
 
 interface BuildGroupColumnsOptions {
@@ -10,6 +10,8 @@ interface BuildGroupColumnsOptions {
   onManagePhotos?: (item: GroupExcursionListItem) => void;
   onManageAvailability?: (item: GroupExcursionListItem) => void;
   onManageFaqs?: (item: GroupExcursionListItem) => void;
+  onReorder?: (id: string, newOrder: number) => void;
+  isReordering?: boolean;
 }
 
 const formatThumbnailUrl = (url?: string | null) => {
@@ -24,8 +26,26 @@ export function buildGroupExcursionColumns({
   onManagePhotos,
   onManageAvailability,
   onManageFaqs,
+  onReorder,
+  isReordering = false,
 }: BuildGroupColumnsOptions = {}): DataTableColumn<GroupExcursionListItem>[] {
   return [
+    ...(onReorder
+      ? [
+          {
+            key: "displayOrder",
+            header: "Order",
+            className: "w-32",
+            render: (item: GroupExcursionListItem) => (
+              <OrderCell
+                order={(item as { displayOrder?: number }).displayOrder ?? 1}
+                disabled={isReordering}
+                onChangeOrder={(next) => onReorder(item.id, next)}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "excursion",
       header: "Group Excursion",

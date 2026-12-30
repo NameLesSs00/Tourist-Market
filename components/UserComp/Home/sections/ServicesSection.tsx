@@ -6,38 +6,15 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
-  type Variants,
 } from "framer-motion";
 import { ServiceCard } from "../components/ServiceCard";
 import { getServicesData, ServiceItem } from "@/shared/utils/servicesData";
 import { useClientDictionary } from "@/shared/providers/ClientDictionaryContext";
+import { useMobileCarouselPeek } from "@/features/shared/useMobileCarouselPeek";
 
 interface ServicesSectionProps {
   locale?: string;
 }
-
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.06,
-    },
-  },
-};
-
-const cardItemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.45,
-      ease: "easeOut",
-    },
-  },
-};
 
 const SCROLL_SPRING = {
   type: "spring" as const,
@@ -64,6 +41,12 @@ export function Services({ locale = "en" }: ServicesSectionProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+
+  useMobileCarouselPeek({
+    containerRef: viewportRef,
+    x,
+    maxOffset: maxScroll,
+  });
 
   const updateEdgeState = useCallback(
     (currentX: number, limit: number) => {
@@ -140,13 +123,13 @@ export function Services({ locale = "en" }: ServicesSectionProps) {
 
         {/* Big Rounded Container for Cards */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.08 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
           className="services-carousel-panel relative pt-14 sm:pt-16 lg:pt-20 pb-10 sm:pb-12 px-5 sm:px-8 lg:px-12"
         >
-          {/* Left Circular Arrow Button */}
+          {/* Left Circular Arrow Button (Desktop only) */}
           <motion.button
             type="button"
             whileHover={canScrollLeft ? { scale: 1.08 } : undefined}
@@ -154,7 +137,7 @@ export function Services({ locale = "en" }: ServicesSectionProps) {
             onClick={() => handleScroll("left")}
             disabled={!canScrollLeft}
             aria-label={t.prev}
-            className={`absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 lg:w-13 lg:h-13 bg-[#F7F7F7] rounded-full flex items-center justify-center text-[#003D5B] shadow-[0px_2px_15px_0px_#00000033] transition-opacity z-30 focus-visible:outline-2 focus-visible:outline-[#D48C28] ${
+            className={`hidden sm:flex absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 lg:w-13 lg:h-13 bg-[#F7F7F7] rounded-full items-center justify-center text-[#003D5B] shadow-[0px_2px_15px_0px_#00000033] transition-opacity z-30 focus-visible:outline-2 focus-visible:outline-[#D48C28] ${
               canScrollLeft
                 ? "opacity-100 cursor-pointer"
                 : "opacity-45 cursor-not-allowed"
@@ -178,7 +161,7 @@ export function Services({ locale = "en" }: ServicesSectionProps) {
             </svg>
           </motion.button>
 
-          {/* Right Circular Arrow Button */}
+          {/* Right Circular Arrow Button (Desktop only) */}
           <motion.button
             type="button"
             whileHover={canScrollRight ? { scale: 1.08 } : undefined}
@@ -186,7 +169,7 @@ export function Services({ locale = "en" }: ServicesSectionProps) {
             onClick={() => handleScroll("right")}
             disabled={!canScrollRight}
             aria-label={t.next}
-            className={`absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 lg:w-13 lg:h-13 bg-[#F7F7F7] rounded-full flex items-center justify-center text-[#003D5B] shadow-[0px_2px_15px_0px_#00000033] transition-opacity z-30 focus-visible:outline-2 focus-visible:outline-[#D48C28] ${
+            className={`hidden sm:flex absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 lg:w-13 lg:h-13 bg-[#F7F7F7] rounded-full items-center justify-center text-[#003D5B] shadow-[0px_2px_15px_0px_#00000033] transition-opacity z-30 focus-visible:outline-2 focus-visible:outline-[#D48C28] ${
               canScrollRight
                 ? "opacity-100 cursor-pointer"
                 : "opacity-45 cursor-not-allowed"
@@ -256,22 +239,17 @@ export function Services({ locale = "en" }: ServicesSectionProps) {
                   hasDraggedRef.current = false;
                 }, 60);
               }}
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.08 }}
               className={`flex gap-4 sm:gap-5 xl:gap-6 items-start w-max touch-pan-y will-change-transform ${
                 isDragging ? "cursor-grabbing" : "cursor-grab"
               }`}
             >
               {services.map((item) => (
-                <motion.div
+                <div
                   key={item.id}
-                  variants={cardItemVariants}
-                  className="w-[260px] sm:w-[275px] xl:w-[290px] flex-shrink-0"
+                  className="w-[74vw] max-w-[270px] sm:w-[275px] xl:w-[290px] flex-shrink-0"
                 >
                   <ServiceCard item={item} exploreText={t.explore} />
-                </motion.div>
+                </div>
               ))}
             </motion.div>
           </div>

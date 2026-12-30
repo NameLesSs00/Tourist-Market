@@ -16,6 +16,7 @@ import {
   usePrivateExcursionsQuery,
   useUpdatePrivateExcursionMutation,
 } from "@/features/privateExcursions/usePrivateExcursionAdmin";
+import { useSwapReorderMutation } from "@/features/shared/useSwapReorder";
 import type { PrivateExcursionListItem } from "@/models/privateExcursion";
 import {
   buildPrivateExcursionColumns,
@@ -37,7 +38,25 @@ export function PrivateExcursionManagerComp() {
     page,
     pageSize: PAGE_SIZE,
     categoryId: categoryFilter || undefined,
+    isActive:
+      statusFilter === "published"
+        ? true
+        : statusFilter === "unpublished"
+        ? false
+        : undefined,
   });
+
+  // Backend list/detail DTOs currently omit `isActive`; fetch unpublished IDs to show accurate status badges and edit toggle state.
+  const unpublishedQuery = usePrivateExcursionsQuery({
+    page: 1,
+    pageSize: 100,
+    isActive: false,
+  });
+
+  const unpublishedIds = useMemo(
+    () => new Set((unpublishedQuery.data?.data?.items ?? []).map((item) => item.id)),
+    [unpublishedQuery.data]
+  );
 
   const categoriesQuery = useExcursionCategoriesQuery({ pageSize: 100 });
   const categoryList = categoriesQuery.data?.items ?? [];
@@ -45,6 +64,10 @@ export function PrivateExcursionManagerComp() {
   const createMutation = useCreatePrivateExcursionMutation();
   const updateMutation = useUpdatePrivateExcursionMutation();
   const deleteMutation = useDeletePrivateExcursionMutation();
+  const reorderMutation = useSwapReorderMutation(
+    "private-excursion",
+    "Private excursion"
+  );
 
   const [formTarget, setFormTarget] = useState<PrivateExcursionListItem | null | undefined>(undefined);
   const [deleteTarget, setDeleteTarget] = useState<PrivateExcursionListItem | null>(null);
@@ -57,12 +80,15 @@ export function PrivateExcursionManagerComp() {
   const rawItems = listQuery.data?.data?.items ?? [];
 
   const displayedItems = useMemo(() => {
-    let items = rawItems;
-    if (statusFilter === "published") {
-      items = items.filter((item) => item.isActive !== false);
-    } else if (statusFilter === "unpublished") {
-      items = items.filter((item) => item.isActive === false);
-    }
+    const items = rawItems.map((item) => ({
+      ...item,
+      isActive:
+        typeof item.isActive === "boolean"
+          ? item.isActive
+          : statusFilter === "unpublished"
+          ? false
+          : !unpublishedIds.has(item.id),
+    }));
 
     if (!search.trim()) return items;
     const q = search.trim().toLowerCase();
@@ -73,7 +99,7 @@ export function PrivateExcursionManagerComp() {
         item.excursionType?.toLowerCase().includes(q) ||
         item.slug?.toLowerCase().includes(q)
     );
-  }, [rawItems, search, statusFilter]);
+  }, [rawItems, search, statusFilter, unpublishedIds]);
 
   const totalCount = listQuery.data?.data?.totalCount ?? displayedItems.length;
   const totalPages = Math.max(1, listQuery.data?.data?.totalPages ?? 1);
@@ -86,8 +112,18 @@ export function PrivateExcursionManagerComp() {
         onManageDetails: (item) => setDetailsTarget({ id: item.id, title: item.title }),
         onManagePhotos: (item) => setPhotosTarget(item),
         onManageFaqs: (item) => setFaqsTarget(item),
+        onReorder: (id, newDisplayOrder) =>
+          reorderMutation.mutate({ id, newDisplayOrder }),
+        isReordering: reorderMutation.isPending,
       }),
-    [setAvailabilityTarget, setVehiclePricingTarget, setDetailsTarget, setPhotosTarget, setFaqsTarget]
+    [
+      setAvailabilityTarget,
+      setVehiclePricingTarget,
+      setDetailsTarget,
+      setPhotosTarget,
+      setFaqsTarget,
+      reorderMutation,
+    ]
   );
 
   return (

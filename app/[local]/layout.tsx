@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
 import "../globals.css";
 import { Header } from "@/components/UserComp/Header";
+import { NewsTickerBar } from "@/components/UserComp/Header/NewsTickerBar";
 import { Footer } from "@/components/UserComp/Footer";
 import { JsonLd } from "@/components/UserComp/Shared/JsonLd";
 import { WhatsAppComposerModal } from "@/components/UserComp/Shared/WhatsAppComposerModal";
@@ -79,7 +80,10 @@ export default async function SiteLayout({
             <Suspense fallback={<div className="h-20 w-full" />}>
               <Header />
             </Suspense>
-            <main className="flex-1 pt-20 min-h-[calc(100vh-5rem)]">{children}</main>
+            <main className="flex-1 pt-20 min-h-[calc(100vh-5rem)]">
+              <NewsTickerBar locale={local} />
+              {children}
+            </main>
             <Footer />
             <BackToTopButton />
             <FloatingContactButton />
